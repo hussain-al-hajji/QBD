@@ -57,7 +57,7 @@
   M.explain = (kind, path, value) => { const op = { kind, path, value }; const oldT = M.server; const newT = applyOp(clone(M.server) || {}, op); const paths = kind === 'update' ? Object.keys(value).map(k => (path ? path + '/' : '') + k) : [path]; return paths.map(p => ({ p, write: walk(p, '.write', oldT, newT), validate: validate(p, oldT, newT) })); };
   const canRead = path => walk(path, '.read', M.server, null);
 
-  function fire() { if (!M.loaded) return; const v = view(); M.listeners.forEach(l => { if (!canRead(l.path)) { if (!l.denied) { l.denied = true; M.deniedReads.push(l.path); if (l.err) l.err(Object.assign(new Error('permission_denied'), { code: 'PERMISSION_DENIED' })); } return; } l.denied = false; try { l.cb(snap(getAt(v, l.path), l.path)); } catch (e) { console.error(e); } }); }
+  function fire() { if (!M.loaded) return; const v = view(); M.listeners.forEach(l => { if ((cfg.silentPaths || []).indexOf(l.path) > -1) return; /* عقدة لا تصل (اختبار) */ if (!canRead(l.path)) { if (!l.denied) { l.denied = true; M.deniedReads.push(l.path); if (l.err) l.err(Object.assign(new Error('permission_denied'), { code: 'PERMISSION_DENIED' })); } return; } l.denied = false; try { l.cb(snap(getAt(v, l.path), l.path)); } catch (e) { console.error(e); } }); }
   function fireConn() { M.connListeners.forEach(cb => cb(snap(M.connected && M.loaded))); }
   const snap = (v, path) => ({ val: () => clone(v), key: segs(path).pop() || null });
   function flush() {
@@ -101,7 +101,7 @@
   const setUser = u => { M.authUser = u; try { if (u) localStorage.setItem(AKEY, JSON.stringify(u)); else localStorage.removeItem(AKEY); } catch (e) {} authCbs.forEach(cb => cb(u)); fire(); };
   const auth = {
     onAuthStateChanged(cb) { authCbs.push(cb); setTimeout(() => cb(M.authUser), 10); return () => {}; },
-    signInAnonymously() { if (cfg.noAnonymous) return Promise.reject(Object.assign(new Error('op'), { code: 'auth/operation-not-allowed' })); const u = { uid: 'anon' + Math.random().toString(36).slice(2, 12), isAnonymous: true }; setTimeout(() => setUser(u), 5); return Promise.resolve({ user: u }); },
+    signInAnonymously() { if (cfg.noAnonymous) return Promise.reject(Object.assign(new Error('op'), { code: 'auth/operation-not-allowed' })); const u = { uid: 'anon' + Math.random().toString(36).slice(2, 12), isAnonymous: true }; setTimeout(() => setUser(u), cfg.anonDelay || 5); return cfg.anonDelay ? new Promise(r => setTimeout(() => r({ user: u }), cfg.anonDelay)) : Promise.resolve({ user: u }); },
     signInWithEmailAndPassword(email, pass) { const u = (cfg.authUsers || {})[email]; if (!u || u.pass !== pass) return Promise.reject(Object.assign(new Error('bad'), { code: 'auth/invalid-credential' })); const x = { uid: u.uid, email, isAnonymous: false }; setUser(x); return Promise.resolve({ user: x }); },
     signOut() { setUser(null); return Promise.resolve(); },
     sendPasswordResetEmail() { return Promise.resolve(); },

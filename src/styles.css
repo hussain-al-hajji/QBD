@@ -1417,6 +1417,7 @@ main.wrap:has(> .lp)+.footer{margin-top:0}
 .cs-ring circle{fill:none;stroke-width:4.5}
 .cs-track{stroke:var(--line)}
 .cs-fill{stroke:var(--brand);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:csFill 7s cubic-bezier(.15,.7,.3,1) forwards}
+.cs-diag{font-family:var(--f-ui);font-size:13.5px;line-height:1.8;color:var(--ink-2);max-width:360px;margin:8px auto 14px}.cs-diag small{display:block;margin-top:6px;font-size:11.5px;color:var(--ink-3);word-break:break-word}
 .cs-ring.done .cs-fill{animation:none;stroke-dashoffset:0;transition:stroke-dashoffset .3s ease-out}
 .cs-ring.stop .cs-fill{animation:none;stroke:#E5484D;stroke-dashoffset:0}
 @keyframes csFill{from{stroke-dashoffset:100}to{stroke-dashoffset:7}}

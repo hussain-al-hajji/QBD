@@ -662,6 +662,15 @@ async function closeCohort() {
 }
 
 // ---------- شاشة الاتصال (لا وضع محلي بديل: ننتظر الخادم ونعرض الحالة) ----------
+// عند التأخر: أي مرحلة عالقة؟ (مكتبة ← جلسة الدخول ← الاتصال بالخادم ← وصول العقد) بعبارة مفهومة ورمز تقني للدعم
+function connectDiag() {
+  if (DB.status && !DB.status.lib) return null;
+  if (AUTH.enabled && !AUTH.resolved) return { code: 'auth: pending', text: 'لم تكتمل جلسة الدخول التلقائية مع Firebase بعد. غالبًا الشبكة بطيئة أو تحجب خدمة تسجيل الدخول (identitytoolkit.googleapis.com).' };
+  if (DB.real && DB.status && !DB.status.connected) return { code: 'db: offline', text: 'تعذر الاتصال بخادم قاعدة البيانات. تحقق من الإنترنت؛ بعض الشبكات (وبعض متصفحات التطبيقات) تحجب الاتصال المباشر WebSocket فيتأخر التحميل كثيرًا.' };
+  const waiting = (Watch.publicPaths || []).filter(x => !Watch.seen.has(x));
+  if (waiting.length) return { code: 'waiting: ' + waiting.join(', '), text: 'اتصلت المنصة بالخادم لكن لم تصل بعد بيانات: ' + waiting.length + ' من ' + Watch.publicPaths.length + ' عقدة. الشبكة بطيئة أو أن قواعد Firebase المنشورة لا تسمح بقراءتها.' };
+  return null;
+}
 function connectScreen() {
   const noLib = DB.status && !DB.status.lib;
   const err = App.watchError;
@@ -669,7 +678,7 @@ function connectScreen() {
   // دائرة تمتلئ تدريجيًا أثناء الاتصال؛ التأخير السالب يحفظ موضعها عند إعادة الرسم
   if (!App._csT0) App._csT0 = Date.now();
   const ring = '<svg class="cs-ring' + (noLib || err ? ' stop' : '') + '" viewBox="0 0 48 48" aria-hidden="true"><circle class="cs-track" cx="24" cy="24" r="20"/><circle class="cs-fill" cx="24" cy="24" r="20" pathLength="100" style="animation-delay:-' + (Date.now() - App._csT0) + 'ms"/></svg>';
-  return '<div class="connect-screen" role="status" aria-label="جارٍ التحميل"><div class="cs-box">' + ring + '<h2>' + h(Content.site ? (Content.site().headerTitle || '') : '') + '</h2>' + (msg ? '<p>' + msg + '</p>' : '') + (noLib || err || App.slow ? '<button class="btn btn-primary" onclick="location.reload()">↻ إعادة المحاولة</button>' : '') + '</div></div>';
+  return '<div class="connect-screen" role="status" aria-label="جارٍ التحميل"><div class="cs-box">' + ring + '<h2>' + h(Content.site ? (Content.site().headerTitle || '') : '') + '</h2>' + (msg ? '<p>' + msg + '</p>' : '') + (!msg && App.slow ? (() => { const d = connectDiag(); return d ? '<p class="cs-diag">' + h(d.text) + '<small dir="ltr">' + h(d.code) + '</small></p>' : ''; })() : '') + (noLib || err || App.slow ? '<button class="btn btn-primary" onclick="location.reload()">↻ إعادة المحاولة</button>' : '') + '</div></div>';
 }
 
 // ---------- دخول المدرب عبر Firebase Authentication ----------
@@ -780,7 +789,8 @@ function boot() {
   const bk = () => { if (App.dataReady && Admin.ok()) autoBackup(false); };
   setTimeout(bk, 15000); setInterval(bk, 3600000);
   setInterval(() => Monitor.publish(false), 60000); // لقطة لوحة المشرف تُحدَّث من جلسة المدرب
-  setTimeout(() => { if (!App.dataReady) { App.slow = true; App.render(); } }, 8000);
+  setTimeout(() => { if (!App.dataReady) { App.slow = true; try { console.warn('[slow load]', connectDiag()); } catch (e) {} App.render(); } }, 8000);
+  setInterval(() => { if (App.slow && !App.dataReady) App.render(); }, 2000); // يتحدث التشخيص بتغيّر الحالة
   DB.onStatus(debounce(() => { if (App.dataReady) App.render(); }, 120)); DB.onStatus(Presence.onStatus);
   setInterval(() => { if (Presence.cur) Presence.write(); }, 30 * 60000); // تجديد الطابع الزمني للجلسات الطويلة
   DB.onReject = (e, where) => { console.warn('write rejected', where, e);
