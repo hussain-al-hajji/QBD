@@ -224,7 +224,7 @@ function renderSlide(s, a, i, n, cur) {
   const photo = s.image ? '<img class="slide-photo" src="' + imgSrc(s.image) + '" alt="">' : '';
   if (SK_TYPES.indexOf(type) > -1) {
     const sc = !s.chart && !photo && SK_SCENE.indexOf(type) > -1 ? slideScene(s, a, type) : null;
-    const chart = (photo || s.chart) ? '<div class="slide-visual sk-chart' + (photo ? ' has-photo' : '') + '">' + photo + (s.chart ? Charts.render(s.chart, col) : '') + '</div>' : sc ? '<div class="slide-visual sk-scene vis-opt">' + Scenes.render(sc, col) + '</div>' : '';
+    const sideChart = s.chart && type !== 'teaser'; const chart = (photo || sideChart) ? '<div class="slide-visual sk-chart' + (photo ? ' has-photo' : '') + '">' + photo + (sideChart ? Charts.render(s.chart, col) : '') + '</div>' : sc ? '<div class="slide-visual sk-scene vis-opt">' + Scenes.render(sc, col) + '</div>' : '';
     return wrap((chart ? '<div class="sk-split' + (sc ? ' sk-split-scene' : '') + '"><div class="sk-main">' + SlideKit[type](s, a, i, col) + '</div>' + chart + '</div>' : SlideKit[type](s, a, i, col)) + mediaHtml(s), photo ? 'vis-photo' : s.chart ? 'vis-chart' : sc ? 'vis-scene' : 'vis-none');
   }
   let text = '', visual = '';

@@ -1545,8 +1545,14 @@ html .pr-qr .pr-empty{color:#1C2340}
 .sk-2c-r span{padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:15px;line-height:1.8;color:var(--ink)}
 .sk-sp{padding:8px 4px 4px}
 .sk-sp-poles{display:flex;justify-content:space-between;gap:12px;font-family:var(--f-display);font-size:15px;color:var(--ink)}
-.sk-sp-track{position:relative;height:86px;margin:12px 6px 0}
+.sk-tz-chart{margin:8px 0 12px;display:flex;justify-content:center}
+.sk-tz-chart>svg{width:100%;max-width:880px;height:auto}
+.sk-sp-track{position:relative;height:130px;margin:12px 6px 0}
 .sk-sp-track::before{content:"";position:absolute;inset-inline:0;top:34px;height:10px;border-radius:99px;background:linear-gradient(to left,var(--ac),var(--line))}
 .sk-sp-dot{position:absolute;inset-inline-start:var(--x);top:28px;width:0;display:flex;flex-direction:column;align-items:center}
 .sk-sp-dot i{width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid var(--ac);flex:none;margin-top:0}
-.sk-sp-dot em{position:absolute;white-space:nowrap;font-style:normal;font-size:13px;color:var(--ink);top:calc(30px + var(--r) * 22px);transform:translateX(50%)}
+.sk-sp-dot em{position:absolute;width:150px;text-align:center;line-height:1.5;font-style:normal;font-size:13px;color:var(--ink);top:calc(30px + var(--r) * 22px);transform:translateX(50%)}
+/* تسمية النقطة القريبة من الطرف تمتد نحو الداخل حتى لا تفيض */
+.sk-sp-dot.e-s em{transform:translateX(12px);text-align:start}
+.sk-sp-dot.e-e em{transform:translateX(calc(100% - 12px));text-align:end}
+@media (max-width:640px){.sk-sp-dot em{width:104px;font-size:12px}.sk-sp-track{height:140px}.sk-poster{padding:20px 12px}}

@@ -215,7 +215,7 @@ function injectOpeners(data, dir) {
     ['who', 'big', 'label'].forEach(k => { if (t[k]) tz[k] = t[k]; });
     if (t.items) tz.items = t.items.slice(); if (t.chart) tz.chart = parseChart(t.chart);
     delete slide.points; delete slide.items; delete tz.points; if (!tz.items.length) delete tz.items;
-    a.slides.unshift(slide, tz); a.exercises.push(ex);
+    a.slides.unshift(slide, tz); a.exercises.unshift(ex);
   });
   if (errs.length) throw new Error('openers: ' + errs.length + ' مشكلة\n - ' + errs.join('\n - '));
 }

@@ -57,13 +57,14 @@ const SlideKit = {
       (s.task ? '<div class="sk-ch-task">' + richHtml(s.task) + '</div>' : '') +
       (s.ex ? '<div class="sk-ch-go"><button class="btn btn-primary" data-go="ex" data-id="' + h(s.ex) + '">🗳️ افتح السؤال الحي</button></div>' : '') + SlideKit.rule(s, '🎤 السؤال');
   },
-  teaser(s) {
+  teaser(s, a, i, col) {
     if (s.style === 'quote') return '<figure class="sk-q"><blockquote>' + richHtml(s.text) + '</blockquote>' + (s.who ? '<figcaption>' + h(s.who) + '</figcaption>' : '') + '</figure>' + SlideKit.rule(s, '🤔 فكّر');
     const its = arr(s.items).map(SlideKit.parts); const q = SlideKit.rule(s, '🤔 فكّر'); const txt = s.text ? '<div class="slide-text">' + richHtml(s.text) + '</div>' : '';
     if (s.style === 'poster') return '<div class="sk-poster"><b>' + h(s.big || '') + '</b>' + (s.text ? '<span>' + richHtml(s.text) + '</span>' : '') + '</div>' + q;
     if (s.style === 'ladder') return txt + '<ol class="sk-lad">' + its.map((p, k) => '<li style="--i:' + k + '"><span class="n num">' + (k + 1) + '</span><span>' + h(p[0]) + '</span></li>').join('') + '</ol>' + q;
     if (s.style === 'twocol') return txt + '<div class="sk-2c"><div class="sk-2c-h"><b>' + h((its[0] || [])[0] || '') + '</b><b>' + h((its[0] || [])[1] || '') + '</b></div>' + its.slice(1).map(p => '<div class="sk-2c-r"><span>' + h(p[0]) + '</span><span>' + h(p[1] || '') + '</span></div>').join('') + '</div>' + q;
-    if (s.style === 'spectrum') return txt + '<div class="sk-sp"><div class="sk-sp-poles"><b>' + h((its[0] || [])[0] || '') + '</b><b>' + h((its[0] || [])[1] || '') + '</b></div><div class="sk-sp-track">' + its.slice(1).map((p, k) => '<span class="sk-sp-dot" style="--x:' + Math.max(4, Math.min(96, +p[1] || 50)) + '%;--r:' + (k % 2) + '"><i></i><em>' + h(p[0]) + '</em></span>').join('') + '</div></div>' + q;
+    if (s.style === 'spectrum') return txt + '<div class="sk-sp"><div class="sk-sp-poles"><b>' + h((its[0] || [])[0] || '') + '</b><b>' + h((its[0] || [])[1] || '') + '</b></div><div class="sk-sp-track">' + its.slice(1).map((p, k, all) => { const rk = all.filter(o => (+o[1] || 50) < (+p[1] || 50)).length; return '<span class="sk-sp-dot' + (+p[1] < 22 ? ' e-s' : +p[1] > 78 ? ' e-e' : '') + '" style="--x:' + Math.max(4, Math.min(96, +p[1] || 50)) + '%;--r:' + (rk % 2) + '"><i></i><em>' + h(p[0]) + '</em></span>'; }).join('') + '</div></div>' + q;
+    if (s.chart) return txt + '<div class="sk-tz-chart">' + Charts.render(s.chart, col) + '</div>' + q;
     return txt + q;
   },
   rule(s, lbl) { return s.rule ? '<div class="rule-box"><span class="lbl">' + (lbl || '💡 الفكرة الذهبية') + '</span>' + richHtml(s.rule) + '</div>' : ''; }
