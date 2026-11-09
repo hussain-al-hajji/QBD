@@ -162,11 +162,70 @@ function parseNotes(txt, data) {
   delete guide.outcomes; data.guide = guide;
 }
 
+
+// ---- شريحتا الافتتاح لكل محور (تحدٍّ ثم تمهيد) + سؤال التحدي الحي ----
+// المصدر: src/content/openers.json. تُحقن في بداية المحور، وتبقى معرّفات الشرائح القديمة كما كانت
+// (a1s1 ...) لأنها تُثبَّت قبل الإدراج. معرّفات الجديدة: <المحور>op و<المحور>tz والسؤال <المحور>opq.
+const TEASER_STYLES = ['quote', 'poster', 'ladder', 'twocol', 'spectrum', 'chart'];                 // الأنماط المنفذة في العرض (تُوسَّع مع كل دفعة)
+const FORBIDDEN = [[/—/, 'شرطة طويلة'], [/–/, 'شرطة متوسطة'], [/[←-⇿]/, 'سهم'], [/\.\.\.|…/, 'نقاط الحذف'], [/\*\*/, 'نجمتان'],
+  [/(^|[^ء-ي])(ليس|ليست|ليسوا|لا|لم|لن|ما)(?![ء-ي])[^.!؟?؛\n]{1,120}?(?<![ء-ي])(بل|وإنما|إنما|ولكن|لكن)(?![ء-ي])/, 'نمط التضاد'],
+  [/(^|[^ء-ي])(?:وليس|وليست|وليسوا)(?![ء-ي])/, 'وليس كذا'],
+  [/في عالم اليوم|لا شك أن|من الجدير بالذكر|يجدر بنا|ثورة|سحري|غير مسبوق|يغير قواعد اللعبة/, 'مقدمة فارغة أو مبالغة'],
+  [/\d\s*%|٪|دراسة|استطلاع|تقرير/, 'إحصاء أو دراسة']];
+function flat(o, out) { out = out || []; if (typeof o === 'string') out.push(o); else if (o && typeof o === 'object') Object.keys(o).forEach(k => flat(o[k], out)); return out; }
+function injectOpeners(data, dir) {
+  const fp = path.join(dir, 'openers.json');
+  if (!fs.existsSync(fp)) throw new Error('openers: الملف src/content/openers.json غير موجود');
+  const op = JSON.parse(fs.readFileSync(fp, 'utf8'));
+  const partial = !!op._partial; const errs = [];
+  const seen = new Set(); data.axes.forEach(a => a.slides.forEach(s => seen.add(s.id)));
+  let prev = null;
+  data.axes.forEach(a => {
+    const o = op[a.id];
+    const why = m => errs.push('المحور ' + a.id + ': ' + m);
+    if (!o) { if (!partial) why('لا يوجد له مدخل في openers.json'); prev = null; return; }
+    const c = o.challenge, t = o.teaser, q = c && c.live;
+    if (!c || !c.title || !c.text || !c.task || !c.note || !q) { why('التحدي ناقص (title وtext وtask وnote وlive مطلوبة)'); return; }
+    if (!t || !t.tag || !t.title || !t.style || !t.note) { why('التمهيد ناقص (tag وtitle وstyle وnote مطلوبة)'); return; }
+    if (TEASER_STYLES.indexOf(t.style) < 0) why('نمط التمهيد غير منفذ: ' + t.style);
+    if (t.ex || t.live) why('التمهيد لا يحمل سؤالًا حيًا');
+    if (q.format === 'mcq' && !(q.q && q.options && q.options.length >= 2)) why('سؤال التصويت يحتاج q وoptions');
+    if (q.format === 'text' && !q.task) why('السؤال النصي يحتاج task');
+    if (['mcq', 'text'].indexOf(q.format) < 0) why('نوع السؤال الحي يجب أن يكون mcq أو text');
+    if (t.style === 'chart' && !t.chart) why('نمط chart يحتاج حقل chart');
+    if (t.style === 'poster' && !t.big) why('نمط poster يحتاج big');
+    if (t.style === 'quote' && !t.text) why('نمط quote يحتاج text');
+    if ((t.style === 'ladder' && !(t.items && t.items.length >= 3)) || (t.style === 'twocol' && !(t.items && t.items.length >= 3)) || (t.style === 'spectrum' && !(t.items && t.items.length >= 3))) why('نمط ' + t.style + ' يحتاج items (3 على الأقل)');
+    const layout = t.style + (t.chart ? ':' + t.chart.split('|')[0].trim() : '');
+    if (prev && prev === layout) why('تخطيط التمهيد يتكرر مع المحور السابق: ' + layout);
+    prev = layout;
+    FORBIDDEN.forEach(([rx, name]) => flat(o).forEach(str => { if (rx.test(str)) why(name + ' في: «' + str.slice(0, 50) + '»'); }));
+    const ids = [a.id + 'op', a.id + 'tz'];
+    ids.forEach(i => { if (seen.has(i)) why('معرّف مكرر ' + i); seen.add(i); });
+    // تثبيت معرّفات الشرائح القديمة قبل الإدراج
+    a.slides.forEach((s, i) => { s.id = s.id || a.id + 's' + (i + 1); });
+    const ex = { id: a.id + 'opq', title: q.title || 'سؤال التحدي', icon: q.icon || '🗳️', mode: 'individual', format: q.format, steps: [], axis: a.id };
+    if (q.format === 'mcq') ex.items = [{ q: q.q, options: q.options.slice(), answer: 0 }]; else ex.task = toHtml(q.task);
+    const slide = {
+      id: ids[0], type: 'challenge', title: c.title, text: toHtml(c.text), task: toHtml(c.task), ex: ex.id, note: c.note, points: [], items: []
+    };
+    if (c.rule) slide.rule = toHtml(c.rule);
+    const tz = { id: ids[1], type: 'teaser', title: t.title, tag: t.tag, style: t.style, note: t.note, points: [], items: [] };
+    ['text', 'rule'].forEach(k => { if (t[k]) tz[k] = toHtml(t[k]); });
+    ['who', 'big', 'label'].forEach(k => { if (t[k]) tz[k] = t[k]; });
+    if (t.items) tz.items = t.items.slice(); if (t.chart) tz.chart = parseChart(t.chart);
+    delete slide.points; delete slide.items; delete tz.points; if (!tz.items.length) delete tz.items;
+    a.slides.unshift(slide, tz); a.exercises.push(ex);
+  });
+  if (errs.length) throw new Error('openers: ' + errs.length + ' مشكلة\n - ' + errs.join('\n - '));
+}
+
 function parseAll(dir) {
   const data = { axes: [], activities: [], survey: null, lab: null, assessment: null, stories: [] };
   for (const f of ['stories.txt', 'u1.txt', 'u2.txt', 'u3.txt', 'u4.txt', 'u5.txt', 'u6.txt', 'extra.txt']) parseFile(fs.readFileSync(path.join(dir, f), 'utf8'), data);
   finalize(data);
   if (fs.existsSync(path.join(dir, 'notes.txt'))) parseNotes(fs.readFileSync(path.join(dir, 'notes.txt'), 'utf8'), data);
+  injectOpeners(data, dir);
   return data;
 }
 
