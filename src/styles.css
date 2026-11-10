@@ -1519,3 +1519,40 @@ html .pr-qr .pr-empty{color:#1C2340}
 
 /* نصوص ثانوية داخل معاينات الجوال الفاتحة، والحلقات */
 
+
+/* ---- شرائح الافتتاح: التحدي والتمهيد ---- */
+.sk-ch-case{font-size:17px}
+.sk-ch-task{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--acg);border:1px dashed var(--ac);font-size:15px;line-height:1.9;color:var(--ink)}
+.sk-ch-task p{margin:0}
+.sk-ch-go{margin:14px 0 4px}
+.sk-q{margin:0;padding:22px 26px;border-radius:26px;background:radial-gradient(circle at 90% 10%,var(--acg),transparent 70%),var(--surface-2);border:1px solid var(--line);position:relative}
+.sk-q::before{content:"\201D";position:absolute;top:-6px;inset-inline-start:18px;font-family:var(--f-display);font-weight:900;font-size:76px;line-height:1;color:var(--ac);opacity:.35}
+.sk-q blockquote{margin:0;padding-top:20px;font-family:var(--f-display);font-weight:700;font-size:clamp(18px,2.3vw,25px);line-height:1.85;color:var(--ink)}
+.sk-q blockquote p{margin:0 0 6px}
+.sk-q figcaption{margin-top:10px;font-size:14px;color:var(--muted)}
+@media (max-width:640px){.sk-q{padding:18px 18px}.sk-q blockquote{font-size:17px}}
+.sk-poster{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 20px;border-radius:30px;background:radial-gradient(circle at 50% 0%,var(--acg),transparent 75%),var(--surface-2);border:1px solid var(--line)}
+.sk-poster b{font-family:var(--f-display);font-weight:900;font-size:clamp(54px,11vw,120px);line-height:1.1;color:var(--ac)}
+.sk-poster span{font-size:clamp(15px,1.8vw,19px);line-height:1.9;color:var(--ink);max-width:640px}
+.sk-poster span p{margin:0}
+.sk-lad{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sk-lad li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);margin-inline-start:calc(var(--i) * 14px);font-size:16px;color:var(--ink)}
+.sk-lad .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.sk-2c{display:flex;flex-direction:column;gap:8px}
+.sk-2c-h,.sk-2c-r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sk-2c-h b{padding:9px 12px;border-radius:14px;background:var(--ac);color:#fff;text-align:center;font-family:var(--f-display)}
+.sk-2c-h b:last-child{background:var(--ink)}
+.sk-2c-r span{padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:15px;line-height:1.8;color:var(--ink)}
+.sk-sp{padding:8px 4px 4px}
+.sk-sp-poles{display:flex;justify-content:space-between;gap:12px;font-family:var(--f-display);font-size:15px;color:var(--ink)}
+.sk-tz-chart{margin:8px 0 12px;display:flex;justify-content:center}
+.sk-tz-chart>svg{width:100%;max-width:880px;height:auto}
+.sk-sp-track{position:relative;height:130px;margin:12px 6px 0}
+.sk-sp-track::before{content:"";position:absolute;inset-inline:0;top:34px;height:10px;border-radius:99px;background:linear-gradient(to left,var(--ac),var(--line))}
+.sk-sp-dot{position:absolute;inset-inline-start:var(--x);top:28px;width:0;display:flex;flex-direction:column;align-items:center}
+.sk-sp-dot i{width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid var(--ac);flex:none;margin-top:0}
+.sk-sp-dot em{position:absolute;width:150px;text-align:center;line-height:1.5;font-style:normal;font-size:13px;color:var(--ink);top:calc(30px + var(--r) * 22px);transform:translateX(50%)}
+/* تسمية النقطة القريبة من الطرف تمتد نحو الداخل حتى لا تفيض */
+.sk-sp-dot.e-s em{transform:translateX(12px);text-align:start}
+.sk-sp-dot.e-e em{transform:translateX(calc(100% - 12px));text-align:end}
+@media (max-width:640px){.sk-sp-dot em{width:104px;font-size:12px}.sk-sp-track{height:140px}.sk-poster{padding:20px 12px}}

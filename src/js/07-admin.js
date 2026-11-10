@@ -303,7 +303,8 @@ function slideEditorHtml(s, i, n) {
   let f = '<div class="slide-editor" data-se="' + i + '"><div class="se-head"><span class="pill num">' + (i + 1) + '</span><select data-sf="type" style="border:1px solid var(--line);border-radius:10px;padding:6px">' + Object.keys(SLIDE_TYPES).map(x => '<option value="' + x + '" ' + (x === t ? 'selected' : '') + '>' + SLIDE_TYPES[x] + '</option>').join('') + '</select><span class="grow"></span>' +
     '<button type="button" class="btn btn-ghost btn-xs" data-act="se-up" data-i="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button><button type="button" class="btn btn-ghost btn-xs" data-act="se-down" data-i="' + i + '" ' + (i === n - 1 ? 'disabled' : '') + '>↓</button><button type="button" class="btn btn-danger btn-xs" data-act="se-del" data-i="' + i + '">🗑 حذف الشريحة</button></div>' +
     '<div class="field"><label>عنوان الشريحة</label><input data-sf="title" value="' + h(s.title || '') + '"></div>';
-  if (t === 'opening' || t === 'summary') f += '<div class="field"><label>النص الرئيسي</label>' + RTE.html(k + 'text', s.text) + '</div><div class="field"><label>قاعدة تذكّرها</label>' + RTE.html(k + 'rule', s.rule) + '</div>';
+  if (t === 'challenge' || t === 'teaser') f += '<div class="notice" style="margin-top:0">🔒 محتوى هذه الشريحة يُدار من الملف src/content/openers.json، ويمكن هنا تعديل العنوان وملاحظة المدرب فقط.</div>';
+  else if (t === 'opening' || t === 'summary') f += '<div class="field"><label>النص الرئيسي</label>' + RTE.html(k + 'text', s.text) + '</div><div class="field"><label>قاعدة تذكّرها</label>' + RTE.html(k + 'rule', s.rule) + '</div>';
   else if (t === 'principle') f += '<div class="field"><label>مقدمة المبدأ العلمي</label>' + RTE.html(k + 'intro', s.intro) + '</div><div class="field"><label>النقاط (سطر لكل نقطة)</label><textarea data-sf="points" rows="5">' + h(arr(s.points).join('\n')) + '</textarea><span class="help">المصطلح قبل «:» أو «—» يُبرز تلقائيًا.</span></div><div class="field"><label>جملة الربط / الرسالة</label>' + RTE.html(k + 'rule', s.rule) + '</div>';
   else if (SK_TYPES.indexOf(t) > -1) {
     const help = { hook: 'غير مستخدم في هذا النمط', myth: 'الخرافة :: الحقيقة', scenario: 'الخيار :: التعليق عليه — ضع * قبل الخيار الأفضل', numbers: 'الرقم :: ما يعنيه :: المصدر (اختياري)', framework: 'الحرف أو الرمز :: الكلمة :: الشرح', checklist: 'البند :: توضيح (اختياري)', versus: 'العنصر :: قبل :: بعد التحسين', journey: 'أيقونة :: المرحلة :: الشرح' }[t];
@@ -328,7 +329,8 @@ function collectSlides(root) {
     const i = +box.getAttribute('data-se'); const k = 's' + i; const old = FormState.slides[i] || {};
     const g = n => { const el = $('[data-sf="' + n + '"]', box); return el ? el.value : ''; };
     const t = g('type') || old.type; const s = { id: old.id || genId('sl'), type: t, title: g('title').trim() };
-    if (t === 'opening' || t === 'summary') { s.text = RTE.val(box, k + 'text'); s.rule = RTE.val(box, k + 'rule'); }
+    if (t === 'challenge' || t === 'teaser') { Object.keys(old).forEach(x => { if (x !== 'title' && x !== 'note') s[x] = old[x]; }); }
+    else if (t === 'opening' || t === 'summary') { s.text = RTE.val(box, k + 'text'); s.rule = RTE.val(box, k + 'rule'); }
     else if (t === 'principle') { s.intro = RTE.val(box, k + 'intro'); s.points = g('points').split('\n').map(x => x.trim()).filter(Boolean); s.rule = RTE.val(box, k + 'rule'); }
     else if (SK_TYPES.indexOf(t) > -1) {
       if (t === 'hook' || t === 'scenario') s.text = RTE.val(box, k + 'text'); else s.intro = RTE.val(box, k + 'intro');
