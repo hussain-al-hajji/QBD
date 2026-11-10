@@ -21,7 +21,7 @@ from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-DEFAULT_PATHS = ['README.md', 'src/content', 'src/js', 'src/build.js', 'src/parse.js']
+DEFAULT_PATHS = ['README.md', 'CLAUDE.md', 'src/content', 'src/js', 'src/build.js']
 SCAN_EXT = {'.txt', '.md', '.js', '.yml', '.yaml'}
 EXCLUDE_NAMES = {'index.html', 'package-lock.json', 'database.rules.json'}
 EXCLUDE_DIRS = {'node_modules', '.git', 'dist', 'build', 'vendor', 'tests', 'tools'}
@@ -39,7 +39,7 @@ PATTERNS = {
     ('A', 'high', 'تضاد بـ بل/لكن'): re.compile(
         B + NEG + A_ + r'[^.!؟?؛\n]{1,%d}?' % CONTRAST_SPAN + B + PIVOT + A_),
     ('A', 'high', 'وليس كذا'): re.compile(B + r'وليس' + A_),
-    ('A', 'high', 'ختام قصير لا X'): re.compile(r'[،,] لا [^\s.!؟?]+(?: [^\s.!؟?]+){0,2}[.!؟?]?\s*$'),
+    ('A', 'high', 'ختام قصير لا X'): re.compile(r'[،,] لا [^\s.!؟?]+(?: [^\s.!؟?]+){0,5}[.!؟?]?\s*$'),
     ('A', 'review', 'نفي ثم إثبات العكس بلا بل (راجع يدويًا)'): re.compile(
         B + r'(?:ليس|ليست|ليسوا)' + A_ + r'[^.!؟?؛\n]{1,60}?[،,] ' + B + r'(?:هو|هي|هم|انه|انها)' + A_),
     ('C', 'medium', 'افتتاحية فارغة'): re.compile(
@@ -86,8 +86,8 @@ def reader_lines(path, text):
     ext = os.path.splitext(path)[1]
     in_block = False
     for i, line in enumerate(text.split('\n'), 1):
-        if not ARABIC.search(line):
-            continue
+        if not ARABIC.search(line) or 'style-ok' in line:
+            continue   # style-ok: علامة تجاهل لسطر يذكر النمط الممنوع نفسه
         s = line.strip()
         if ext == '.js':
             if in_block:
@@ -146,6 +146,8 @@ def scan_file(path, text):
             if m:
                 found.append((path, no, typ, sev, mark, excerpt(line, m.start())))
         for mark, rx in SYMBOLS:
+            if rx == r'\*\*' and path.endswith('.md'):
+                continue   # الخط العريض في ماركداون صياغة مشروعة
             m = re.search(rx, line)
             if m:
                 found.append((path, no, 'B', 'high', mark, excerpt(line, m.start())))

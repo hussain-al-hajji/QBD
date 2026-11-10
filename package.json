@@ -1,0 +1,10 @@
+{
+  "name": "qbd",
+  "private": true,
+  "description": "منصة تدريبية تفاعلية بالعربية (ملف HTML واحد مولّد من src)",
+  "scripts": {
+    "build": "node src/build.js",
+    "check:style": "python3 tools/check_style.py",
+    "check:style:summary": "python3 tools/check_style.py --summary"
+  }
+}
