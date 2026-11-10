@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   تسريع التجارة الإلكترونية للمشاريع الصغيرة والمتوسطة — منصة تدريبية تفاعلية
+   تسريع التجارة الإلكترونية للمشاريع الصغيرة والمتوسطة، منصة تدريبية تفاعلية
    ملف واحد قائم بذاته (Vanilla JS) + Firebase Realtime Database
    ===================================================================== */
 
@@ -128,7 +128,7 @@ const DB = (function () {
       const full = norm((p ? p + '/' : '') + k); if (!full) throw new Error('DB: مفتاح فارغ في التحديث');
       if (!p && full.indexOf('/') === -1 && !(o && o.allowTopLevel)) throw new Error('DB: استبدال العقدة «' + full + '» كاملة غير مسموح هنا');
     });
-    if (!status.ready && !(o && o.beforeReady)) { const e = new Error('لم تكتمل قراءة البيانات من الخادم بعد — انتظر لحظات ثم أعد المحاولة'); if (DB.onReject) DB.onReject(e, path); return Promise.reject(e); }
+    if (!status.ready && !(o && o.beforeReady)) { const e = new Error('لم تكتمل قراءة البيانات من الخادم بعد، انتظر لحظات ثم أعد المحاولة'); if (DB.onReject) DB.onReject(e, path); return Promise.reject(e); }
     return null;
   }
   function track(promise, desc, o) {

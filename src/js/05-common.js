@@ -50,7 +50,7 @@ const Layout = {
     const enter = App.onLanding ? '<button class="btn btn-primary btn-sm top-cta" data-act="lp-enter"><span class="cta-l">الدخول للمنصة التعليمية</span><span class="cta-s">المنصة</span> <span class="lp-arrow">←</span></button>' : '';
     let acts;
     if (admin) acts = enter + '<button class="btn btn-primary btn-sm top-panel" data-act="admin-panel" title="لوحة التحكم">' + iconSvg('grid', 16, 'currentColor') + '<span class="lbl">لوحة التحكم</span></button>' + tools + out('admin-exit');
-    else if (me) acts = enter + '<button class="user-chip" data-go="account" title="حسابي — ' + h(me.name) + '"><span class="av">' + iconSvg('user', 16, '#fff') + '</span><span class="uc-txt"><span class="nm">' + h(String(me.name || '').trim().split(/\s+/)[0]) + '</span><span class="uc-sub">حسابي</span></span></button>' + tools + out('user-logout');
+    else if (me) acts = enter + '<button class="user-chip" data-go="account" title="حسابي: ' + h(me.name) + '"><span class="av">' + iconSvg('user', 16, '#fff') + '</span><span class="uc-txt"><span class="nm">' + h(String(me.name || '').trim().split(/\s+/)[0]) + '</span><span class="uc-sub">حسابي</span></span></button>' + tools + out('user-logout');
     else if (Me.guest) acts = tools + '<button class="btn btn-primary btn-sm" data-act="guest-login" title="تسجيل الدخول">' + iconSvg('login', 16, 'currentColor') + '<span>تسجيل دخول</span></button>';
     else acts = tools;
     return '<header class="topbar"><div class="wrap">' +
@@ -60,12 +60,12 @@ const Layout = {
   },
   banners() {
     let out = '';
-    const st = DB.status; if (st && DB.real && st.ready && (!st.connected || st.pending > 0)) out += '<div class="banner banner-offline">' + (!st.connected ? '📡 <b>انقطع الاتصال بالخادم.</b> ' : '⏳ ') + (st.pending ? '<span class="num">' + st.pending + '</span> تعديل بانتظار الحفظ — لا تغلق الصفحة حتى يعود الاتصال.' : 'ستُحفظ أي تعديلات تلقائيًا عند عودة الاتصال.') + '</div>';
+    const st = DB.status; if (st && DB.real && st.ready && (!st.connected || st.pending > 0)) out += '<div class="banner banner-offline">' + (!st.connected ? '📡 <b>انقطع الاتصال بالخادم.</b> ' : '⏳ ') + (st.pending ? '<span class="num">' + st.pending + '</span> تعديل بانتظار الحفظ: لا تغلق الصفحة حتى يعود الاتصال.' : 'ستُحفظ أي تعديلات تلقائيًا عند عودة الاتصال.') + '</div>';
     if (App.inIframe) out += '<div class="banner banner-iframe">الصفحة معروضة داخل إطار مضمَّن؛ لتجربة أفضل افتحها مستقلة. <a class="btn btn-sm btn-primary" href="' + h(location.href) + '" target="_blank" rel="noopener">فتح في تبويب مستقل</a></div>';
     // تسجيل الحضور: شريط يظهر للمسجلين عندما يفتح المدرب تسجيل حضور يوم ما
     if (Me.isReg() && ADMIN_VIEWS.indexOf(Router.cur.view) === -1) Attend.openDays().forEach(d => {
       const done = Attend.hoursOf(Me.uid(), d) > 0;
-      out += '<div class="banner banner-checkin">' + (done ? '✅ تم تسجيل حضورك في <b>اليوم ' + d + '</b>' : '📍 تسجيل الحضور مفتوح — <b>اليوم ' + d + '</b>: <input data-keep="checkin-' + d + '" id="checkin' + d + '" inputmode="numeric" maxlength="6" placeholder="رمز الحضور" class="num"><button class="btn btn-sm btn-primary" data-act="checkin" data-d="' + d + '">تسجيل</button>') + '</div>';
+      out += '<div class="banner banner-checkin">' + (done ? '✅ تم تسجيل حضورك في <b>اليوم ' + d + '</b>' : '📍 تسجيل الحضور مفتوح: <b>اليوم ' + d + '</b>: <input data-keep="checkin-' + d + '" id="checkin' + d + '" inputmode="numeric" maxlength="6" placeholder="رمز الحضور" class="num"><button class="btn btn-sm btn-primary" data-act="checkin" data-d="' + d + '">تسجيل</button>') + '</div>';
     });
     const b = Store.broadcast;
     if (b && b.text && SafeLS.get('ec_bc_closed') !== String(b.id)) out += '<div class="banner banner-broadcast">📣 <span>' + h(b.text) + '</span><button class="x" data-act="bc-close" data-id="' + h(b.id) + '" title="إغلاق">✕</button></div>';
@@ -90,7 +90,7 @@ const Layout = {
   },
   crumbs(extra = '') {
     const b = Router.backOf(Router.cur);
-    return '<div class="crumbs">' + (b ? '<button class="back-btn" data-back>→ رجوع</button>' : '') + '<button class="back-btn" data-go="home">' + iconSvg('home', 15) + ' المنصة التعليمية</button>' + extra + '</div>';
+    return '<div class="crumbs">' + (b ? '<button class="back-btn" data-back>رجوع</button>' : '') + '<button class="back-btn" data-go="home">' + iconSvg('home', 15) + ' المنصة التعليمية</button>' + extra + '</div>';
   }
 };
 
@@ -116,8 +116,8 @@ const Translate = {
     if (lang === 'ar') { Translate.setCookie(''); location.reload(); return; }
     Translate.setCookie('/ar/' + lang);
     const combo = document.querySelector('.goog-te-combo');
-    if (combo) { combo.value = lang; combo.dispatchEvent(new Event('change')); UI.toast('🌐 جارٍ الترجمة…'); App.render(); }
-    else { Translate.load(); UI.toast('🌐 جارٍ تحميل الترجمة…'); let n = 0; const t = setInterval(() => { const cb = document.querySelector('.goog-te-combo'); if (cb || ++n > 40) { clearInterval(t); if (cb) { cb.value = lang; cb.dispatchEvent(new Event('change')); } App.render(); } }, 250); }
+    if (combo) { combo.value = lang; combo.dispatchEvent(new Event('change')); UI.toast('🌐 جارٍ الترجمة'); App.render(); }
+    else { Translate.load(); UI.toast('🌐 جارٍ تحميل الترجمة'); let n = 0; const t = setInterval(() => { const cb = document.querySelector('.goog-te-combo'); if (cb || ++n > 40) { clearInterval(t); if (cb) { cb.value = lang; cb.dispatchEvent(new Event('change')); } App.render(); } }, 250); }
   },
   menu() {
     const c = Translate.cur();
@@ -139,7 +139,7 @@ function preserveRender(root, html) {
 }
 
 // ---------- تنسيق نصوص الشرائح تلقائيًا ----------
-function boldTerm(text) { // يبرز المصطلح قبل ":" أو "—" تلقائيًا
+function boldTerm(text) { // يبرز المصطلح قبل ":" أو "-" تلقائيًا
   const t = String(text || ''); const m = t.match(/^(.{2,70}?)(\s*[:：]\s*|\s+—\s+|\s+-\s+)(.+)$/);
   return m ? '<b>' + h(m[1]) + '</b>' + h(m[2]) + h(m[3]) : h(t);
 }
@@ -316,14 +316,14 @@ const ImgPick = {
       show(); if (String(ImgPick.data[key] || '').indexOf('media:') === 0) setTimeout(show, 900);
       $('[data-img-file]', box).addEventListener('change', async e => {
         const f = e.target.files && e.target.files[0]; err.textContent = ''; if (!f) return;
-        if (!/^image\//.test(f.type)) { err.textContent = 'نوع الملف غير صالح — الصور فقط.'; e.target.value = ''; return; }
+        if (!/^image\//.test(f.type)) { err.textContent = 'نوع الملف غير صالح: الصور فقط.'; e.target.value = ''; return; }
         if (f.size > MAX_IMG_MB * 1024 * 1024) { err.textContent = 'تجاوز الحجم المسموح (' + MAX_IMG_MB + ' ميجابايت كحد أقصى).'; e.target.value = ''; return; }
-        err.textContent = '⏳ جارٍ ضغط الصورة ورفعها…';
+        err.textContent = '⏳ جارٍ ضغط الصورة ورفعها';
         try {
           const data = await compressImage(f, key === 'brandLogo' ? { max: 800 } : {});
           if (key === 'brandLogo') { ImgPick.data[key] = data; }
           else { const id = genId('img'); await DB.set('media/' + id, data); MediaCache.data[id] = data; ImgPick.data[key] = 'media:' + id; }
-          err.textContent = '✅ ' + Math.round(f.size / 1024) + ' KB ← ' + Math.round(data.length * 0.75 / 1024) + ' KB بعد الضغط'; show();
+          err.textContent = '✅ ' + Math.round(f.size / 1024) + ' KB إلى ' + Math.round(data.length * 0.75 / 1024) + ' KB بعد الضغط'; show();
         } catch (x) { err.textContent = 'تعذر معالجة الصورة.'; }
       });
       $('[data-img-clear]', box).addEventListener('click', () => { ImgPick.data[key] = ''; show(); });

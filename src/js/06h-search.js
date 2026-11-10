@@ -50,13 +50,13 @@ const Search = {
   resultsHtml(q) {
     if (!Search.tokens(q).length) return '';
     const r = Search.results(q); let k = 0;
-    const grp = (title, list) => { if (!list.length) return ''; const more = list.length - SEARCH_MAX; return '<div class="sr-group"><div class="sr-head">' + title + ' <span class="num">' + list.length + '</span></div>' + list.slice(0, SEARCH_MAX).map(x => Search.itemHtml(x, q, k++)).join('') + (more > 0 ? '<div class="sr-more">و <span class="num">' + more + '</span> أخرى — أضف كلمة لتضييق البحث</div>' : '') + '</div>'; };
+    const grp = (title, list) => { if (!list.length) return ''; const more = list.length - SEARCH_MAX; return '<div class="sr-group"><div class="sr-head">' + title + ' <span class="num">' + list.length + '</span></div>' + list.slice(0, SEARCH_MAX).map(x => Search.itemHtml(x, q, k++)).join('') + (more > 0 ? '<div class="sr-more">و <span class="num">' + more + '</span> أخرى: أضف كلمة لتضييق البحث</div>' : '') + '</div>'; };
     const body = grp('المحاور', r.axes) + grp('التمارين والأنشطة', r.exs);
-    return body || '<div class="sr-empty">لا نتائج لـ «' + h(q) + '» — جرّب كلمة أخرى.</div>';
+    return body || '<div class="sr-empty">لا نتائج لـ «' + h(q) + '»: جرّب كلمة أخرى.</div>';
   },
   html() {
     const q = UIState.search || ''; Search.active = -1;
-    return '<section class="home-search" role="search"><div class="hs-box">' + iconSvg('search', 18) + '<input id="homeSearch" data-keep="home-search" type="search" autocomplete="off" placeholder="ابحث في المحاور والتمارين والأنشطة…" aria-label="بحث في المحاور والتمارين" aria-controls="searchResults" value="' + h(q) + '">' +
+    return '<section class="home-search" role="search"><div class="hs-box">' + iconSvg('search', 18) + '<input id="homeSearch" data-keep="home-search" type="search" autocomplete="off" placeholder="ابحث في المحاور والتمارين والأنشطة" aria-label="بحث في المحاور والتمارين" aria-controls="searchResults" value="' + h(q) + '">' +
       '<button class="hs-clear" data-act="search-clear" aria-label="مسح البحث" title="مسح (Esc)" ' + (q ? '' : 'hidden') + '>✕</button></div><div id="searchResults" class="search-results" role="listbox">' + Search.resultsHtml(q) + '</div></section>';
   },
   update(q) { UIState.search = q; Search.active = -1; const box = document.getElementById('searchResults'); if (box) box.innerHTML = Search.resultsHtml(q); const x = document.querySelector('.hs-clear'); if (x) x.hidden = !q; },

@@ -24,7 +24,7 @@ function assessCardHtml(ph) {
 }
 function storyCard(st) {
   const col = AXIS_COLORS[st.color % AXIS_COLORS.length];
-  return '<button class="story-card" data-go="story" data-id="' + h(st.id) + '" style="--ac:' + col + '"><div class="story-art">' + (st.image ? '<img src=\"' + imgSrc(st.image) + '\" alt="">' : Scenes.render(st.scene || 'idea', col)) + '<span class="story-flag">' + h(st.flag || '') + ' ' + h(st.country || '') + '</span></div><div class="story-body"><span class="story-sector">' + h(st.sector || '') + (st.year ? ' · <span class="num">' + h(st.year) + '</span>' : '') + '</span><h3>' + h(st.title) + '</h3><p>' + h(clip(stripHtml(st.summary), 150)) + '</p><span class="story-more">اقرأ القصة ←</span></div></button>';
+  return '<button class="story-card" data-go="story" data-id="' + h(st.id) + '" style="--ac:' + col + '"><div class="story-art">' + (st.image ? '<img src=\"' + imgSrc(st.image) + '\" alt="">' : Scenes.render(st.scene || 'idea', col)) + '<span class="story-flag">' + h(st.flag || '') + ' ' + h(st.country || '') + '</span></div><div class="story-body"><span class="story-sector">' + h(st.sector || '') + (st.year ? ' · <span class="num">' + h(st.year) + '</span>' : '') + '</span><h3>' + h(st.title) + '</h3><p>' + h(clip(stripHtml(st.summary), 150)) + '</p><span class="story-more">اقرأ القصة</span></div></button>';
 }
 function homeSectionHtml(sec) {
   const k = sec.key;
@@ -36,16 +36,16 @@ function homeSectionHtml(sec) {
     return '<section class="section">' + secHead(sec, '<span class="pill">اضغط أي محور لفتح شرائحه وتمارينه</span>') + '<div class="axis-grid">' +
       axes.map((a, i) => { const unitHead = (i === 0 || axes[i - 1].unit !== a.unit) ? '<div class="unit-head"><span class="unit-no">' + h(Content.unitKicker(a.unit) || 'محاور إضافية') + '</span><h3>' + h(Content.unitName(a.unit) || 'محاور أُضيفت للبرنامج') + '</h3></div>' : ''; const exs = Content.exercisesOf(a.id).length; const done = Me.isReg() && exs ? Content.exercisesOf(a.id).filter(e => Progress.exDone(e, Me.uid())).length : 0; return unitHead + '<button class="axis-card ' + (a._disabled ? 'disabled' : '') + '" data-act="open-axis" data-id="' + h(a.id) + '">' + (a._disabled ? '<span class="soon-badge">قريبًا</span>' : '') + axisArt(a) + '<span class="axis-no">' + h(Content.unitName(a.unit) || 'محور إضافي') + '</span><div class="axis-body"><div class="axis-title">' + h(a.title) + '</div>' + (a.classic ? '<div class="axis-classic">' + h(a.classic) + '</div>' : '') + '<div class="axis-desc">' + richHtml(a.desc) + '</div><div class="axis-meta"><span class="pill">🎞️ <span class="num">' + a.slides.length + '</span> شريحة</span><span class="pill">✍️ <span class="num">' + exs + '</span> تمرين</span>' + (a.duration ? '<span class="pill">⏱ ' + h(a.duration) + '</span>' : '') + (done ? '<span class="pill ok-pill">✔ <span class="num">' + done + '/' + exs + '</span></span>' : '') + '</div></div></button>'; }).join('') + '</div></section>';
   }
-  if (k === 'lab') { const L = Content.lab(); if (!L.stages.length) return ''; return '<section class="section"><div class="lab-banner" data-go="lab"><div class="lab-ico">🧪</div><div class="grow"><div class="sec-kicker" style="color:#D9A62E">' + h(sec.kicker || '') + ' · <span class="num">' + (L.stages.length * L.minutes) + '</span> دقيقة</div><h3>' + h(sec.title || L.title) + '</h3><p><span class="num">' + L.stages.length + '</span> مراحل بمؤقّت حي لكل مجموعة، تجمع كل محاور البرنامج في خطة نمو واحدة.</p></div><span class="btn btn-primary">ادخل المختبر ←</span></div></section>'; }
+  if (k === 'lab') { const L = Content.lab(); if (!L.stages.length) return ''; return '<section class="section"><div class="lab-banner" data-go="lab"><div class="lab-ico">🧪</div><div class="grow"><div class="sec-kicker" style="color:#D9A62E">' + h(sec.kicker || '') + ' · <span class="num">' + (L.stages.length * L.minutes) + '</span> دقيقة</div><h3>' + h(sec.title || L.title) + '</h3><p><span class="num">' + L.stages.length + '</span> مراحل بمؤقّت حي لكل مجموعة، تجمع كل محاور البرنامج في خطة نمو واحدة.</p></div><span class="btn btn-primary">ادخل المختبر</span></div></section>'; }
   if (k === 'leaderboard') { if (!Points.cfg().enabled) return ''; return '<section class="section">' + secHead(sec) + leaderboardHtml(5) + '</section>'; }
-  if (k === 'tools') return '<section class="section">' + secHead(sec) + '<div class="act-grid"><button class="act-card" data-go="tools"><div class="act-ico">🧮</div><div><h3>7 حاسبات عملية</h3><div class="muted" style="font-size:13.5px;font-family:var(--f-ui)">التكلفة الإجمالية للمنصة، رسوم بوابات الدفع، نقطة إعادة الطلب، التكلفة الواصلة للعميل الدولي، CAC وCLV وROAS، سعر التعادل، ومصفوفة اختيار المنصة.</div></div></button><button class="act-card" data-go="tools"><div class="act-ico">📚</div><div><h3>مكتبة القوالب</h3><div class="muted" style="font-size:13.5px;font-family:var(--f-ui)">إجراء تشغيل قياسي، قائمة إطلاق المتجر، خطة النمو، سياسة الاسترجاع، ومصفوفة المنصات — Word وPDF.</div></div></button></div></section>';
+  if (k === 'tools') return '<section class="section">' + secHead(sec) + '<div class="act-grid"><button class="act-card" data-go="tools"><div class="act-ico">🧮</div><div><h3>7 حاسبات عملية</h3><div class="muted" style="font-size:13.5px;font-family:var(--f-ui)">التكلفة الإجمالية للمنصة، رسوم بوابات الدفع، نقطة إعادة الطلب، التكلفة الواصلة للعميل الدولي، CAC وCLV وROAS، سعر التعادل، ومصفوفة اختيار المنصة.</div></div></button><button class="act-card" data-go="tools"><div class="act-ico">📚</div><div><h3>مكتبة القوالب</h3><div class="muted" style="font-size:13.5px;font-family:var(--f-ui)">إجراء تشغيل قياسي، قائمة إطلاق المتجر، خطة النمو، سياسة الاسترجاع، ومصفوفة المنصات، Word وPDF.</div></div></button></div></section>';
   if (k === 'survey') { const survey = Content.survey(); if (!survey) return ''; return '<section class="section">' + secHead(sec) + '<button class="act-card" style="width:100%" data-go="ex" data-id="' + h(survey.id) + '"><div class="act-ico">' + h(survey.icon || '💬') + '</div><div><h3>' + h(survey.title) + '</h3><div class="muted" style="font-family:var(--f-ui);font-size:14px">' + h(stripHtml(survey.task)) + '</div></div></button></section>'; }
   // الأقسام المخصّصة
   let body = '';
   if (sec.type === 'video') { const em = toEmbed(sec.videoUrl); body = em ? '<div class="video-box"><iframe src="' + h(em) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' : (sec.videoUrl ? '<a class="btn btn-soft" href="' + h(sec.videoUrl) + '" target="_blank" rel="noopener">' + iconSvg('play', 16) + ' مشاهدة الفيديو</a>' : ''); }
   if (sec.image) body = '<img class="sec-img" src=\"' + imgSrc(sec.image) + '\" alt="">' + body;
   if (sec.body) body += '<div class="custom-body">' + richHtml(sec.body) + '</div>';
-  if (sec.btnUrl) body += '<div style="margin-top:12px"><a class="btn btn-primary" href="' + h(/^https?:|^mailto:|^tel:/.test(sec.btnUrl) ? sec.btnUrl : 'https://' + sec.btnUrl) + '" target="_blank" rel="noopener">' + h(sec.btnLabel || 'افتح الرابط') + ' ←</a></div>';
+  if (sec.btnUrl) body += '<div style="margin-top:12px"><a class="btn btn-primary" href="' + h(/^https?:|^mailto:|^tel:/.test(sec.btnUrl) ? sec.btnUrl : 'https://' + sec.btnUrl) + '" target="_blank" rel="noopener">' + h(sec.btnLabel || 'افتح الرابط') + '</a></div>';
   return '<section class="section">' + secHead(sec) + '<div class="card pad custom-sec custom-' + h(sec.type || 'text') + '">' + body + '</div></section>';
 }
 Views.home = {
@@ -88,7 +88,7 @@ const HomeNav = {
     return '<div class="home-shell"><aside class="home-nav" aria-label="أقسام الصفحة الرئيسية"><div class="hn-title">أقسام البرنامج</div><nav>' +
       items.map((x, j) => { const c = HomeNav.count(x.sec); return '<button class="hn-item ' + (j === i ? 'active' : '') + '" data-act="home-sec" data-k="' + h(x.sec.key) + '" ' + (j === i ? 'aria-current="true"' : '') + '><span class="hn-ico">' + h(HomeNav.icon(x.sec)) + '</span><span class="hn-txt"><b>' + h(HomeNav.label(x.sec)) + '</b>' + (x.sec.kicker ? '<small>' + h(x.sec.kicker) + '</small>' : '') + '</span>' + (c !== '' ? '<span class="hn-count num">' + c + '</span>' : '') + '</button>'; }).join('') +
       '</nav></aside><div class="home-pane" id="homePane">' + items[i].body +
-      (next ? '<button class="hn-next" data-act="home-sec" data-k="' + h(next.sec.key) + '"><span>القسم التالي</span><b>' + h(HomeNav.icon(next.sec)) + ' ' + h(HomeNav.label(next.sec)) + ' ←</b></button>' : '') + '</div></div>';
+      (next ? '<button class="hn-next" data-act="home-sec" data-k="' + h(next.sec.key) + '"><span>القسم التالي</span><b>' + h(HomeNav.icon(next.sec)) + ' ' + h(HomeNav.label(next.sec)) + '</b></button>' : '') + '</div></div>';
   }
 };
 
@@ -98,7 +98,7 @@ function sideShell(items, cur, act, title) {
   return '<div class="home-shell"><aside class="home-nav" aria-label="' + h(title) + '"><div class="hn-title">' + h(title) + '</div><nav>' +
     items.map((x, j) => '<button class="hn-item ' + (j === i ? 'active' : '') + '" data-act="' + act + '" data-k="' + h(x.k) + '" ' + (j === i ? 'aria-current="true"' : '') + '><span class="hn-ico">' + x.ico + '</span><span class="hn-txt"><b>' + h(x.l) + '</b>' + (x.sub ? '<small>' + h(String(x.sub)) + '</small>' : '') + '</span></button>').join('') +
     '</nav></aside><div class="home-pane" id="homePane">' + items[i].body +
-    (next ? '<button class="hn-next" data-act="' + act + '" data-k="' + h(next.k) + '"><span>القسم التالي</span><b>' + next.ico + ' ' + h(next.l) + ' ←</b></button>' : '') + '</div></div>';
+    (next ? '<button class="hn-next" data-act="' + act + '" data-k="' + h(next.k) + '"><span>القسم التالي</span><b>' + next.ico + ' ' + h(next.l) + '</b></button>' : '') + '</div></div>';
 }
 
 // ============ صفحة قصة النجاح ============
@@ -136,7 +136,7 @@ Views.assess = {
       if (cfg.reveal) out += '<div class="answer-box" style="margin-top:14px">' + answersSummary(A, r.answers, true) + '</div>';
       return out;
     }
-    if (!Assess.isOpen(ph) && !Admin.ctl()) return out + '<div class="empty" style="margin-top:16px">🔒 ' + lbl + ' غير متاح الآن — سيفتحه المدرّب ' + (ph === 'pre' ? 'قبل بدء التدريب' : 'بعد انتهاء التدريب') + '.</div>';
+    if (!Assess.isOpen(ph) && !Admin.ctl()) return out + '<div class="empty" style="margin-top:16px">🔒 ' + lbl + ' غير متاح الآن: سيفتحه المدرّب ' + (ph === 'pre' ? 'قبل بدء التدريب' : 'بعد انتهاء التدريب') + '.</div>';
     if (!Me.canPost()) return out + '<div class="answer-box"><div class="locked-note">🔒 للمسجلين فقط</div></div>';
     const key = 'as_' + ph; let d = UIState.draft[key]; if (!d) { d = A.items.map(() => null); UIState.draft[key] = d; }
     out += '<div class="answer-box"><div class="status-note" style="margin-bottom:6px">' + (ph === 'post' ? 'هذه الأسئلة نفسها التي أجبت عنها في التقييم القبلي (بالترتيب نفسه) لقياس أثر التدريب. ' : '') + 'أجب عن كل الأسئلة ثم اضغط «إرسال». يمكنك تغيير اختيارك قبل الإرسال فقط، ولا تظهر النتائج إلا بعد أن يكشفها المدرّب.</div>' +
@@ -189,7 +189,7 @@ function deckHtml(a, idx, mode) {
     '<div class="deck-viewport"><div class="deck-track" style="transform:translateX(' + (idx * 100) + '%)">' + a.slides.map((s, i) => renderSlide(s, a, i, n, i === idx)).join('') + '</div></div>' +
     '<div class="deck-nav"><button class="deck-arrow" data-deck-go="-1" ' + (idx === 0 ? 'disabled' : '') + ' title="السابقة">→</button><span class="swipe-hint">اسحب يمينًا أو يسارًا، أو استخدم الأسهم ومفتاح المسافة للتنقل</span><button class="deck-arrow" data-deck-go="1" ' + (idx >= n - 1 ? 'disabled' : '') + ' title="التالية">←</button></div></div>';
 }
-function trainerNoteHtml(a, i) { const sl = a.slides[i] || {}; return '<div class="tn-head">🎤 ملاحظات المدرب <span class="muted">(تظهر للأدمن فقط) · الشريحة <span class="num">' + (i + 1) + '</span></span></div><div class="tn-body">' + (sl.note ? h(sl.note) : '<span class="muted">لا توجد ملاحظة لهذه الشريحة — أضفها من تعديل المحور.</span>') + '</div>' + (a.outcome ? '<div class="tn-out">🎯 مخرج المحور: ' + h(a.outcome) + '</div>' : ''); }
+function trainerNoteHtml(a, i) { const sl = a.slides[i] || {}; return '<div class="tn-head">🎤 ملاحظات المدرب <span class="muted">(تظهر للأدمن فقط) · الشريحة <span class="num">' + (i + 1) + '</span></span></div><div class="tn-body">' + (sl.note ? h(sl.note) : '<span class="muted">لا توجد ملاحظة لهذه الشريحة: أضفها من تعديل المحور.</span>') + '</div>' + (a.outcome ? '<div class="tn-out">🎯 مخرج المحور: ' + h(a.outcome) + '</div>' : ''); }
 // ---------- مشغّل الشرائح: مقاس الشاشة، ملء الشاشة، وشاشة العرض الخارجية ----------
 const Deck = {
   bc: (() => { try { return new BroadcastChannel('ec_deck'); } catch (e) { return null; } })(),
@@ -271,7 +271,7 @@ const Deck = {
     $('[data-win]', m.el).onclick = () => {
       m.close(); const x = ext[0]; const f = x ? 'left=' + x.availLeft + ',top=' + x.availTop + ',width=' + x.availWidth + ',height=' + x.availHeight : 'width=1280,height=720';
       const w = window.open(Deck.showUrl(id), 'ec_show_' + id, 'popup,' + f);
-      if (!w) UI.alert('منع المتصفح فتح النافذة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.'); else UI.toast('🪟 فُتحت نافذة العرض — اضغط «ملء الشاشة» داخلها');
+      if (!w) UI.alert('منع المتصفح فتح النافذة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.'); else UI.toast('🪟 فُتحت نافذة العرض: اضغط «ملء الشاشة» داخلها');
     };
   }
 };
@@ -317,7 +317,7 @@ document.addEventListener('click', e => { if (e.target.id === 'blackout') e.targ
 
 // ============ صفحة التمرين ============
 const DEFAULT_STEPS = {
-  mcq: ['اقرأ كل سؤال بتمعّن.', 'اضغط الخيار الذي تراه صحيحًا — تُحفظ إجابتك فورًا دون زر حفظ.', 'تظهر نسبة اختيار كل خيار بين المتدربين، ويمكنك تغيير اختيارك في أي وقت بالضغط على خيار آخر.'],
+  mcq: ['اقرأ كل سؤال بتمعّن.', 'اضغط الخيار الذي تراه صحيحًا: تُحفظ إجابتك فورًا دون زر حفظ.', 'تظهر نسبة اختيار كل خيار بين المتدربين، ويمكنك تغيير اختيارك في أي وقت بالضغط على خيار آخر.'],
   truefalse: ['اقرأ كل عبارة بدقة.', 'حدد «صح» أو «خطأ» لكل عبارة.', 'اضغط «حفظ الإجابات» ثم تابع إجابات زملائك مباشرة.'],
   fillblank: ['اختر مجموعتك أولًا من البطاقة أعلاه.', 'اضغط كلمة من البنك ثم اضغط الفراغ المناسب لها.', 'لتصحيح فراغ ممتلئ، اضغط عليه فيُفرَغ وتعود كلمته إلى البنك.', 'اضغط «حفظ وإرسال إجابات المجموعة».'],
   comparePairs: ['اختر مجموعتك أولًا من البطاقة أعلاه.', 'في كل زوج اختر العبارة الأدق: (أ) أو (ب).', 'اضغط «حفظ وإرسال إجابات المجموعة».'],
@@ -340,7 +340,7 @@ function groupPickerHtml(e, o = {}) {
   if (Admin.ok()) return '<div class="group-picker admin-note"><div class="ex-block-lbl" style="font-family:var(--f-display);font-weight:700">🛡️ تشارك باسم «الإدارة»</div><div class="muted" style="font-family:var(--f-ui);font-size:13px">المدرب لا يختار مجموعة ولا ينضم إليها؛ إجابتك تُحفظ باسم «الإدارة» منفصلة عن إجابات المجموعات ولا تغيّر شيئًا فيها.</div></div>';
   const my = Me.group(); const assigned = Me.uid() ? Groups.assignedOf(Me.uid()) : null;
   let out = '<div class="group-picker"><div class="ex-block-lbl" style="font-family:var(--f-display);font-weight:700">👥 اختر مجموعتك</div>' + (o.note ? '<div class="muted" style="font-family:var(--f-ui);font-size:13px">' + o.note + '</div>' : '');
-  if (assigned) out += '<div class="assign-hint">📌 عيّنك المدرّب في <b>' + h(Groups.label(assigned)) + '</b> — اختر مجموعتك المخصّصة لتجنّب الخطأ.</div>';
+  if (assigned) out += '<div class="assign-hint">📌 عيّنك المدرّب في <b>' + h(Groups.label(assigned)) + '</b>: اختر مجموعتك المخصّصة لتجنّب الخطأ.</div>';
   out += '<div class="group-btns">' + Groups.list().map(n => '<button class="group-btn ' + (my === n ? 'on' : '') + '" data-act="pick-group" data-g="' + n + '" ' + (Me.isReg() ? '' : 'disabled') + '>' + h(Groups.label(n)) + '</button>').join('') + '</div>';
   if (!o.noMembers && my && Groups.anyAssign()) { const mem = Groups.membersOf(my).map(u => Store.users[u] && Store.users[u].name).filter(Boolean); if (mem.length) out += '<div class="members-line">👥 أعضاء ' + h(Groups.label(my)) + ': ' + mem.map(h).join('، ') + '</div>'; }
   if (!Me.isReg()) out += '<div class="locked-note" style="margin-top:8px">🔒 للمسجلين فقط</div>';
@@ -363,7 +363,7 @@ function answersSummary(e, answers, reveal, compact) {
     let score = 0;
     const rows = e.items.map((it, i) => {
       const a = answers[i]; const has = a !== undefined && a !== null && a !== '';
-      const txt = !has ? '—' : e.format === 'mcq' ? (LETTERS[a] || '') + ') ' + (it.options[a] || '') : (a === true || a === 'true' ? 'صح' : 'خطأ');
+      const txt = !has ? '-' : e.format === 'mcq' ? (LETTERS[a] || '') + ') ' + (it.options[a] || '') : (a === true || a === 'true' ? 'صح' : 'خطأ');
       const ok = has && (e.format === 'mcq' ? +a === +it.answer : ((a === true || a === 'true') === !!it.answer)); if (ok) score++;
       const corr = e.format === 'mcq' ? (LETTERS[it.answer] + ') ' + it.options[it.answer]) : (it.answer ? 'صح' : 'خطأ');
       return '<div class="ga-item"><span class="qn num">' + (i + 1) + '</span><span class="' + (reveal && has ? (ok ? 'tag-ok' : 'tag-bad') : '') + '">' + h(txt) + (reveal ? (ok ? ' ✓' : (has ? ' ✗' : '')) : '') + '</span>' + (reveal && !ok ? '<span class="correct-note">(الصحيح: ' + h(corr) + ')</span>' : '') + '</div>';
@@ -371,10 +371,10 @@ function answersSummary(e, answers, reveal, compact) {
     return (reveal ? '<div class="pill" style="margin-bottom:4px">النتيجة: ' + score + ' من ' + e.items.length + '</div>' : '') + rows.join('');
   }
   if (e.format === 'fillblank') {
-    return e.items.map((it, i) => { const a = answers[i]; const ok = a && a === it.answer; return '<div class="ga-item"><span class="qn num">' + (i + 1) + '</span><span>' + h(it.text).replace('___', '<b class="' + (reveal && a ? (ok ? 'tag-ok' : 'tag-bad') : '') + '">[' + h(a || '—') + ']</b>') + (reveal && !ok ? ' <span class="correct-note">(الصحيح: ' + h(it.answer) + ')</span>' : '') + '</span></div>'; }).join('');
+    return e.items.map((it, i) => { const a = answers[i]; const ok = a && a === it.answer; return '<div class="ga-item"><span class="qn num">' + (i + 1) + '</span><span>' + h(it.text).replace('___', '<b class="' + (reveal && a ? (ok ? 'tag-ok' : 'tag-bad') : '') + '">[' + h(a || '-') + ']</b>') + (reveal && !ok ? ' <span class="correct-note">(الصحيح: ' + h(it.answer) + ')</span>' : '') + '</span></div>'; }).join('');
   }
   if (e.format === 'comparePairs') {
-    return e.items.map((it, i) => { const a = answers[i]; const ok = a && a === it.answer; const txt = a ? it[a] : '—'; return '<div class="ga-item"><span class="qn num">' + (i + 1) + '</span><div style="flex:1"><div class="cmp-opt compact ' + (reveal && a ? (ok ? 'right' : 'wrong') : (a ? 'sel' : '')) + '"><b>' + (a ? '(' + (a === 'a' ? 'أ' : 'ب') + ')' : '') + '</b>' + h(txt) + '</div>' + (reveal && !ok ? '<div class="correct-note">الصحيح: (' + (it.answer === 'a' ? 'أ' : 'ب') + ') ' + h(it[it.answer]) + '</div>' : '') + '</div></div>'; }).join('');
+    return e.items.map((it, i) => { const a = answers[i]; const ok = a && a === it.answer; const txt = a ? it[a] : '-'; return '<div class="ga-item"><span class="qn num">' + (i + 1) + '</span><div style="flex:1"><div class="cmp-opt compact ' + (reveal && a ? (ok ? 'right' : 'wrong') : (a ? 'sel' : '')) + '"><b>' + (a ? '(' + (a === 'a' ? 'أ' : 'ب') + ')' : '') + '</b>' + h(txt) + '</div>' + (reveal && !ok ? '<div class="correct-note">الصحيح: (' + (it.answer === 'a' ? 'أ' : 'ب') + ') ' + h(it[it.answer]) + '</div>' : '') + '</div></div>'; }).join('');
   }
   return '';
 }
@@ -440,16 +440,16 @@ function interactiveHtml(e, post, canAct, editing) {
 
 function answerBoxHtml(e) {
   const col = exColor(e);
-  if (e.format === 'mcq') return '<div class="answer-box" style="--ac:' + col + ';--acg:' + tint(col, .1) + '">' + (Me.canPost() ? '<div class="status-note" style="margin-bottom:4px">👆 اضغط أي خيار لحفظ إجابتك فورًا، ويمكنك تغييرها في أي وقت.</div>' : '<div class="locked-note">🔒 للمسجلين فقط — يمكنك مشاهدة نتائج التصويت دون المشاركة.</div>') + mcqPollHtml(e) + '</div>';
-  if (!Me.canPost()) return '<div class="answer-box"><div class="locked-note">🔒 للمسجلين فقط — صناديق الإجابة معطّلة في وضع التصفح كزائر.</div>' + (e.format !== 'text' ? '<div class="disabled-area">' + interactiveHtml(e, null, false, false) + '</div>' : '<textarea disabled placeholder="🔒 للمسجلين فقط"></textarea>') + '</div>';
+  if (e.format === 'mcq') return '<div class="answer-box" style="--ac:' + col + ';--acg:' + tint(col, .1) + '">' + (Me.canPost() ? '<div class="status-note" style="margin-bottom:4px">👆 اضغط أي خيار لحفظ إجابتك فورًا، ويمكنك تغييرها في أي وقت.</div>' : '<div class="locked-note">🔒 للمسجلين فقط: يمكنك مشاهدة نتائج التصويت دون المشاركة.</div>') + mcqPollHtml(e) + '</div>';
+  if (!Me.canPost()) return '<div class="answer-box"><div class="locked-note">🔒 للمسجلين فقط: صناديق الإجابة معطّلة في وضع التصفح كزائر.</div>' + (e.format !== 'text' ? '<div class="disabled-area">' + interactiveHtml(e, null, false, false) + '</div>' : '<textarea disabled placeholder="🔒 للمسجلين فقط"></textarea>') + '</div>';
   const isGroup = e.mode === 'group'; const key = postKey(e);
   if (isGroup && !key) {
-    return '<div class="answer-box">' + (e.format !== 'text' ? '<div class="locked-note">👆 اختر مجموعتك أولًا لتتمكن من الإجابة — الأسئلة معروضة للاطلاع.</div><div class="disabled-area">' + interactiveHtml(e, null, false, false) + '</div>' : '<div class="locked-note">👆 اختر مجموعتك أولًا لتتمكن من كتابة إجابة المجموعة.</div>') + '</div>';
+    return '<div class="answer-box">' + (e.format !== 'text' ? '<div class="locked-note">👆 اختر مجموعتك أولًا لتتمكن من الإجابة، الأسئلة معروضة للاطلاع.</div><div class="disabled-area">' + interactiveHtml(e, null, false, false) + '</div>' : '<div class="locked-note">👆 اختر مجموعتك أولًا لتتمكن من كتابة إجابة المجموعة.</div>') + '</div>';
   }
   const post = (Store.posts[e.id] || {})[key]; const editing = !!UIState.editing[e.id];
   if (e.format === 'text') {
     if (post && !editing) return '<div class="answer-box"><div class="row" style="margin-bottom:8px"><b style="font-family:var(--f-display)">✅ ' + (isGroup ? 'إجابة ' + h(Groups.label(Me.group())) : 'إجابتك المحفوظة') + '</b><span class="grow"></span><button class="btn btn-soft btn-sm" data-act="edit-ans" data-ex="' + h(e.id) + '">✏️ تعديل</button></div><div class="answer-view">' + h(post.text) + '</div></div>';
-    return '<div class="answer-box"><textarea data-keep="ans-' + h(e.id) + '" id="ans-' + h(e.id) + '" placeholder="' + (isGroup ? 'اكتب إجابة مجموعتك هنا…' : 'اكتب إجابتك هنا…') + '">' + (editing && post ? h(post.text) : '') + '</textarea><div class="save-row"><button class="btn btn-primary" data-act="save-text" data-ex="' + h(e.id) + '">💾 حفظ' + (isGroup ? ' إجابة المجموعة' : '') + '</button>' + (editing ? '<button class="btn btn-ghost" data-act="cancel-edit" data-ex="' + h(e.id) + '">إلغاء</button>' : '') + '<span class="status-note">تظهر إجابتك فورًا في مشاركات الجميع.</span></div></div>';
+    return '<div class="answer-box"><textarea data-keep="ans-' + h(e.id) + '" id="ans-' + h(e.id) + '" placeholder="' + (isGroup ? 'اكتب إجابة مجموعتك هنا' : 'اكتب إجابتك هنا') + '">' + (editing && post ? h(post.text) : '') + '</textarea><div class="save-row"><button class="btn btn-primary" data-act="save-text" data-ex="' + h(e.id) + '">💾 حفظ' + (isGroup ? ' إجابة المجموعة' : '') + '</button>' + (editing ? '<button class="btn btn-ghost" data-act="cancel-edit" data-ex="' + h(e.id) + '">إلغاء</button>' : '') + '<span class="status-note">تظهر إجابتك فورًا في مشاركات الجميع.</span></div></div>';
   }
   const active = !post || editing;
   return '<div class="answer-box" style="--ac:' + col + ';--acg:' + tint(col, .1) + '">' + (post && !editing ? '<div class="row" style="margin-bottom:6px"><b style="font-family:var(--f-display)">✅ ' + (isGroup ? 'أُرسلت إجابات ' + h(Groups.label(Me.group())) : 'تم حفظ إجاباتك') + '</b><span class="grow"></span><button class="btn btn-soft btn-sm" data-act="edit-ans" data-ex="' + h(e.id) + '">✏️ تعديل</button></div>' : '') +
@@ -472,7 +472,7 @@ function feedHtml(e) {
     (keys.length ? '<div class="posts">' + keys.map(k => { const p = ps[k]; const isG = k.charAt(0) === 'g' && e.mode === 'group'; const who = k === ADMIN_ID ? ADMIN_NAME : isG ? Groups.label(+k.slice(1)) : (p.name || 'مشارك'); const sub = isG ? 'كتبها: ' + (p.name || '') : (p.role || '');
       return '<div class="post ' + (k === myKey ? 'mine' : '') + '"><div class="post-head"><span class="av">' + h(isG ? '👥' : initials(who)) + '</span><div><div class="who">' + h(who) + '</div><div class="role">' + h(sub) + ' · ' + ago(p.ts || 0) + '</div></div></div>' +
         (e.format === 'text' ? '<div class="post-body">' + h(p.text || '') + '</div>' : '<div>' + answersSummary(e, p.answers, reveal) + '</div>') +
-        '<div class="post-foot">' + Likes.btn('posts/' + e.id + '/' + k, p.likes) + del(k) + '</div></div>'; }).join('') + '</div>' : '<div class="empty">لا توجد مشاركات بعد — كن أول المشاركين ✨</div>') + '</div>';
+        '<div class="post-foot">' + Likes.btn('posts/' + e.id + '/' + k, p.likes) + del(k) + '</div></div>'; }).join('') + '</div>' : '<div class="empty">لا توجد مشاركات بعد: كن أول المشاركين ✨</div>') + '</div>';
 }
 
 function exNavHtml(e) {
@@ -498,7 +498,7 @@ Views.ex = {
       return out;
     }
     if (e.scenario || e.chart) out += '<div class="ex-block scenario"><div class="lbl">🎬 الموقف</div>' + richHtml(e.scenario) + (e.chart ? '<div style="margin-top:12px">' + Charts.render(e.chart, col) + '</div>' : '') + '</div>';
-    if (a) out += '<div class="ex-block extract"><div class="lbl">🧭 قبل أن تبدأ: مستخلص المحور</div><div style="font-family:var(--f-ui);font-weight:700">' + h(a.title) + (a.classic ? ' — <span class="muted">' + h(a.classic) + '</span>' : '') + '</div>' + (a.highlights.length ? '<ul style="margin-top:6px">' + a.highlights.map(x => '<li>' + h(x) + '</li>').join('') + '</ul>' : '') + '</div>';
+    if (a) out += '<div class="ex-block extract"><div class="lbl">🧭 قبل أن تبدأ: مستخلص المحور</div><div style="font-family:var(--f-ui);font-weight:700">' + h(a.title) + (a.classic ? ': <span class="muted">' + h(a.classic) + '</span>' : '') + '</div>' + (a.highlights.length ? '<ul style="margin-top:6px">' + a.highlights.map(x => '<li>' + h(x) + '</li>').join('') + '</ul>' : '') + '</div>';
     if (e.principle) out += '<div class="ex-block principle"><div class="lbl">🔬 المبدأ العلمي باختصار</div>' + richHtml(e.principle) + '</div>';
     let steps = e.steps && e.steps.length ? e.steps : (DEFAULT_STEPS[e.format] || DEFAULT_STEPS.text);
     if (e._mode0 === 'group' && e.mode !== 'group') steps = steps.filter(x => !/اختر(وا)?\s+مجموعت|مجموعتكم|مجموعتك/.test(x)); // وضع المجموعات معطّل: لا خطوة لاختيار المجموعة
@@ -528,7 +528,7 @@ function surveyFormHtml(e) {
   let d = UIState.draft.sv; if (!d) { d = { ratings: Object.assign({}, (post && post.ratings) || {}), nps: post && post.nps != null ? post.nps : null }; UIState.draft.sv = d; }
   return '<div class="answer-box">' + e.rates.map((r, i) => '<div class="rate-row"><span>' + h(r) + '</span>' + starsHtml(+d.ratings[i] || 0, 'data-act="sv-rate" data-i="' + i + '"', '') + '</div>').join('') +
     (e.nps ? '<div class="field" style="margin-top:12px"><label>' + h(e.nps) + '</label><div class="nps-row">' + Array.from({ length: 11 }).map((_, n) => '<button class="nps-btn ' + (d.nps === n ? 'on' : '') + ' ' + (n <= 6 ? 'd' : n <= 8 ? 'p' : 'g') + '" data-act="sv-nps" data-v="' + n + '"><span class="num">' + n + '</span></button>').join('') + '</div><div class="nps-legend"><span>0 = لن أوصي أبدًا</span><span>10 = سأوصي بالتأكيد</span></div></div>' : '') +
-    '<div class="field"><label>رأيك ومقترحاتك</label><textarea data-keep="sv-text" id="svText" placeholder="الفكرة التي ستطبقها أولًا، وما تقترح تحسينه…">' + (post ? h(post.text || '') : '') + '</textarea></div>' +
+    '<div class="field"><label>رأيك ومقترحاتك</label><textarea data-keep="sv-text" id="svText" placeholder="الفكرة التي ستطبقها أولًا، وما تقترح تحسينه">' + (post ? h(post.text || '') : '') + '</textarea></div>' +
     '<div class="save-row"><button class="btn btn-primary" data-act="sv-save" data-ex="' + h(e.id) + '">📤 إرسال التقييم</button>' + (editing ? '<button class="btn btn-ghost" data-act="cancel-edit" data-ex="' + h(e.id) + '">إلغاء</button>' : '') + '</div></div>';
 }
 function surveyFeedHtml(e) {
@@ -536,7 +536,7 @@ function surveyFeedHtml(e) {
   const del = k => Admin.ctl() ? '<button class="del-btn" data-act="del-post" data-ex="' + h(e.id) + '" data-k="' + h(k) + '">🗑</button>' : '';
   const ps = Store.posts[e.id] || {}; const keys = Object.keys(ps).filter(k => ps[k] && ps[k].text).sort((a, b) => (ps[b].ts || 0) - (ps[a].ts || 0));
   return '<div class="feed"><div class="feed-head"><span class="live-dot"></span><h3>نتائج التقييم مباشرة</h3><span class="pill num">' + st.n + '</span></div>' +
-    '<div class="sv-stats"><div class="sv-kpi"><b class="num">' + (st.overall ? st.overall.toFixed(1) : '—') + '</b><span>متوسط الرضا من 5</span></div><div class="sv-kpi"><b class="num">' + (st.nps == null ? '—' : (st.nps > 0 ? '+' : '') + st.nps) + '</b><span>صافي التوصية NPS</span></div></div>' +
+    '<div class="sv-stats"><div class="sv-kpi"><b class="num">' + (st.overall ? st.overall.toFixed(1) : '-') + '</b><span>متوسط الرضا من 5</span></div><div class="sv-kpi"><b class="num">' + (st.nps == null ? '-' : (st.nps > 0 ? '+' : '') + st.nps) + '</b><span>صافي التوصية NPS</span></div></div>' +
     '<div class="sv-bars">' + st.rates.map((r, i) => '<div class="sv-bar"><span>' + h(r) + '</span><i><em style="width:' + ((st.avgs[i] || 0) / 5 * 100) + '%"></em></i><b class="num">' + (st.avgs[i] ? st.avgs[i].toFixed(1) : '—') + '</b></div>').join('') + '</div>' +
     (keys.length ? '<div class="posts" style="margin-top:12px">' + keys.map(k => { const p = ps[k]; return '<div class="post ' + (k === Me.uid() ? 'mine' : '') + '"><div class="post-head"><span class="av">' + h(initials(p.name)) + '</span><div><div class="who">' + h(p.name || '') + '</div><div class="role">' + h(p.role || '') + ' · ' + ago(p.ts || 0) + '</div></div></div><div class="post-body">' + h(p.text) + '</div><div class="post-foot">' + Likes.btn('posts/' + e.id + '/' + k, p.likes) + del(k) + '</div></div>'; }).join('') + '</div>' : '') + '</div>';
 }
@@ -552,7 +552,7 @@ Views.lab = {
     if (g && Me.isReg()) {
       if (!t || !t.start) out += '<div class="lab-timer" style="margin-top:14px"><div class="grow"><div style="font-family:var(--f-display);font-weight:800;font-size:18px">جاهزون؟</div><div class="muted">لن تظهر صناديق الإجابة قبل بدء الوقت.</div></div><button class="btn btn-primary" data-act="lab-start">🚀 ابدأ الوقت</button></div>';
       else out += '<div class="lab-timer" style="margin-top:14px"><div><div class="muted">الوقت المتبقي · ' + h(Groups.label(g)) + '</div><div class="clock" id="labClock">' + mmss(total - el) + '</div></div><span class="grow"></span>' +
-        (t.pausedAt ? '<button class="btn btn-primary btn-sm" data-act="lab-resume">▶ استمرار</button>' : '<button class="btn btn-ghost btn-sm" data-act="lab-pause">⏸ إيقاف مؤقت</button>') + '<button class="btn btn-danger btn-sm" data-act="lab-reset">↺ إعادة ضبط</button></div>';
+        (t.pausedAt ? '<button class="btn btn-primary btn-sm" data-act="lab-resume">▶ استمرار</button>' : '<button class="btn btn-ghost btn-sm" data-act="lab-pause">⏸ إيقاف مؤقت</button>') + '<button class="btn btn-danger btn-sm" data-act="lab-reset">إعادة ضبط</button></div>';
     }
     out += '<div id="labStages">' + Views.lab.stagesHtml() + '</div>';
     out += '<section class="section"><div class="feed-head"><span class="live-dot"></span><h3 style="font-size:19px">متابعة كل المجموعات</h3></div>' + Views.lab.allHtml() + '</section>';
@@ -570,7 +570,7 @@ Views.lab = {
       else if (!started) body = '<div class="lock-note">🔒 تُتاح بعد الضغط على «ابدأ الوقت»' + (i ? ' ومرور ' + (i * Content.lab().minutes) + ' دقيقة' : '') + '</div>';
       else if (!open) body = '<div class="lock-note" data-lock-at="' + openAt + '">🔒 باقي <span class="num">' + mmss(openAt - el) + '</span> على إتاحتها</div>';
       else if (a && !UIState.editing[ek]) body = '<div class="answer-view" style="margin-top:8px">' + h(a.text) + '</div><div class="save-row"><button class="btn btn-soft btn-sm" data-act="edit-ans" data-ex="' + ek + '">✏️ تعديل</button><span class="status-note">آخر حفظ: ' + h(a.name || '') + '</span></div>';
-      else body = '<div class="answer-box" style="margin-top:8px"><textarea data-keep="lab-' + i + '" id="labAns' + i + '" placeholder="اكتبوا مخرج هذه المرحلة…">' + (a ? h(a.text) : '') + '</textarea><div class="save-row"><button class="btn btn-primary btn-sm" data-act="lab-save" data-i="' + i + '">💾 حفظ المرحلة</button>' + (UIState.editing[ek] ? '<button class="btn btn-ghost btn-sm" data-act="cancel-edit" data-ex="' + ek + '">إلغاء</button>' : '') + '</div></div>';
+      else body = '<div class="answer-box" style="margin-top:8px"><textarea data-keep="lab-' + i + '" id="labAns' + i + '" placeholder="اكتبوا مخرج هذه المرحلة">' + (a ? h(a.text) : '') + '</textarea><div class="save-row"><button class="btn btn-primary btn-sm" data-act="lab-save" data-i="' + i + '">💾 حفظ المرحلة</button>' + (UIState.editing[ek] ? '<button class="btn btn-ghost btn-sm" data-act="cancel-edit" data-ex="' + ek + '">إلغاء</button>' : '') + '</div></div>';
       return '<div class="stage ' + (open || !started ? '' : 'locked') + '"><h3><span class="no num">' + (i + 1) + '</span>' + h(s.icon) + ' ' + h(s.title) + '</h3><p style="margin-top:6px;color:var(--ink-2)">' + h(s.task) + '</p>' + body + '</div>';
     }).join('');
   },
@@ -627,7 +627,7 @@ Views.account = {
     const crumbs = Layout.crumbs('<span class="crumb-tag">حسابي</span>');
     let out = '' +
       '<div class="card pad" style="margin-top:8px"><div class="row" style="align-items:flex-start"><div class="grow"><div class="sec-kicker">نسبة الإنجاز الإجمالية</div><div class="big-pct num">' + pct + '%</div><div class="muted" style="font-family:var(--f-ui)">أنجزت <span class="num">' + pr.done + '</span> من <span class="num">' + pr.total + '</span> تمرينًا</div></div>' +
-      '<div style="text-align:center"><div class="sec-kicker">رقم العضوية</div><div class="num notranslate" translate="no" style="font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:2px">' + (member ? pad4(member) : '—') + '</div>' + ((Me.data && Me.data.code) || Store.mySecret ? '<div class="sec-kicker" style="margin-top:4px">رمز الدخول</div><div class="num notranslate" translate="no" dir="ltr" style="font-family:var(--f-display);font-weight:800;font-size:18px;letter-spacing:3px;user-select:all">' + h((Me.data && Me.data.code) || Store.mySecret) + '</div>' : '') + '</div></div><div class="progress" style="margin-top:12px"><i style="width:' + pct + '%"></i></div>' +
+      '<div style="text-align:center"><div class="sec-kicker">رقم العضوية</div><div class="num notranslate" translate="no" style="font-family:var(--f-display);font-weight:800;font-size:30px;letter-spacing:2px">' + (member ? pad4(member) : '-') + '</div>' + ((Me.data && Me.data.code) || Store.mySecret ? '<div class="sec-kicker" style="margin-top:4px">رمز الدخول</div><div class="num notranslate" translate="no" dir="ltr" style="font-family:var(--f-display);font-weight:800;font-size:18px;letter-spacing:3px;user-select:all">' + h((Me.data && Me.data.code) || Store.mySecret) + '</div>' : '') + '</div></div><div class="progress" style="margin-top:12px"><i style="width:' + pct + '%"></i></div>' +
       '<div class="mini-stats">' + (Attend.on() ? '<div><span>📍 الحضور</span><b class="num">' + att + '%</b></div>' : '') + '<div><span>🧭 التقييم القبلي</span><b class="num">' + scoreTxt(pre) + '</b></div><div><span>🏁 التقييم البعدي</span><b class="num">' + scoreTxt(post) + '</b></div><div><span>🏅 الأوسمة</span><b class="num">' + pr.axes.filter(x => x.pct >= BADGE_THRESHOLD).length + '/' + pr.axes.length + '</b></div></div></div>';
     mark('overview', '📊', 'نظرة عامة', 'الإنجاز ' + pct + '%');
     const urec = Object.assign({}, Store.users[me.uid] || {}, { name: me.name, role: me.role }); const cons = urec.consent || {};
@@ -643,7 +643,7 @@ Views.account = {
     const fuc = followupCardsHtml(); if (fuc) out += '<section class="section"><div class="sec-head"><h2 class="sec-title">📈 متابعة ما بعد البرنامج</h2></div>' + fuc + '</section>';
     if (fuc) mark('followup', '📈', 'متابعة ما بعد البرنامج', '30 · 60 · 90 يومًا');
     if (Points.cfg().enabled) { const pt = Points.table(); const mine = pt.map[me.uid] || { pts: 0 }; const rank = pt.list.findIndex(x => x.uid === me.uid) + 1; const bd = Points.badges(me.uid);
-      out += '<section class="section"><div class="sec-head"><h2 class="sec-title">⭐ نقاطي</h2><span class="pill">المركز <span class="num">' + (rank || '—') + '</span> من <span class="num">' + pt.list.length + '</span></span></div><div class="card pad"><div class="row"><div class="big-pct num">' + mine.pts + '</div><div class="muted" style="font-family:var(--f-ui)">نقطة · <span class="num">' + (mine.ex || 0) + '</span> تمرين · <span class="num">' + (mine.likes || 0) + '</span> إعجاب' + (Attend.on() ? ' · <span class="num">' + (mine.att || 0) + '</span> يوم حضور' : '') + '</div></div>' + (bd.length ? '<div class="sp-badges">' + bd.map(b => '<div class="sp-badge"><span>' + b[0] + '</span><b>' + h(b[1]) + '</b><em>' + h(b[2]) + '</em></div>').join('') + '</div>' : '<div class="muted" style="font-family:var(--f-ui);margin-top:8px">شارك مبكرًا واحصل على إعجابات لتفتح الشارات الخاصة.</div>') + '</div></section>'; }
+      out += '<section class="section"><div class="sec-head"><h2 class="sec-title">⭐ نقاطي</h2><span class="pill">المركز <span class="num">' + (rank || '-') + '</span> من <span class="num">' + pt.list.length + '</span></span></div><div class="card pad"><div class="row"><div class="big-pct num">' + mine.pts + '</div><div class="muted" style="font-family:var(--f-ui)">نقطة · <span class="num">' + (mine.ex || 0) + '</span> تمرين · <span class="num">' + (mine.likes || 0) + '</span> إعجاب' + (Attend.on() ? ' · <span class="num">' + (mine.att || 0) + '</span> يوم حضور' : '') + '</div></div>' + (bd.length ? '<div class="sp-badges">' + bd.map(b => '<div class="sp-badge"><span>' + b[0] + '</span><b>' + h(b[1]) + '</b><em>' + h(b[2]) + '</em></div>').join('') + '</div>' : '<div class="muted" style="font-family:var(--f-ui);margin-top:8px">شارك مبكرًا واحصل على إعجابات لتفتح الشارات الخاصة.</div>') + '</div></section>'; }
     if (Points.cfg().enabled) mark('points', '⭐', 'نقاطي', 'الترتيب والشارات');
     out += '<section class="section"><div class="card pad row plan-cta"><div class="grow"><h3>🚀 خطتي للنمو (PDF)</h3><p class="muted" style="font-family:var(--f-ui);font-size:14px">ملف أنيق يجمع خطة نمو مشروعك وخريطة قنواتك وأولويات الإطلاق وأتمتتك الأولى ونتائج محاكياتك ومخرجات مجموعتك في المختبر، مع جدول عمل 30/60/90 يومًا.</p></div><button class="btn btn-primary" data-act="plan-pdf">📘 إنشاء خطتي</button><button class="btn btn-ghost" data-go="tools">🧰 صندوق الأدوات</button></div></section>';
     mark('plan', '🚀', 'خطتي للنمو', 'ملف PDF لمشروعك');
@@ -674,9 +674,9 @@ Views.monitor = {
   html() {
     if (Admin.ok()) return monitorBody();
     const tok = Router.cur.id || ''; const snap = (Store.monData || {})[tok];
-    if (snap === undefined) return '<div class="empty" style="margin-top:30px">⏳ جارٍ تحميل لوحة المتابعة…</div>';
+    if (snap === undefined) return '<div class="empty" style="margin-top:30px">⏳ جارٍ تحميل لوحة المتابعة</div>';
     if (!snap || !snap.html) return '<div class="empty" style="margin-top:30px">🔒 رابط المتابعة غير صالح أو غير مفعّل. اطلب رابطًا محدثًا من إدارة البرنامج.</div>';
-    return '<div class="notice" style="margin-top:14px">🕒 آخر تحديث من إدارة البرنامج: ' + ago(snap.ts || 0) + ' — تتحدث اللوحة تلقائيًا أثناء عمل المدرب على المنصة.</div>' + snap.html;
+    return '<div class="notice" style="margin-top:14px">🕒 آخر تحديث من إدارة البرنامج: ' + ago(snap.ts || 0) + ': تتحدث اللوحة تلقائيًا أثناء عمل المدرب على المنصة.</div>' + snap.html;
   },
   after() {
     if (Admin.ok()) return; const tok = Router.cur.id || ''; Store.monData = Store.monData || {};
@@ -691,11 +691,11 @@ function monitorBody() {
     const dist = o => { const k = Object.keys(o).sort((a, b) => o[b] - o[a]); return k.length ? bars(k.map(x => ({ l: x, v: o[x] })), Math.max(...k.map(x => o[x])), '#1F3A5F') : '<div class="muted">لا توجد بيانات</div>'; };
     const ev = Bell.events().slice(0, 12);
     return '<div class="mon-head"><div><span class="live-dot"></span> <b>لوحة متابعة مباشرة</b> · ' + h(d.cohort.name) + '</div><div class="row"><span class="pill">👁 قراءة فقط</span><button class="btn btn-primary btn-sm" data-act="report-pdf" data-lang="ar">📑 التقرير (عربي)</button><button class="btn btn-soft btn-sm" data-act="report-pdf" data-lang="en">📑 Report (EN)</button></div></div>' +
-      '<div class="mon-kpis">' + kpi('المسجّلون', d.uids.length) + (d.attOn ? kpi('متوسط الحضور', d.attAvg + '%') : '') + (d.certOn ? kpi('مستحقو الشهادة', d.certs) : '') + kpi('التقييم القبلي', pct(d.preAvg), d.pre.length + ' مشارك') + kpi('التقييم البعدي', pct(d.postAvg), d.post.length + ' مشارك') + kpi('متوسط التحسن', d.gain == null ? '—' : (d.gain >= 0 ? '+' : '') + Math.round(d.gain)) + kpi('الرضا', d.survey.overall ? d.survey.overall.toFixed(1) + '/5' : '—') + kpi('NPS', d.survey.nps == null ? '—' : d.survey.nps) + kpi('مهتمون ببرامج البنك', d.leads.length) + '</div>' +
+      '<div class="mon-kpis">' + kpi('المسجّلون', d.uids.length) + (d.attOn ? kpi('متوسط الحضور', d.attAvg + '%') : '') + (d.certOn ? kpi('مستحقو الشهادة', d.certs) : '') + kpi('التقييم القبلي', pct(d.preAvg), d.pre.length + ' مشارك') + kpi('التقييم البعدي', pct(d.postAvg), d.post.length + ' مشارك') + kpi('متوسط التحسن', d.gain == null ? '-' : (d.gain >= 0 ? '+' : '') + Math.round(d.gain)) + kpi('الرضا', d.survey.overall ? d.survey.overall.toFixed(1) + '/5' : '-') + kpi('NPS', d.survey.nps == null ? '-' : d.survey.nps) + kpi('مهتمون ببرامج البنك', d.leads.length) + '</div>' +
       '<div class="mon-grid"><div class="card pad"><h3>المشاركة في المحاور</h3>' + bars(d.axes.map(x => ({ l: x.a.title, v: Math.round(x.rate * 100), t: Math.round(x.rate * 100) + '%' })), 100) + '</div>' +
       '<div class="card pad">' + (d.attOn ? '<h3>الحضور حسب اليوم</h3>' + bars(d.perDay.map((v, i) => ({ l: 'اليوم ' + (i + 1), v, t: v + '/' + d.uids.length })), Math.max(1, d.uids.length), '#0E7C7B') + '<h3 style="margin-top:14px">قطاعات المشاركين</h3>' : '<h3>قطاعات المشاركين</h3>') + dist(d.sector) + '</div>' +
       '<div class="card pad"><h3>التقييم القبلي مقابل البعدي لكل سؤال</h3>' + d.A.items.map((it, i) => '<div class="mon-q"><span class="num">' + (i + 1) + '</span>' + bars([{ l: 'قبلي', v: d.pq[i] || 0, t: pct(d.pq[i]), c: '#C98A9C' }, { l: 'بعدي', v: d.qq[i] || 0, t: pct(d.qq[i]), c: '#8A1538' }], 100) + '</div>').join('') + '</div>' +
-      '<div class="card pad"><h3>الرضا لكل بند</h3>' + bars(d.survey.rates.map((r, i) => ({ l: r, v: d.survey.avgs[i] || 0, t: d.survey.avgs[i] ? d.survey.avgs[i].toFixed(1) : '—' })), 5, '#E0A526') + '<h3 style="margin-top:14px">الاهتمام ببرامج البنك</h3>' + dist(d.byProg) + '</div>' +
+      '<div class="card pad"><h3>الرضا لكل بند</h3>' + bars(d.survey.rates.map((r, i) => ({ l: r, v: d.survey.avgs[i] || 0, t: d.survey.avgs[i] ? d.survey.avgs[i].toFixed(1) : '-' })), 5, '#E0A526') + '<h3 style="margin-top:14px">الاهتمام ببرامج البنك</h3>' + dist(d.byProg) + '</div>' +
       '<div class="card pad"><h3>💡 توصيات آلية</h3>' + (d.recs.length ? '<ul class="mon-recs">' + d.recs.map(r => '<li>' + h(r.ar) + '</li>').join('') + '</ul>' : '<div class="muted">تظهر عند توفر بيانات كافية.</div>') + '</div>' +
       '<div class="card pad"><h3>آخر النشاطات</h3>' + (ev.length ? ev.map(e => '<div class="bell-item"><div class="grow">' + e.html + '<div class="t">' + ago(e.ts) + '</div></div></div>').join('') : '<div class="muted">لا نشاط بعد.</div>') + '</div></div>';
 }

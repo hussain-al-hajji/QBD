@@ -3,8 +3,8 @@
 // ---------------------------------------------------------------------
 // عقد أُضيفت بعد النسخة الأولى من القواعد: رفض الكتابة فيها يعني غالبًا أن القواعد المنشورة قديمة
 const NEW_RULE_NODES = ['presence', 'invite', 'removed'];
-const RULES_HELP = 'غالبًا لأن قواعد Firebase المنشورة أقدم من هذه النسخة من المنصة.<br><b>الحل:</b> Firebase Console ← Realtime Database ← <b>Rules</b> ← الصق محتوى الملف <span dir="ltr">database.rules.json</span> كاملًا ← <b>Publish</b>.';
-function rulesOutdatedAlert(node) { UI.alert('رفضت قاعدة البيانات الكتابة في «' + h(node) + '» — ' + RULES_HELP, 'القواعد تحتاج تحديثًا'); }
+const RULES_HELP = 'غالبًا لأن قواعد Firebase المنشورة أقدم من هذه النسخة من المنصة.<br><b>الحل:</b> Firebase Console ثم Realtime Database ثم <b>Rules</b> ثم الصق محتوى الملف <span dir="ltr">database.rules.json</span> كاملًا ثم <b>Publish</b>.';
+function rulesOutdatedAlert(node) { UI.alert('رفضت قاعدة البيانات الكتابة في «' + h(node) + '»: ' + RULES_HELP, 'القواعد تحتاج تحديثًا'); }
 
 // كل زائر لصفحة تمرين يسجّل وجوده في presence/<exId>/<sessionId> ويُحذف تلقائيًا عند انقطاعه.
 // المدرب وحده يقرأ العقدة، ولا يُسجَّل هو نفسه.
@@ -35,7 +35,7 @@ const Presence = {
   // عداد المدرب (صفحة التمرين وصف التمرين في لوحة التحكم)
   badge(ex) {
     if (!Admin.ok()) return '';
-    if (Store.presenceDenied) return '<span class="live-count warn" title="' + h('انشر قواعد Firebase المحدّثة') + '">⚠️ العداد معطّل — انشر قواعد Firebase المحدّثة</span>';
+    if (Store.presenceDenied) return '<span class="live-count warn" title="' + h('انشر قواعد Firebase المحدّثة') + '">⚠️ العداد معطّل: انشر قواعد Firebase المحدّثة</span>';
     const n = Presence.list(ex).length;
     return '<button class="live-count' + (n ? ' on' : '') + '" data-act="presence-show" data-ex="' + h(ex) + '" title="من على صفحة التمرين الآن"><span class="live-dot"></span><b class="num">' + n + '</b> على الصفحة الآن</button>';
   },

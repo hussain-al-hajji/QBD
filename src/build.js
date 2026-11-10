@@ -15,7 +15,7 @@ const courseJs = 'const COURSE = Object.freeze(' + JSON.stringify(course).replac
 
 const html = `<!DOCTYPE html>
 <!--
-  تسريع التجارة الإلكترونية للمشاريع الصغيرة والمتوسطة — منصة تدريبية تفاعلية
+  تسريع التجارة الإلكترونية للمشاريع الصغيرة والمتوسطة، منصة تدريبية تفاعلية
   ملف HTML واحد قائم بذاته (Vanilla JS) + Firebase Realtime Database
   الاتصال الحقيقي يعتمد على databaseURL في firebaseConfig (أسفل الملف).
   لمعاينة محلية دون لمس قاعدة البيانات الحقيقية أضف ?demo=1 إلى الرابط.
@@ -39,7 +39,7 @@ ${css}
 </style>
 </head>
 <body>
-<div id="app"><div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:sans-serif;color:#7D879C">جارٍ التحميل…</div></div>
+<div id="app"><div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:sans-serif;color:#7D879C">جارٍ التحميل</div></div>
 <script>
 ${courseJs}
 </script>

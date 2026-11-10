@@ -5,7 +5,7 @@
 // الحل النموذجي يُحسب بالبحث داخل نموذج المحاكاة نفسه (حصر شامل، أو صعود إحداثي إن كبرت المساحة).
 // كل الأرقام نموذج تعليمي تقريبي لا توقع دقيق.
 // ---------------------------------------------------------------------
-const SIM_NOTE = '<div class="muted sim-note">⚖️ نموذج تعليمي تقريبي لتوضيح الاتجاهات والمفاضلات، وليس توقعًا دقيقًا لمشروع بعينه.</div>';
+const SIM_NOTE = '<div class="muted sim-note">⚖️ نموذج تعليمي تقريبي لتوضيح الاتجاهات والمفاضلات في مشروع افتراضي.</div>';
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 const simGet = (s, path) => path.split('.').reduce((n, k) => (n == null ? undefined : n[k]), s);
 function simSetPath(s, path, v) { const [a, b] = path.split('.'); if (b) { s[a] = Object.assign({}, s[a] || {}); s[a][b] = v; } else s[a] = v; }
@@ -98,12 +98,12 @@ function classifySim(cfg) {
           const v = a[i]; const ok = v === it.bin;
           return '<div class="cls-item' + (o.reveal ? (v ? (ok ? ' right' : ' wrong') : ' miss') : '') + '"><div class="cls-t"><span class="qn num">' + (i + 1) + '</span><span>' + h(it.t) + '</span></div><div class="cls-opts">' +
             cfg.bins.map(b => '<button class="cls-opt' + (v === b[0] ? ' sel' : '') + (o.reveal && b[0] === it.bin ? ' key' : '') + '" data-act="cls-pick" data-ex="' + h(id) + '" data-i="' + i + '" data-v="' + h(b[0]) + '" ' + dis + '>' + (b[2] ? '<b>' + h(b[2]) + '</b> ' : '') + h(b[1]) + '</button>').join('') + '</div>' +
-            (o.reveal ? '<div class="cls-why">' + (v ? (ok ? '✅ صحيح' : '❌ اخترت «' + h(S.binLabel(v)) + '» — الأنسب: «' + h(S.binLabel(it.bin)) + '»') : '⬜ لم تصنّفه — الأنسب: «' + h(S.binLabel(it.bin)) + '»') + '<div class="muted">' + h(it.why) + '</div></div>' : '') + '</div>';
+            (o.reveal ? '<div class="cls-why">' + (v ? (ok ? '✅ صحيح' : '❌ اخترت «' + h(S.binLabel(v)) + '»: الأنسب: «' + h(S.binLabel(it.bin)) + '»') : '⬜ لم تصنّفه: الأنسب: «' + h(S.binLabel(it.bin)) + '»') + '<div class="muted">' + h(it.why) + '</div></div>' : '') + '</div>';
         }).join('');
     },
     live(s, o = {}) {
       const n = S.answered(s), N = cfg.items.length;
-      return '<div class="sim-live"><div class="sim-score"><div class="gauge" style="--p:' + Math.round(n / N * 100) + '"><b class="num">' + n + '/' + N + '</b></div><div><b>' + (o.reveal ? 'نتيجتك: ' + S.correct(s) + ' من ' + N : 'صنّفت ' + n + ' من ' + N) + '</b><div class="muted" style="font-size:13px">' + (o.reveal ? 'كُشفت الإجابات — راجع سبب كل بند.' : 'يظهر التصحيح وأسبابه بعد أن يكشف المدرب الإجابات.') + '</div></div></div>' + (cfg.note ? '<div class="muted sim-note">' + h(cfg.note) + '</div>' : '') + '</div>';
+      return '<div class="sim-live"><div class="sim-score"><div class="gauge" style="--p:' + Math.round(n / N * 100) + '"><b class="num">' + n + '/' + N + '</b></div><div><b>' + (o.reveal ? 'نتيجتك: ' + S.correct(s) + ' من ' + N : 'صنّفت ' + n + ' من ' + N) + '</b><div class="muted" style="font-size:13px">' + (o.reveal ? 'كُشفت الإجابات: راجع سبب كل بند.' : 'يظهر التصحيح وأسبابه بعد أن يكشف المدرب الإجابات.') + '</div></div></div>' + (cfg.note ? '<div class="muted sim-note">' + h(cfg.note) + '</div>' : '') + '</div>';
     },
     // لا نسرّب النتيجة في الملخص؛ الدرجة في metric فقط
     summary(s) { return 'أجاب على ' + S.answered(s) + ' من ' + cfg.items.length; },
@@ -123,7 +123,7 @@ const ChannelFitSim = classifySim({
     { t: 'بائع إكسسوارات جوال بأسعار منافسة وبلا علامة معروفة، يريد مبيعات من الأسبوع الأول.', bin: 'mkt', why: 'السوق الإلكتروني يجلب مشترين يبحثون ويقارنون الأسعار الآن؛ بناء جمهور لمتجر مستقل يحتاج وقتًا وميزانية.' },
     { t: 'علامة عطور محلية بهوية قوية وعملاء يعودون، تريد تملك بيانات عملائها وتجربتهم.', bin: 'own', why: 'المتجر المستقل يمنح ملكية بيانات العملاء والهوية والتجربة، ويبني الولاء بعيدًا عن مقارنة الأسعار.' },
     { t: 'حلويات منزلية تُصنع بالطلب في مدينة واحدة، تبيع بالصور وتوصيات المعارف.', bin: 'social', why: 'منتج بصري وطلب محلي صغير يُباع بالمحادثة؛ التكلفة الأقل والتواصل المباشر أهم من متجر كامل في البداية.' },
-    { t: 'مورّد مستلزمات تغليف للمطاعم والمقاهي بكميات كبيرة وأسعار متدرجة.', bin: 'b2b', why: 'المشتري شركة: طلبات كبيرة متكررة وأسعار حسب الكمية وفواتير وشروط دفع — وهذه طبيعة منصات B2B.' },
+    { t: 'مورّد مستلزمات تغليف للمطاعم والمقاهي بكميات كبيرة وأسعار متدرجة.', bin: 'b2b', why: 'المشتري شركة: طلبات كبيرة متكررة وأسعار حسب الكمية وفواتير وشروط دفع، وهذه طبيعة منصات B2B.' },
     { t: 'تاجر إلكترونيات يريد الوصول لمشترين في عدة دول خليجية دون بناء لوجستيات خاصة.', bin: 'mkt', why: 'الأسواق الكبرى تقدم الوصول لعدة دول مع التخزين والشحن والتحصيل جاهزًا.' },
     { t: 'مصنع أغذية يبيع للمتاجر والفنادق بعقود توريد شهرية.', bin: 'b2b', why: 'عقود توريد وحسابات شركات وطلبات دورية؛ الأدوات المناسبة هي كتالوج أسعار للشركات وطلبات متكررة.' },
     { t: 'مشروع شموع يدوية لم يختبر الطلب بعد، ويريد تجربة الفكرة بأقل تكلفة.', bin: 'social', why: 'اختبر الطلب أولًا بأقل تكلفة وجهد؛ حين تثبت المبيعات انتقل إلى متجر أو سوق.' },
@@ -149,12 +149,12 @@ const PayMixSim = factorSim({
     const fs = []; const add = (v, t) => fs.push({ v, t });
     let p = 38; // نسبة الإتمام الأساسية
     if (s.card) { p += 10; add(10, 'بطاقات الائتمان'); }
-    if (s.debit) { p += 12; add(12, 'بطاقات الخصم المحلية — أكثر وسيلة استخدامًا'); } else { p -= 6; add(-6, 'غياب بطاقات الخصم المحلية'); }
+    if (s.debit) { p += 12; add(12, 'بطاقات الخصم المحلية: أكثر وسيلة استخدامًا'); } else { p -= 6; add(-6, 'غياب بطاقات الخصم المحلية'); }
     if (s.wallet) { p += 6; add(6, 'المحافظ الرقمية تختصر الإدخال'); }
     if (s.bnpl) { p += 3; add(3, 'التقسيط لقيمة طلب مرتفعة نسبيًا'); }
     if (s.cod) { p += 5; add(5, 'الدفع عند الاستلام: طلبات إضافية ممن لا يدفع مسبقًا'); }
     const intl = s.gw !== 'local';
-    if (s.fx && intl) { p += 4; add(4, 'عملاء الخليج يدفعون بعملتهم'); } else if (s.fx) add(0, 'العملات تحتاج مزوّدًا دوليًا — لا أثر');
+    if (s.fx && intl) { p += 4; add(4, 'عملاء الخليج يدفعون بعملتهم'); } else if (s.fx) add(0, 'العملات تحتاج مزوّدًا دوليًا: لا أثر');
     p = clampN(p, 5, 92);
     const fee = (s.gw === 'local' ? 1.9 : s.gw === 'intl' ? 3.1 : 2.3) + (s.bnpl ? 1.2 : 0) + (s.gw === 'both' ? 0.3 : 0); // % من الإيراد
     // الدفع عند الاستلام يجذب نحو 30% من الطلبات (بعضها كان سيدفع مسبقًا)، ويُرفض ربعها عند الباب: لا إيراد وشحن ذهابًا وإيابًا
@@ -196,7 +196,7 @@ const InventorySim = factorSim({
       counters: [{ t: 'أيام نفاد المخزون', v: r.tl.filter(x => x.out).length, unit: ' يوم' }] };
   },
   ffmt: v => (v > 0 ? '' : '') + QAR(v * 100),
-  verdict: (v, r) => r.r.lost ? 'ضاع ' + r.r.lost + ' وحدة من الطلب بسبب النفاد' : 'لا مبيعات ضائعة — راقب تكلفة التخزين',
+  verdict: (v, r) => r.r.lost ? 'ضاع ' + r.r.lost + ' وحدة من الطلب بسبب النفاد' : 'لا مبيعات ضائعة: راقب تكلفة التخزين',
   preview(s, r) { const tl = r.r.tl; const mx = Math.max(1, ...tl.map(x => x.stock)); return '<div class="inv-tl" aria-label="مستوى المخزون يوميًا">' + tl.map((x, i) => '<i class="' + (x.out ? 'out' : '') + (i >= 38 && i <= 44 ? ' promo' : '') + '" style="height:' + Math.max(3, x.stock / mx * 100) + '%" title="يوم ' + (i + 1) + ': ' + x.stock + '"></i>').join('') + '</div><div class="muted inv-leg"><span><i class="k"></i> المخزون اليومي</span><span><i class="k out"></i> يوم نفاد</span><span><i class="k promo"></i> أسبوع العرض</span></div>'; }
 });
 
@@ -245,7 +245,7 @@ const ListingSim = factorSim({
   },
   ffmt: v => Math.round(v) + '%',
   verdict: (v, r) => Math.round(r.units) + ' وحدة شهريًا · هامش ' + r.margin.toFixed(1) + ' ر.ق للوحدة',
-  preview(s) { return '<div class="pp-mock lst-mock"><div class="pp-img ' + (s.white ? 'clean' : 'life') + '"><span class="pp-prod">🎧</span>' + (s.fbm ? '<span class="lst-badge">🚀 توصيل سريع</span>' : '') + '</div><div class="pp-body"><div class="pp-title">' + ({ brand: 'نوفا', stuffed: 'سماعات سماعة بلوتوث سماعات لاسلكية سماعة', formula: 'نوفا — سماعات لاسلكية بعزل ضوضاء، بطارية 30 ساعة، أسود' })[s.title] + '</div><div class="lst-meta">' + (s.reviews ? '★★★★☆ <span class="num">(214)</span>' : '★★★☆☆ <span class="num">(9)</span>') + ' · ' + s.imgs + ' صور' + (s.video ? ' · ▶︎ فيديو' : '') + '</div>' + (s.bullets ? '<ul class="pp-bl">' + ['عزل ضوضاء نشط', 'بطارية 30 ساعة', 'شحن سريع USB‑C', 'مقاومة للرذاذ', 'ضمان سنتين'].slice(0, s.bullets).map(b => '<li>' + b + '</li>').join('') + '</ul>' : '') + '</div></div>'; }
+  preview(s) { return '<div class="pp-mock lst-mock"><div class="pp-img ' + (s.white ? 'clean' : 'life') + '"><span class="pp-prod">🎧</span>' + (s.fbm ? '<span class="lst-badge">🚀 توصيل سريع</span>' : '') + '</div><div class="pp-body"><div class="pp-title">' + ({ brand: 'نوفا', stuffed: 'سماعات سماعة بلوتوث سماعات لاسلكية سماعة', formula: 'نوفا: سماعات لاسلكية بعزل ضوضاء، بطارية 30 ساعة، أسود' })[s.title] + '</div><div class="lst-meta">' + (s.reviews ? '★★★★☆ <span class="num">(214)</span>' : '★★★☆☆ <span class="num">(9)</span>') + ' · ' + s.imgs + ' صور' + (s.video ? ' · ▶︎ فيديو' : '') + '</div>' + (s.bullets ? '<ul class="pp-bl">' + ['عزل ضوضاء نشط', 'بطارية 30 ساعة', 'شحن سريع USB‑C', 'مقاومة للرذاذ', 'ضمان سنتين'].slice(0, s.bullets).map(b => '<li>' + b + '</li>').join('') + '</ul>' : '') + '</div></div>'; }
 });
 
 // المحور 9: مدير أولويات الأتمتة (سعة 6 دورات تطوير)
@@ -264,7 +264,7 @@ const AUTO_CAP = 6;
 const AutomationSim = factorSim({
   label: 'الأثر الأسبوعي (ساعات موفرة + أثر المبيعات)', unit: ' س',
   fmt: v => (Math.round(v * 10) / 10) + ' س',
-  controls: AUTO_ITEMS.map(x => ({ k: x.k, type: 'cb', label: x.t + ' — ' + x.c + (x.c === 1 ? ' دورة' : ' دورات'), hint: x.n })),
+  controls: AUTO_ITEMS.map(x => ({ k: x.k, type: 'cb', label: x.t + ': ' + x.c + (x.c === 1 ? ' دورة' : ' دورات'), hint: x.n })),
   calc(s) {
     const on = AUTO_ITEMS.filter(x => s[x.k]); const used = on.reduce((a, x) => a + x.c, 0);
     const syn = s.sync && s.low ? 1 : 0; // التنبيه مع الربط أفضل من كل منهما منفردًا
@@ -279,7 +279,7 @@ const AutomationSim = factorSim({
 const SopSim = classifySim({
   bins: [['auto', 'أتمتة', '⚙️'], ['sop', 'إجراء قياسي موثّق (SOP)', '📋'], ['out', 'إسناد لشريك', '🤝'], ['owner', 'قرار يبقى لدى المالك', '🧭']],
   items: [
-    { t: 'إرسال رسالة تأكيد الطلب ورقم التتبع لكل عميل.', bin: 'auto', why: 'متكررة بقواعد ثابتة وحجم كبير — مثال مثالي للأتمتة.' },
+    { t: 'إرسال رسالة تأكيد الطلب ورقم التتبع لكل عميل.', bin: 'auto', why: 'متكررة بقواعد ثابتة وحجم كبير: مثال مثالي للأتمتة.' },
     { t: 'تجهيز الطلب وتغليفه قبل تسليمه للمندوب.', bin: 'sop', why: 'عمل يدوي متكرر يجب أن يخرج بالجودة نفسها أيًّا كان الموظف: خطوات وصور مرجعية.' },
     { t: 'التعامل مع شكوى عميل غاضب وتعويضه.', bin: 'sop', why: 'يحتاج حكمًا بشريًا داخل إطار واضح: صلاحيات تعويض محددة وخطوات تصعيد.' },
     { t: 'اختيار السوق التالي للتوسع.', bin: 'owner', why: 'قرار استراتيجي نادر وبعيد الأثر.' },
@@ -288,15 +288,15 @@ const SopSim = classifySim({
     { t: 'تصوير المنتجات الجديدة باحتراف كل شهر.', bin: 'out', why: 'مهارة متخصصة غير يومية؛ الإسناد أسرع وأجود.' },
     { t: 'اعتماد تغيير الأسعار بأكثر من 20%.', bin: 'owner', why: 'يمس الهامش وصورة العلامة؛ يبقى قرارًا للمالك مع بيانات داعمة.' }
   ],
-  note: 'القاعدة: كرّر وقِس ← أتمت · تكرّر ويحتاج حكمًا ← وثّق · تخصص غير يومي ← أسند · نادر ومصيري ← المالك.'
+  note: 'القاعدة: كرّر وقِس فأتمت · تكرّر ويحتاج حكمًا فوثّق · تخصص غير يومي فأسند · نادر ومصيري فاتركه للمالك.'
 });
 
 // المحور 11: القمع — أين أكبر تسرّب؟ (3 رموز تحسين)
 const FUNNEL = [
-  { k: 'f1', t: 'زيارة ← مشاهدة منتج', r: 0.42, bm: 0.55 },
-  { k: 'f2', t: 'مشاهدة ← إضافة للسلة', r: 0.085, bm: 0.10 },
-  { k: 'f3', t: 'السلة ← بدء الدفع', r: 0.50, bm: 0.55 },
-  { k: 'f4', t: 'بدء الدفع ← شراء', r: 0.32, bm: 0.55 }
+  { k: 'f1', t: 'من زيارة إلى مشاهدة منتج', r: 0.42, bm: 0.55 },
+  { k: 'f2', t: 'من مشاهدة إلى إضافة للسلة', r: 0.085, bm: 0.10 },
+  { k: 'f3', t: 'من السلة إلى بدء الدفع', r: 0.50, bm: 0.55 },
+  { k: 'f4', t: 'من بدء الدفع إلى شراء', r: 0.32, bm: 0.55 }
 ];
 const FUNNEL_VISITS = 30000, FUNNEL_TOKENS = 3;
 function funnelRates(s) { return FUNNEL.map(f => { const n = +s[f.k] || 0; let r = f.r; for (let i = 0; i < n; i++) r += (f.bm - r) * 0.45; return r; }); }
@@ -310,7 +310,7 @@ const FunnelSim = factorSim({
   },
   ffmt: v => '+' + (Math.round(v * 10) / 10) + ' نقطة',
   verdict: (v, r) => 'بدون تحسين: ' + Math.round(r.base) + ' طلب · كل رمز يغلق 45% من الفجوة مع المعيار',
-  preview(s, r) { let n = FUNNEL_VISITS; const rows = [['زيارات', n]]; FUNNEL.forEach((f, i) => { n = n * r.rs[i]; rows.push([f.t.split('← ')[1], n]); }); return '<div class="fn-mock">' + rows.map((x, i) => '<div class="fn-row"><span>' + h(x[0]) + '</span><i style="width:' + Math.max(2, Math.sqrt(x[1] / FUNNEL_VISITS) * 100) + '%"></i><b class="num">' + QAR(x[1]) + '</b>' + (i ? '<small class="num">' + (r.rs[i - 1] * 100).toFixed(1) + '% · المعيار ' + (FUNNEL[i - 1].bm * 100) + '%</small>' : '') + '</div>').join('') + '</div>'; }
+  preview(s, r) { let n = FUNNEL_VISITS; const rows = [['زيارات', n]]; FUNNEL.forEach((f, i) => { n = n * r.rs[i]; rows.push([f.t.split(' إلى ')[1], n]); }); return '<div class="fn-mock">' + rows.map((x, i) => '<div class="fn-row"><span>' + h(x[0]) + '</span><i style="width:' + Math.max(2, Math.sqrt(x[1] / FUNNEL_VISITS) * 100) + '%"></i><b class="num">' + QAR(x[1]) + '</b>' + (i ? '<small class="num">' + (r.rs[i - 1] * 100).toFixed(1) + '% · المعيار ' + (FUNNEL[i - 1].bm * 100) + '%</small>' : '') + '</div>').join('') + '</div>'; }
 });
 
 // المحور 12: خطة النمو — السوق والقناة والسرعة ضمن حدود النقد والمخاطرة
@@ -387,7 +387,7 @@ CheckoutSim.optimal = function () {
 StoreSim.kind = 'factor';
 StoreSim.optimal = function () {
   if (this._best) return this._best;
-  const base = Object.assign(StoreSim.def(), { name: 'دار المسك', title: 'دار المسك — عطر عود طبيعي للرجال، ثبات طويل، 100 مل', price: 250, sku: 'MSK-OUD-100', variants: '50 مل، 100 مل', bullets: 'ثبات يدوم طوال اليوم\nعود طبيعي من مصادر موثوقة\nعبوة هدية جاهزة', freeFrom: 200, returns: 14 });
+  const base = Object.assign(StoreSim.def(), { name: 'دار المسك', title: 'دار المسك: عطر عود طبيعي للرجال، ثبات طويل، 100 مل', price: 250, sku: 'MSK-OUD-100', variants: '50 مل، 100 مل', bullets: 'ثبات يدوم طوال اليوم\nعود طبيعي من مصادر موثوقة\nعبوة هدية جاهزة', freeFrom: 200, returns: 14 });
   const dom = [{ path: 'lang', values: ['ar', 'en', 'both'] }, { path: 'img', values: ['clean', 'life', 'both'] }, { path: 'shipShow', values: ['late', 'early'] }].concat(['debit', 'card', 'wallet', 'cod', 'bnpl'].map(k => ({ path: 'pay.' + k, values: [false, true] })), ['privacy', 'licence', 'domain', 'tracking', 'testOrder'].map(k => ({ path: k, values: [false, true] })));
   const r = simSearch(base, dom, s => ({ score: StoreSim.score(s), ok: true, cost: Object.keys(s.pay || {}).filter(k => s.pay[k]).length }));
   return (this._best = r.s);
@@ -412,7 +412,7 @@ StoreSim.fmt = v => v + '%'; CheckoutSim.fmt = v => v + '%';
 // =====================================================================
 const SIM_PHILOSOPHY = {
   store: {
-    idea: 'الجاهزية للإطلاق ليست جمال صفحة المنتج، بل سدّ كل فجوة قد تُفقد العميل ثقته أو تعطّل طلبه الأول.',
+    idea: 'الجاهزية للإطلاق تعني سدّ كل فجوة قد تُفقد العميل ثقته أو تعطّل طلبه الأول.',
     why: 'الحل يكمل البنود الـ16 كلها: هوية بلغتين، عنوان بمعادلة كاملة، شحن ظاهر مبكرًا، وسائل دفع محلية، سياسات ورخصة، ثم تتبع وطلب تجريبي. كل بند ينقص يخصم من الجاهزية بالوزن نفسه، فالحلقة الأضعف هي التي تحدد النتيجة.',
     trap: 'إتقان الصفحة (الصور والوصف) مع إهمال السياسات والدفع المحلي والطلب التجريبي. الجاهزية 60% من الشكل و40% من الثقة والتشغيل.',
     take: 'قبل أي إطلاق: قائمة فحص مكتوبة، وطلب تجريبي كامل من الجوال والحاسوب بنفسك.'
@@ -473,7 +473,7 @@ const SIM_PHILOSOPHY = {
   },
   funnel: {
     idea: 'الطلبات ناتج ضرب نسب مراحل القمع كلها، فأكبر مكسب يأتي من المرحلة الأبعد نسبيًا عن معيارها، لا الأسهل ولا الأعلى رقمًا.',
-    why: 'مرحلة «بدء الدفع ← شراء» عند 32% مقابل معيار 55% (فجوة كبيرة جدًا)، ومرحلة «زيارة ← مشاهدة» عند 42% مقابل 55%. كل رمز يغلق 45% من الفجوة بعائد متناقص، فيذهب رمزان للدفع ورمز للمرحلة الأولى، وتُترك المراحل القريبة من معيارها.',
+    why: 'مرحلة «من بدء الدفع إلى شراء» عند 32% مقابل معيار 55% (فجوة كبيرة جدًا)، ومرحلة «من زيارة إلى مشاهدة» عند 42% مقابل 55%. كل رمز يغلق 45% من الفجوة بعائد متناقص، فيذهب رمزان للدفع ورمز للمرحلة الأولى، وتُترك المراحل القريبة من معيارها.',
     trap: 'توزيع الرموز بالتساوي، أو تحسين مرحلة الإضافة للسلة لأن رقمها الأدنى، مع أن معيارها نفسه منخفض وفجوتها النسبية صغيرة.',
     take: 'قارن كل مرحلة بمعيارها، وابدأ بأكبر فجوة نسبية.'
   },

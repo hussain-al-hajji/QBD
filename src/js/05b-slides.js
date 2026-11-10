@@ -19,7 +19,7 @@ const SlideKit = {
   myth(s, a, i) {
     const sid = SlideKit.sid(s, a, i);
     return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-myths">' + arr(s.items).map((it, k) => { const [m, f] = SlideKit.parts(it); const on = SlideKit.ui(sid + ':m' + k);
-      return '<button class="sk-flip ' + (on ? 'on' : '') + '" data-act="sk-flip" data-k="' + h(sid + ':m' + k) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="sk-face front"><em>خرافة شائعة</em><b>«' + h(m) + '»</b><small>اضغط لتكشف الحقيقة ↻</small></span><span class="sk-face back"><em>الحقيقة</em><b>' + h(f || '') + '</b></span></button>'; }).join('') + '</div>' + SlideKit.rule(s);
+      return '<button class="sk-flip ' + (on ? 'on' : '') + '" data-act="sk-flip" data-k="' + h(sid + ':m' + k) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="sk-face front"><em>خرافة شائعة</em><b>«' + h(m) + '»</b><small>اضغط لتكشف الحقيقة</small></span><span class="sk-face back"><em>الحقيقة</em><b>' + h(f || '') + '</b></span></button>'; }).join('') + '</div>' + SlideKit.rule(s);
   },
   scenario(s, a, i) {
     const sid = SlideKit.sid(s, a, i); const pick = SlideKit.ui(sid + ':pick');
@@ -27,7 +27,7 @@ const SlideKit = {
     return '<div class="sk-scn"><div class="sk-scn-case"><span class="sk-tag">📍 الموقف</span>' + richHtml(s.text) + '</div><div class="sk-scn-q">ماذا تفعل؟ اختر قرارك:</div><div class="sk-opts">' +
       opts.map((x, k) => { const chosen = pick === k; const cls = pick == null ? '' : (x.best ? 'best' : chosen ? 'wrong' : 'dim');
         return '<button class="sk-opt ' + cls + (chosen ? ' chosen' : '') + '" data-act="sk-pick" data-k="' + h(sid) + '" data-i="' + k + '"><span class="sk-l">' + LETTERS[k] + '</span><span class="grow"><b>' + h(x.o) + '</b>' + (pick != null && (chosen || x.best) && x.fb ? '<small>' + (x.best ? '✅ ' : '⚠️ ') + h(x.fb) + '</small>' : '') + '</span></button>'; }).join('') + '</div>' +
-      (pick != null ? SlideKit.rule(s) + '<button class="btn btn-ghost btn-xs" data-act="sk-pick" data-k="' + h(sid) + '" data-i="-1">↺ جرّب مرة أخرى</button>' : '') + '</div>';
+      (pick != null ? SlideKit.rule(s) + '<button class="btn btn-ghost btn-xs" data-act="sk-pick" data-k="' + h(sid) + '" data-i="-1">جرّب مرة أخرى</button>' : '') + '</div>';
   },
   numbers(s) {
     const its = arr(s.items).map(SlideKit.parts);

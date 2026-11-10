@@ -55,7 +55,7 @@ const PDFE = {
 const A5 = { w: 559, h: 794, mmW: 148, mmH: 210, format: 'a5', orientation: 'portrait' };
 const A4L = { w: 1123, h: 794, mmW: 297, mmH: 210, format: 'a4', orientation: 'landscape' };
 function progressModal(title) {
-  const m = UI.modal('<h3>' + h(title) + '</h3><p class="muted" data-pm-txt>جارٍ التحضير…</p><div class="progress" style="margin-top:10px"><i data-pm-bar style="width:2%"></i></div>', { sticky: true });
+  const m = UI.modal('<h3>' + h(title) + '</h3><p class="muted" data-pm-txt>جارٍ التحضير</p><div class="progress" style="margin-top:10px"><i data-pm-bar style="width:2%"></i></div>', { sticky: true });
   return { set(i, n, txt) { const b = $('[data-pm-bar]', m.el); if (b) b.style.width = Math.round(i / n * 100) + '%'; const t = $('[data-pm-txt]', m.el); if (t) t.textContent = txt || ('صفحة ' + i + ' من ' + n); }, close: m.close };
 }
 
@@ -188,10 +188,10 @@ function answerPdfHtml(e, p) {
   return '<div class="nl">' + e.items.map((it, i) => {
     const v = a[i]; let q = '', ans = '', ok = false, corr = '';
     if (e.format === 'mcq') { q = it.q; ans = v != null ? LETTERS[v] + ') ' + (it.options[v] || '') : '—'; ok = v != null && +v === +it.answer; corr = LETTERS[it.answer] + ') ' + it.options[it.answer]; }
-    else if (e.format === 'truefalse') { q = it.q; ans = v == null ? '—' : ((v === true || v === 'true') ? 'صح' : 'خطأ'); ok = v != null && ((v === true || v === 'true') === !!it.answer); corr = it.answer ? 'صح' : 'خطأ'; }
+    else if (e.format === 'truefalse') { q = it.q; ans = v == null ? '-' : ((v === true || v === 'true') ? 'صح' : 'خطأ'); ok = v != null && ((v === true || v === 'true') === !!it.answer); corr = it.answer ? 'صح' : 'خطأ'; }
     else if (e.format === 'fillblank') { q = it.text.replace('___', '____'); ans = v || '—'; ok = v === it.answer; corr = it.answer; }
-    else { q = '(أ) ' + it.a + ' — (ب) ' + it.b; ans = v ? '(' + (v === 'a' ? 'أ' : 'ب') + ') ' + it[v] : '—'; ok = v === it.answer; corr = '(' + (it.answer === 'a' ? 'أ' : 'ب') + ') ' + it[it.answer]; }
-    return '<div class="it"><span class="b" style="background:' + (ok ? '#138A5E' : '#E5484D') + '">' + (i + 1) + '</span><div style="flex:1"><div style="font-size:.92em;color:#4A5470">' + h(q) + '</div><div style="font-weight:700;color:' + (ok ? '#10573A' : '#A12A2E') + '">' + (ok ? '✓ ' : '✗ ') + h(ans) + (ok ? '' : ' <span style="font-weight:500;color:#10573A">— الصحيح: ' + h(corr) + '</span>') + '</div></div></div>';
+    else { q = '(أ) ' + it.a + ': (ب) ' + it.b; ans = v ? '(' + (v === 'a' ? 'أ' : 'ب') + ') ' + it[v] : '-'; ok = v === it.answer; corr = '(' + (it.answer === 'a' ? 'أ' : 'ب') + ') ' + it[it.answer]; }
+    return '<div class="it"><span class="b" style="background:' + (ok ? '#138A5E' : '#E5484D') + '">' + (i + 1) + '</span><div style="flex:1"><div style="font-size:.92em;color:#4A5470">' + h(q) + '</div><div style="font-weight:700;color:' + (ok ? '#10573A' : '#A12A2E') + '">' + (ok ? '✓ ' : '✗ ') + h(ans) + (ok ? '' : ' <span style="font-weight:500;color:#10573A">الصحيح: ' + h(corr) + '</span>') + '</div></div></div>';
   }).join('') + '</div><div style="margin-top:8px;font-family:IBM Plex Sans Arabic;font-weight:700">النتيجة: ' + exCorrectness(e, a) + ' من ' + e.items.length + '</div>';
 }
 function personPages(uid) {
@@ -224,7 +224,7 @@ function answerText(e, p) {
   if (e.format === 'text') return p.text || '';
   if (e.format === 'sim') return p.summary || '';
   const a = ansList(p.answers, e.items.length);
-  return e.items.map((it, i) => { const v = a[i]; let t = '—'; if (v != null && v !== '') { if (e.format === 'mcq') t = LETTERS[v] + ') ' + (it.options[v] || ''); else if (e.format === 'truefalse') t = (v === true || v === 'true') ? 'صح' : 'خطأ'; else if (e.format === 'fillblank') t = v; else t = '(' + (v === 'a' ? 'أ' : 'ب') + ') ' + it[v]; } return (i + 1) + ': ' + t; }).join(' | ');
+  return e.items.map((it, i) => { const v = a[i]; let t = '-'; if (v != null && v !== '') { if (e.format === 'mcq') t = LETTERS[v] + ') ' + (it.options[v] || ''); else if (e.format === 'truefalse') t = (v === true || v === 'true') ? 'صح' : 'خطأ'; else if (e.format === 'fillblank') t = v; else t = '(' + (v === 'a' ? 'أ' : 'ب') + ') ' + it[v]; } return (i + 1) + ': ' + t; }).join(' | ');
 }
 function exportAllCsv() {
   const rows = [['القسم', 'التمرين', 'النموذج', 'النوع', 'المشارك / المجموعة', 'المسمى', 'الإجابة', 'النتيجة', 'الإعجابات', 'التاريخ']];
@@ -240,7 +240,7 @@ function exportAllCsv() {
 function personCsvBlob(uid) {
   const u = Store.users[uid] || {}; const rows = [['المتدرب', 'القسم', 'التمرين', 'النموذج', 'السياق', 'الإجابة', 'النتيجة', 'التاريخ']];
   participationOf(uid).forEach(sec => sec.list.forEach(({ e, r }) => rows.push([u.name || '', sec.a.title, e.title, FORMATS[e.format] || '', r.group ? 'ضمن ' + Groups.label(r.group) : 'فردي', answerText(e, r.p), e.format === 'text' || e.format === 'sim' ? '' : exCorrectness(e, r.p.answers) + ' من ' + e.items.length, r.p.ts ? fmtTime(r.p.ts) : ''])));
-  if (rows.length === 1) rows.push([u.name || '', '—', '—', '—', '—', 'لا توجد مشاركات مسجلة لهذا المتدرب حتى الآن', '', fmtDate(Date.now())]);
+  if (rows.length === 1) rows.push([u.name || '', '-', '-', '-', '-', 'لا توجد مشاركات مسجلة لهذا المتدرب حتى الآن', '', fmtDate(Date.now())]);
   return csvBlob(rows);
 }
 async function exportAllPersons(kind) {
@@ -254,7 +254,7 @@ async function exportAllPersons(kind) {
       if (kind === 'pdf') { const doc = await personPdfDoc(uids[i]); zip.file(nm + '.pdf', doc.output('blob')); }
       else zip.file(nm + '.csv', personCsvBlob(uids[i]));
     }
-    pm.set(1, 1, 'جارٍ ضغط الملفات…');
+    pm.set(1, 1, 'جارٍ ضغط الملفات');
     const blob = await zip.generateAsync({ type: 'blob' }); downloadBlob(blob, kind === 'pdf' ? 'مشاركات المتدربين PDF.zip' : 'مشاركات المتدربين CSV.zip'); pm.close();
   } catch (e) { pm.close(); UI.alert('تعذر التصدير: ' + h(e.message || e)); }
 }
@@ -297,7 +297,7 @@ async function buildGuidePdf() {
   try {
     const g = Content.guide(); const C = '#8A1538'; const T = Content.courseTitle(); const axes = Content.eligibleAxes(); const pages = [];
     const head = (t, sub) => '<div style="position:absolute;top:0;left:0;right:0;height:98px;background:linear-gradient(120deg,#1F3A5F,#8A1538)"><div style="position:absolute;top:14px;right:34px;left:34px;color:#fff"><div style="font-family:IBM Plex Sans Arabic;font-size:12px;opacity:.85">' + h(T) + ' · دليل المدرب</div><div style="font-family:Cairo;font-weight:800;font-size:21px">' + h(t) + '</div>' + (sub ? '<div style="font-family:IBM Plex Sans Arabic;font-size:11.5px;opacity:.9">' + h(sub) + '</div>' : '') + '</div></div>';
-    const page = (t, body, sub) => pages.push('<div style="position:absolute;inset:0;background:#FBFAF9"></div>' + head(t, sub) + '<div class="fit" style="top:116px;bottom:46px;right:34px;left:34px;line-height:1.8">' + body + '</div>' + PP.foot(T + ' — دليل المدرب', pages.length + 1));
+    const page = (t, body, sub) => pages.push('<div style="position:absolute;inset:0;background:#FBFAF9"></div>' + head(t, sub) + '<div class="fit" style="top:116px;bottom:46px;right:34px;left:34px;line-height:1.8">' + body + '</div>' + PP.foot(T + ': دليل المدرب', pages.length + 1));
     const tbl = (heads, rows, w) => '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr>' + heads.map((x, i) => '<th style="background:' + C + ';color:#fff;padding:7px;text-align:right;' + (w && w[i] ? 'width:' + w[i] : '') + '">' + x + '</th>').join('') + '</tr>' + rows.map((r, i) => '<tr>' + r.map(c => '<td style="padding:6px 7px;border-bottom:1px solid #EADDE1;vertical-align:top;background:' + (i % 2 ? '#fff' : '#F8EEF1') + '">' + c + '</td>').join('') + '</tr>').join('') + '</table>';
     const box = (t, inner) => '<div style="background:#fff;border:1px solid #EADDE1;border-radius:14px;padding:12px 14px;margin-bottom:12px"><div style="font-family:Cairo;font-weight:800;color:' + C + ';margin-bottom:4px">' + t + '</div>' + inner + '</div>';
     // الغلاف
@@ -314,16 +314,16 @@ async function buildGuidePdf() {
     axes.forEach(a => {
       const exs = Content.exercisesOf(a.id);
       page(a.title, (a.outcome ? '<div style="background:#EEF7F2;border-right:4px solid #138A5E;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px"><b>🎯 مخرج التعلم: </b>' + h(a.outcome) + '</div>' : '') +
-        tbl(['#', 'الشريحة', 'ملاحظات المدرب'], a.slides.map((sl, k) => ['<span class="num">' + (k + 1) + '</span>', '<b>' + h(sl.title) + '</b><div style="font-size:11px;color:#7D879C">' + h(SLIDE_TYPES[sl.type] || '') + '</div>', h(sl.note || '—')]), ['26px', '36%', '']) +
-        (exs.length ? '<div style="margin-top:10px;font-family:Cairo;font-weight:800;color:' + C + '">التمارين</div>' + tbl(['التمرين', 'النموذج', 'النوع'], exs.map(e => [h((e.icon || '') + ' ' + e.title), h(FORMATS[e.format] || '') + (e.format === 'sim' ? ' — ' + h(SIM_TYPES[e.sim] || '') : ''), e.mode === 'group' ? 'جماعي' : 'فردي'])) : ''),
+        tbl(['#', 'الشريحة', 'ملاحظات المدرب'], a.slides.map((sl, k) => ['<span class="num">' + (k + 1) + '</span>', '<b>' + h(sl.title) + '</b><div style="font-size:11px;color:#7D879C">' + h(SLIDE_TYPES[sl.type] || '') + '</div>', h(sl.note || '-')]), ['26px', '36%', '']) +
+        (exs.length ? '<div style="margin-top:10px;font-family:Cairo;font-weight:800;color:' + C + '">التمارين</div>' + tbl(['التمرين', 'النموذج', 'النوع'], exs.map(e => [h((e.icon || '') + ' ' + e.title), h(FORMATS[e.format] || '') + (e.format === 'sim' ? ': ' + h(SIM_TYPES[e.sim] || '') : ''), e.mode === 'group' ? 'جماعي' : 'فردي'])) : ''),
         (Content.unitKicker(a.unit) ? Content.unitKicker(a.unit) + ' — ' + Content.unitName(a.unit) : '') + (a.duration ? ' · ' + a.duration : ''));
     });
     // الملاحق: مفتاح التقييم، المختبر، التقييم
     const A = Content.assess();
-    page('ملحق: مفتاح إجابات التقييم القبلي والبعدي', '<div style="font-size:12px;color:#A12A2E;margin-bottom:8px">سري — للمدرب فقط. ترتيب الأسئلة والخيارات يختلف على أجهزة المتدربين.</div>' + tbl(['#', 'السؤال', 'الإجابة الصحيحة'], A.items.map((it, i) => ['<span class="num">' + (i + 1) + '</span>', h(it.q), '<b style="color:#138A5E">' + h(it.options[it.answer] || '') + '</b>']), ['26px', '', '34%']));
+    page('ملحق: مفتاح إجابات التقييم القبلي والبعدي', '<div style="font-size:12px;color:#A12A2E;margin-bottom:8px">سري: للمدرب فقط. ترتيب الأسئلة والخيارات يختلف على أجهزة المتدربين.</div>' + tbl(['#', 'السؤال', 'الإجابة الصحيحة'], A.items.map((it, i) => ['<span class="num">' + (i + 1) + '</span>', h(it.q), '<b style="color:#138A5E">' + h(it.options[it.answer] || '') + '</b>']), ['26px', '', '34%']));
     const L = Content.lab(); const sv = Content.survey({ all: true });
     page('ملحق: المختبر الختامي وتقييم البرنامج', box(h(L.title) + ' · <span class="num">' + L.stages.length + '</span> مراحل × <span class="num">' + L.minutes + '</span> دقائق', '<div class="j" style="font-size:12.5px">' + h(stripHtml(L.intro)) + '</div>' + PP.numbered(L.stages.map(x => '<b>' + h(x.icon + ' ' + x.title) + ':</b> ' + h(x.task)), C)) +
-      (sv ? box('بنود تقييم البرنامج', '<ul style="margin:0">' + sv.rates.map(r => '<li>' + h(r) + ' (1–5 نجوم)</li>').join('') + (sv.nps ? '<li>' + h(sv.nps) + ' (0–10)</li>' : '') + '<li>' + h(stripHtml(sv.task)) + '</li></ul>') : ''));
+      (sv ? box('بنود تقييم البرنامج', '<ul style="margin:0">' + sv.rates.map(r => '<li>' + h(r) + ' (1 إلى 5 نجوم)</li>').join('') + (sv.nps ? '<li>' + h(sv.nps) + ' (0 إلى 10)</li>' : '') + '<li>' + h(stripHtml(sv.task)) + '</li></ul>') : ''));
     const doc = await PDFE.build(pages, A4P, (i, n) => pm.set(i, n));
     doc.save('دليل المدرب - ' + safeName(T) + '.pdf'); pm.close();
   } catch (e) { pm.close(); UI.alert('تعذر إنشاء الدليل: ' + h(e.message || e)); }
@@ -335,6 +335,6 @@ function exportUsersCsv() {
   const rows = [['رقم العضوية'].concat(fs.map(f => f.label)).concat(['تاريخ التسجيل', 'موافقة الخصوصية', 'موافقة المتابعة'].concat(Attend.on() ? ['نسبة الحضور'] : [], ['التقييم القبلي', 'التقييم البعدي', 'نسبة الإنجاز']))];
   const n = Content.assess().items.length;
   Object.keys(users).sort((a, b) => (users[a].member || 0) - (users[b].member || 0)).forEach(u => { const x = users[u]; const pre = Assess.rec('pre', u), post = Assess.rec('post', u);
-    rows.push([pad4(x.member || 0)].concat(fs.map(f => RegFields.val(x, f.key))).concat([x.ts ? fmtTime(x.ts) : '', x.consent && x.consent.privacy ? 'نعم' : '—', x.consent && x.consent.followup ? 'نعم' : 'لا'].concat(Attend.on() ? [Attend.pct(u) + '%'] : [], [pre && pre.done ? Assess.score(pre.answers) + '/' + n : '', post && post.done ? Assess.score(post.answers) + '/' + n : '', Math.round(Progress.forUser(u).pct * 100) + '%']))); });
+    rows.push([pad4(x.member || 0)].concat(fs.map(f => RegFields.val(x, f.key))).concat([x.ts ? fmtTime(x.ts) : '', x.consent && x.consent.privacy ? 'نعم' : '-', x.consent && x.consent.followup ? 'نعم' : 'لا'].concat(Attend.on() ? [Attend.pct(u) + '%'] : [], [pre && pre.done ? Assess.score(pre.answers) + '/' + n : '', post && post.done ? Assess.score(post.answers) + '/' + n : '', Math.round(Progress.forUser(u).pct * 100) + '%']))); });
   downloadBlob(csvBlob(rows), 'المسجلون.csv');
 }

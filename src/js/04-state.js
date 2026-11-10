@@ -12,7 +12,7 @@ const DEFAULT_SITE = {
   headerTitle: 'تسريع التجارة الإلكترونية للمشاريع الصغيرة والمتوسطة',
   headerSub: 'برنامج تدريبي تفاعلي · إدارة تنمية ريادة الأعمال',
   heroTitle: 'تسريع التجارة الإلكترونية للمشاريع الصغيرة والمتوسطة',
-  heroDesc: 'برنامج تطبيقي من ست وحدات مترابطة يأخذك من اختيار المنصة المناسبة، إلى الدفع الآمن، والتوصيل داخل قطر وخارجها، والتسويق المبني على البيانات، وأتمتة العمليات، ثم قراءة الأرقام وبناء خطة نمو مدعومة بمنظومة بنك قطر للتنمية — مع شرائح تفاعلية وتمارين حية تشارك فيها من جوالك.',
+  heroDesc: 'برنامج تطبيقي من ست وحدات مترابطة يأخذك من اختيار المنصة المناسبة، إلى الدفع الآمن، والتوصيل داخل قطر وخارجها، والتسويق المبني على البيانات، وأتمتة العمليات، ثم قراءة الأرقام وبناء خطة نمو مدعومة بمنظومة بنك قطر للتنمية، مع شرائح تفاعلية وتمارين حية تشارك فيها من جوالك.',
   heroImage: '',
   footerName: 'حسين الحاجي',
   footerBio: 'مدرب التجارة الإلكترونية والعمل الحر عبر الإنترنت، متخصص في العمل مع رواد الأعمال والمشاريع الصغيرة والمتوسطة',
@@ -24,7 +24,7 @@ const DEFAULT_CONGRATS = {
   title: 'تهنئة إنجاز',
   paragraphs: ['نبارك لـ {{name}} إنجازه المتميز في برنامج «{{courseTitle}}».', 'لقد أتممت رحلة التعلّم بجدية ومشاركة فاعلة، من اختيار المنصة المناسبة حتى بناء خطة نمو لمتجرك الإلكتروني.', 'نتمنى لك تطبيقًا موفقًا لما تعلمته في عملك القادم.'],
   footerRight: 'التاريخ: {{date}}',
-  footerLeft: 'حسين الحاجي — مدرب البرنامج',
+  footerLeft: 'حسين الحاجي: مدرب البرنامج',
   notice: 'تنبيه: ستختفي هذه التهنئة مع الأوسمة بعد ' + CONGRATS_DAYS_DEFAULT + ' أيام من انتهاء البرنامج. حمّلها الآن أو أرسلها إلى بريدك.'
 };
 const DEFAULT_CERT = {
@@ -230,7 +230,7 @@ const RegFields = {
   input(f, v, prefix) {
     const id = prefix + f.key; const req = f.required ? ' <span class="req">*</span>' : ' <span class="muted">(اختياري)</span>';
     let el;
-    if (f.type === 'select') el = '<select id="' + id + '" data-keep="' + id + '" data-rf="' + f.key + '"><option value="">— اختر —</option>' + f.options.map(o => '<option ' + (o === v ? 'selected' : '') + '>' + h(o) + '</option>').join('') + '</select>';
+    if (f.type === 'select') el = '<select id="' + id + '" data-keep="' + id + '" data-rf="' + f.key + '"><option value="">اختر</option>' + f.options.map(o => '<option ' + (o === v ? 'selected' : '') + '>' + h(o) + '</option>').join('') + '</select>';
     else if (f.type === 'textarea') el = '<textarea id="' + id + '" data-keep="' + id + '" data-rf="' + f.key + '" rows="2" placeholder="' + h(f.ph || '') + '">' + h(v || '') + '</textarea>';
     else el = '<input id="' + id + '" data-keep="' + id + '" data-rf="' + f.key + '" type="' + (f.type === 'number' ? 'number' : f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text') + '" value="' + h(v || '') + '" placeholder="' + h(f.ph || '') + '"' + (f.key === 'name' ? ' autocomplete="name"' : '') + '>';
     return '<div class="field"><label>' + h(f.label) + req + '</label>' + el + '</div>';

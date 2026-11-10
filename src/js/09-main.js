@@ -69,7 +69,7 @@ function watchDefs() {
     'stats/registered': v => { Store.registered = Number(v) || 0; },
     'meta/resetStamp': v => {
       Store.resetStamp = Number(v) || 0;
-      if (Me.data && Store.resetStamp && (Me.data.ts || 0) < Store.resetStamp) { Me.clear(); UIState.draft = {}; UIState.editing = {}; setTimeout(() => UI.toast('تمت إعادة ضبط البرنامج — سجّل اسمك من جديد'), 300); syncWatchers(); }
+      if (Me.data && Store.resetStamp && (Me.data.ts || 0) < Store.resetStamp) { Me.clear(); UIState.draft = {}; UIState.editing = {}; setTimeout(() => UI.toast('تمت إعادة ضبط البرنامج: سجّل اسمك من جديد'), 300); syncWatchers(); }
     }
   };
   const pub = Object.keys(d);
@@ -115,7 +115,7 @@ function syncWatchers() {
       if (errs[path]) errs[path](e);
       // الرفض أثناء تبديل الحساب (خروج ثم جلسة جديدة) متوقع؛ الخطأ الحقيقي فقط بعد اكتمال الدخول
       if (Watch.publicPaths.indexOf(path) > -1 && (!AUTH.enabled || (AUTH.resolved && authUid()))) { App.watchError = e; App.render(); }
-      else if (Watch.publicPaths.indexOf(path) > -1 && AUTH.enabled && AUTH.resolved && !authUid() && AUTH.anonError) { App.watchError = new Error('تعذر إنشاء جلسة دخول آمنة للزائر. إن كنت المسؤول: فعّل Anonymous في Firebase Authentication ← Sign-in method.'); App.render(); }
+      else if (Watch.publicPaths.indexOf(path) > -1 && AUTH.enabled && AUTH.resolved && !authUid() && AUTH.anonError) { App.watchError = new Error('تعذر إنشاء جلسة دخول آمنة للزائر. إن كنت المسؤول: فعّل Anonymous في Firebase Authentication ثم Sign-in method.'); App.render(); }
     });
   });
 }
@@ -128,7 +128,7 @@ async function doRegister() {
   if (err) { UI.alert(err); return; }
   if (!($('#regConsent') || {}).checked) { UI.alert('يلزم الموافقة على إشعار الخصوصية لإتمام التسجيل.'); return; }
   const follow = !!($('#regFollow') || {}).checked;
-  const btn = $('[data-act="register"]'); if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التسجيل…'; }
+  const btn = $('[data-act="register"]'); if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التسجيل'; }
   try {
     const uid = genId('u'); const code = genCode();
     // 1) ربط هذا الجهاز بالسجل الجديد (قبل أي كتابة، حتى تسمح القواعد لصاحبه فقط)
@@ -186,7 +186,7 @@ async function deleteMyData() {
   const ok = await UI.confirm('سيُحذف نهائيًا من السيرفر: بياناتك، ومشاركاتك الفردية، ونتائج تقييماتك، وسجل حضورك، واهتماماتك، ومتابعاتك، وإعجاباتك. إجابات المجموعات تبقى باسم المجموعة مع إزالة اسمك منها. لا يمكن التراجع، ولن تتمكن من الحصول على الشهادة.', { danger: true, ok: 'احذف بياناتي نهائيًا', title: 'حذف بياناتي' });
   if (!ok) return; const uid = Me.uid();
   try { await DB.update('', userDataPaths(uid), { quiet: true }); }
-  catch (e) { UI.alert('تعذر حذف بياناتك الآن (' + h((e && e.code) || (e && e.message) || e) + '). لم يُحذف شيء — أعد المحاولة، أو اطلب من المدرب حذف حسابك من قائمة المسجلين.', 'تعذر الحذف'); return; }
+  catch (e) { UI.alert('تعذر حذف بياناتك الآن (' + h((e && e.code) || (e && e.message) || e) + '). لم يُحذف شيء: أعد المحاولة، أو اطلب من المدرب حذف حسابك من قائمة المسجلين.', 'تعذر الحذف'); return; }
   DB.transaction('stats/registered', c => Math.max(0, (Number(c) || 0) - 1), { quiet: true }).catch(() => {});
   Me.clear(); UIState.draft = {}; UIState.editing = {}; Router.go('home'); UI.toast('تم حذف بياناتك نهائيًا');
 }
@@ -258,7 +258,7 @@ async function importBackup(file) {
     if (!obj || obj.app !== 'qdb-ecom' || !obj.data) { UI.alert('الملف ليس نسخة احتياطية صالحة لهذا الموقع.'); return; }
     const d = obj.data; const keys = ['media', 'content', 'added', 'visibility', 'enabled', 'order', 'removed'].filter(k => d[k] != null);
     const merge = ['site', 'settings'].filter(k => d[k] && typeof d[k] === 'object');
-    const ok = await UI.confirm('استيراد نسخة المحتوى (' + h(obj.exportedAt || '') + '):<br>• تُستبدل: ' + (keys.map(h).join('، ') || '—') + '<br>• تُحدَّث عناصرها الموجودة في الملف فقط: ' + (merge.map(h).join('، ') || '—') + '<br>ما لا يحتويه الملف يبقى كما هو، ومشاركات المتدربين لا تتأثر. سيُنزَّل ملف بالمحتوى الحالي أولًا.', { danger: true, ok: 'تنزيل الحالي ثم الاستيراد' });
+    const ok = await UI.confirm('استيراد نسخة المحتوى (' + h(obj.exportedAt || '') + '):<br>• تُستبدل: ' + (keys.map(h).join('، ') || '-') + '<br>• تُحدَّث عناصرها الموجودة في الملف فقط: ' + (merge.map(h).join('، ') || '-') + '<br>ما لا يحتويه الملف يبقى كما هو، ومشاركات المتدربين لا تتأثر. سيُنزَّل ملف بالمحتوى الحالي أولًا.', { danger: true, ok: 'تنزيل الحالي ثم الاستيراد' });
     if (!ok) return;
     downloadBlob(new Blob([JSON.stringify(await backupData(), null, 1)], { type: 'application/json' }), 'المحتوى قبل الاستيراد ' + dayKey(DB.now()) + '.json');
     const upd = {}; keys.forEach(k => { upd[k] = d[k]; }); merge.forEach(k => Object.keys(d[k]).forEach(c => { upd[k + '/' + c] = d[k][c]; }));
@@ -275,7 +275,7 @@ async function exportAll() {
   const skipped = [];
   try { for (let i = 0; i < ALL_NODES.length; i++) { pm.set(i + 1, ALL_NODES.length, ALL_NODES[i]); try { out[ALL_NODES[i]] = await DB.get(ALL_NODES[i]); } catch (e) { skipped.push(ALL_NODES[i]); } }
     downloadBlob(new Blob([JSON.stringify({ app: 'qdb-ecom', kind: 'full', exportedAt: new Date().toISOString(), skipped, data: out })], { type: 'application/json' }), 'نسخة كاملة لقاعدة البيانات ' + dayKey(DB.now()) + '.json'); pm.close();
-    if (skipped.length) UI.alert('نُزّلت النسخة، لكن تعذرت قراءة: <b dir="ltr">' + skipped.map(h).join('، ') + '</b> — غالبًا لأن القواعد المنشورة أقدم من هذه النسخة.'); else UI.toast('✅ نُزّلت النسخة الكاملة');
+    if (skipped.length) UI.alert('نُزّلت النسخة، لكن تعذرت قراءة: <b dir="ltr">' + skipped.map(h).join('، ') + '</b>: غالبًا لأن القواعد المنشورة أقدم من هذه النسخة.'); else UI.toast('✅ نُزّلت النسخة الكاملة');
   } catch (e) { pm.close(); UI.alert('تعذر التنزيل: ' + h(e.message || e)); }
 }
 // الحضور الحي والدعوة: كتابات منفصلة هادئة حتى لا تُفشل قواعدٌ قديمة عملية المسح نفسها
@@ -340,7 +340,7 @@ document.addEventListener('click', async ev => {
     case 'register': doRegister(); break;
     case 'member-login': memberLogin(); break;
     case 'guest': LoginModal.close(); Me.setGuest(); App.render(); window.scrollTo(0, 0); break;
-    case 'open-axis': { const a = Content.axis(id); if (a && a._disabled && !Admin.ctl()) UI.alert('هذا المحور غير متاح بعد — سيُفتح قريبًا.', '⏳ قريبًا'); else Router.go('axis', { id }); break; }
+    case 'open-axis': { const a = Content.axis(id); if (a && a._disabled && !Admin.ctl()) UI.alert('هذا المحور غير متاح بعد: سيُفتح قريبًا.', '⏳ قريبًا'); else Router.go('axis', { id }); break; }
     // ----- التمارين -----
     case 'pick-group': { const g = +t.getAttribute('data-g'); Me.setGroup(g); Object.keys(UIState.draft).forEach(k => { const e = Content.ex(k); if (e && e.mode === 'group') delete UIState.draft[k]; }); UIState.editing = {}; App.render(); break; }
     case 'pick-opt': { const d = UIState.draft[exId]; const e = Content.ex(exId); const v = t.getAttribute('data-v'); d[+t.getAttribute('data-i')] = e.format === 'mcq' ? +v : v === 'true'; App.render(); break; }
@@ -403,7 +403,7 @@ document.addEventListener('click', async ev => {
     case 'delete-me': deleteMyData(); break;
     case 'congrats-pdf': buildCongratsPdf(Me.data.name, t.getAttribute('data-kind') || 'congrats'); break;
     case 'congrats-mail': {
-      const subj = 'تهنئة إنجاز — ' + Content.courseTitle();
+      const subj = 'تهنئة إنجاز: ' + Content.courseTitle();
       const body = 'مرحبًا،\n\nأحتفظ بهذه الرسالة كنسخة من تهنئة الإنجاز الخاصة بي في برنامج «' + Content.courseTitle() + '».\nالاسم: ' + Me.data.name + '\nالتاريخ: ' + fmtDate(Date.now()) + '\n\nتنبيه مهم: صفحة الويب لا تستطيع إرفاق الملف تلقائيًا (لا يوجد خادم بريد). يُرجى إرفاق ملف PDF الذي حمّلته من زر «تحميل / حفظ كـ PDF» يدويًا قبل الإرسال.';
       location.href = 'mailto:?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body); break;
     }
@@ -454,7 +454,7 @@ document.addEventListener('click', async ev => {
     case 'export-all': exportAll(); break;
     case 'code-copy': { const u = t.getAttribute('data-uid'); const x = (Store.users || {})[u] || {}; const code = (Store.secrets || {})[u]; if (!code) { UI.alert('لا يوجد رمز لهذا المتدرب بعد. اضغط «🔄 رمز جديد» لتوليده.'); break; }
       const msg = 'مرحبًا ' + (x.name || '') + '،\nبيانات دخولك إلى منصة «' + Content.courseTitle() + '» من أي جهاز:\nرقم العضوية: ' + pad4(x.member || 0) + '\nرمز الدخول الشخصي: ' + code + '\n(اختر «مسجّل مسبقًا؟ الدخول برقم العضوية»)';
-      try { await navigator.clipboard.writeText(msg); UI.toast('📋 نُسخت رسالة الدخول — أرسلها للمتدرب'); } catch (e) { UI.prompt('انسخ الرسالة:', { value: msg, title: 'رسالة الدخول' }); } break; }
+      try { await navigator.clipboard.writeText(msg); UI.toast('📋 نُسخت رسالة الدخول: أرسلها للمتدرب'); } catch (e) { UI.prompt('انسخ الرسالة:', { value: msg, title: 'رسالة الدخول' }); } break; }
     case 'code-new': { const u = t.getAttribute('data-uid'); const x = (Store.users || {})[u] || {};
       if (!(await UI.confirm('توليد رمز دخول جديد لـ«' + h(x.name || '') + '»؟ سيتوقف الرمز القديم، وتُلغى الأجهزة المرتبطة حاليًا بحسابه، فيدخل من جديد برقم العضوية والرمز الجديد.', { ok: 'توليد رمز جديد' }))) break;
       const code = genCode(); await DB.update('', { ['secrets/' + u]: code, ['devices/' + u]: null }); UI.toast('🔑 الرمز الجديد: ' + code, 7000); break; }
@@ -476,7 +476,7 @@ document.addEventListener('click', async ev => {
     case 'att-cfg-save': { const days = parseInt($('#attDays').value, 10), hours = parseFloat($('#attHours').value), th = parseInt($('#attTh').value, 10); if (!(days >= 1 && days <= 10) || !(hours > 0) || !(th >= 0 && th <= 100)) { UI.alert('تحقق من القيم المدخلة.'); break; } await DB.update('settings/attendance', { days, hours, threshold: th }); UI.toast('✅ حُفظت إعدادات الحضور'); break; }
     case 'att-code': { const d = t.getAttribute('data-d'); await DB.set('secure/attcodes/d' + d + '/code', String(Math.floor(100000 + Math.random() * 900000)) /* 6 أرقام: التخمين الآلي أصعب بكثير */); break; }
     case 'att-open': { const d = t.getAttribute('data-d'); const cd = Attend.cfg().codes['d' + d] || {}; await DB.update('settings/attendance/codes/d' + d, { open: !cd.open }); UI.toast(cd.open ? '🔒 أُغلق تسجيل الحضور' : '🟢 فُتح تسجيل الحضور لليوم ' + d); break; }
-    case 'att-show': { const d = t.getAttribute('data-d'); const cd = Attend.cfg().codes['d' + d] || {}; const m = UI.modal('<div class="center"><div class="sec-kicker">رمز حضور اليوم ' + d + '</div><div class="att-big num notranslate" translate="no">' + h(cd.code || '') + '</div><p class="muted" style="font-family:var(--f-ui)">افتح المنصة ← أدخل الرمز في شريط «تسجيل الحضور» أعلى الصفحة</p></div><div class="actions" style="justify-content:center"><button class="btn btn-ghost" data-x>إغلاق</button></div>', { wide: true }); $('[data-x]', m.el).onclick = () => m.close(); break; }
+    case 'att-show': { const d = t.getAttribute('data-d'); const cd = Attend.cfg().codes['d' + d] || {}; const m = UI.modal('<div class="center"><div class="sec-kicker">رمز حضور اليوم ' + d + '</div><div class="att-big num notranslate" translate="no">' + h(cd.code || '') + '</div><p class="muted" style="font-family:var(--f-ui)">افتح المنصة ثم أدخل الرمز في شريط «تسجيل الحضور» أعلى الصفحة</p></div><div class="actions" style="justify-content:center"><button class="btn btn-ghost" data-x>إغلاق</button></div>', { wide: true }); $('[data-x]', m.el).onclick = () => m.close(); break; }
     case 'att-all': { const d = t.getAttribute('data-d'); if (!(await UI.confirm('تسجيل حضور كامل لكل المسجّلين في اليوم ' + d + '؟', { ok: 'تسجيل' }))) break; const upd = {}; Object.keys(Store.users || {}).forEach(u => { upd['attendance/' + u + '/d' + d] = Attend.cfg().hours; }); await DB.update('', upd); UI.toast('✅ تم'); break; }
     case 'att-clear': { if (await UI.confirm('مسح سجل الحضور بالكامل؟', { danger: true, ok: 'مسح' })) DB.remove('attendance'); break; }
     case 'att-csv': exportAttendanceCsv(); break;
@@ -499,7 +499,7 @@ document.addEventListener('click', async ev => {
       UI.toast('✅ شكرًا! أُرسلت المتابعة'); App.render(); break;
     }
     case 'fu-mail': followupMailto(t.getAttribute('data-n')); break;
-    case 'fu-wa': { const n = t.getAttribute('data-n'); const msg = 'مرحبًا 👋 مرّ ' + n + ' يومًا على برنامج «' + Content.courseTitle() + '». شاركنا ما طبقته في مشروعك عبر نموذج قصير (دقيقتان): ' + Followup.link(n); try { await navigator.clipboard.writeText(msg); UI.toast('📋 نُسخت رسالة واتساب — الصقها في مجموعة البرنامج'); } catch (e) { UI.prompt('انسخ الرسالة:', { value: msg }); } break; }
+    case 'fu-wa': { const n = t.getAttribute('data-n'); const msg = 'مرحبًا 👋 مرّ ' + n + ' يومًا على برنامج «' + Content.courseTitle() + '». شاركنا ما طبقته في مشروعك عبر نموذج قصير (دقيقتان): ' + Followup.link(n); try { await navigator.clipboard.writeText(msg); UI.toast('📋 نُسخت رسالة واتساب: الصقها في مجموعة البرنامج'); } catch (e) { UI.prompt('انسخ الرسالة:', { value: msg }); } break; }
     case 'fu-state': { const n = t.getAttribute('data-n'); const cur = Followup.cfg().open[n] || 'auto'; const nx = cur === 'auto' ? 'open' : cur === 'open' ? 'closed' : 'auto'; await DB.set('site/followup/open/' + n, nx === 'auto' ? null : nx); break; }
     case 'fu-csv': exportFollowupCsv(); break;
     case 'gm-toggle': { const c = Points.cfg(); await DB.set('site/gamify/' + t.getAttribute('data-k'), !c[t.getAttribute('data-k')]); break; }
@@ -652,10 +652,10 @@ async function closeCohort() {
   if (!(await UI.confirm('سيتم أرشفة كل مدخلات «' + h(cur.name) + '» (المسجّلون، المشاركات، التقييمات، الحضور، المختبر، الاهتمامات، المتابعات) في أرشيف الدفعات مع ملخص مؤشراتها، ثم تفريغ المنصة لاستقبال دفعة جديدة. المحتوى وتعديلاته لا تتأثر.', { ok: 'أرشفة وبدء دفعة جديدة', title: 'إغلاق الدفعة' }))) return;
   const pm = progressModal('📦 أرشفة الدفعة');
   try {
-    pm.set(1, 3, 'جارٍ جمع البيانات…'); const data = await snapshotData();
+    pm.set(1, 3, 'جارٍ جمع البيانات'); const data = await snapshotData();
     const summary = cohortSummary(reportData(data)); const id = 'c' + genId(); const meta = Object.assign({}, cur, { closedAt: DB.now() });
-    pm.set(2, 3, 'جارٍ الحفظ في الأرشيف…'); await DB.set('cohorts/' + id, { meta, data }); await DB.set('cohortIndex/' + id, Object.assign({}, meta, { summary }));
-    pm.set(3, 3, 'جارٍ تجهيز الدفعة الجديدة…'); const upd = {}; BACKUP_PATHS.forEach(k => { upd[k] = null; }); upd['meta/resetStamp'] = DB.now(); upd['stats/registered'] = 0; upd['settings/attendance/codes'] = null; upd.reveal = null;
+    pm.set(2, 3, 'جارٍ الحفظ في الأرشيف'); await DB.set('cohorts/' + id, { meta, data }); await DB.set('cohortIndex/' + id, Object.assign({}, meta, { summary }));
+    pm.set(3, 3, 'جارٍ تجهيز الدفعة الجديدة'); const upd = {}; BACKUP_PATHS.forEach(k => { upd[k] = null; }); upd['meta/resetStamp'] = DB.now(); upd['stats/registered'] = 0; upd['settings/attendance/codes'] = null; upd.reveal = null;
     upd['settings/cohort'] = { name: 'الدفعة ' + num, start: '', end: '' };
     await DB.update('', upd, { allowTopLevel: true }); clearLive(); pm.close(); UI.toast('✅ أُرشفت الدفعة وبدأت دفعة جديدة');
   } catch (e) { pm.close(); UI.alert('تعذرت الأرشفة: ' + h(e.message || e)); }
@@ -678,7 +678,7 @@ function connectScreen() {
   // دائرة تمتلئ تدريجيًا أثناء الاتصال؛ التأخير السالب يحفظ موضعها عند إعادة الرسم
   if (!App._csT0) App._csT0 = Date.now();
   const ring = '<svg class="cs-ring' + (noLib || err ? ' stop' : '') + '" viewBox="0 0 48 48" aria-hidden="true"><circle class="cs-track" cx="24" cy="24" r="20"/><circle class="cs-fill" cx="24" cy="24" r="20" pathLength="100" style="animation-delay:-' + (Date.now() - App._csT0) + 'ms"/></svg>';
-  return '<div class="connect-screen" role="status" aria-label="جارٍ التحميل"><div class="cs-box">' + ring + '<h2>' + h(Content.site ? (Content.site().headerTitle || '') : '') + '</h2>' + (msg ? '<p>' + msg + '</p>' : '') + (!msg && App.slow ? (() => { const d = connectDiag(); return d ? '<p class="cs-diag">' + h(d.text) + '<small dir="ltr">' + h(d.code) + '</small></p>' : ''; })() : '') + (noLib || err || App.slow ? '<button class="btn btn-primary" onclick="location.reload()">↻ إعادة المحاولة</button>' : '') + '</div></div>';
+  return '<div class="connect-screen" role="status" aria-label="جارٍ التحميل"><div class="cs-box">' + ring + '<h2>' + h(Content.site ? (Content.site().headerTitle || '') : '') + '</h2>' + (msg ? '<p>' + msg + '</p>' : '') + (!msg && App.slow ? (() => { const d = connectDiag(); return d ? '<p class="cs-diag">' + h(d.text) + '<small dir="ltr">' + h(d.code) + '</small></p>' : ''; })() : '') + (noLib || err || App.slow ? '<button class="btn btn-primary" onclick="location.reload()">إعادة المحاولة</button>' : '') + '</div></div>';
 }
 
 // ---------- دخول المدرب عبر Firebase Authentication ----------
@@ -751,7 +751,7 @@ function adminLogin() {
   const finish = async user => {
     const ok = (await DB.get('admins/' + user.uid)) === true;
     if (!ok) { await firebase.auth().signOut(); err('الحساب ' + h(user.email || '') + ' غير مضاف إلى حسابات المدربين (العقدة admins في قاعدة البيانات).<br>انسخ هذا الرقم وأضفه هناك بقيمة true:<br><span class="num" dir="ltr" style="user-select:all;font-weight:700">' + h(user.uid) + '</span>'); return false; }
-    AUTH.user = user; AUTH.isAdmin = true; m.close(); LoginModal.close(); syncWatchers(); setTimeout(migrateSchema, 1500); Router.go('home'); window.scrollTo(0, 0); UI.toast('🛡️ دخلت بحساب الإدارة — «لوحة التحكم» في الشريط العلوي'); return true;
+    AUTH.user = user; AUTH.isAdmin = true; m.close(); LoginModal.close(); syncWatchers(); setTimeout(migrateSchema, 1500); Router.go('home'); window.scrollTo(0, 0); UI.toast('🛡️ دخلت بحساب الإدارة: «لوحة التحكم» في الشريط العلوي'); return true;
   };
   $('[data-google]', m.el).onclick = async () => {
     const btn = $('[data-google]', m.el); btn.disabled = true; err('');
@@ -761,7 +761,7 @@ function adminLogin() {
   };
   const go = async () => {
     const email = $e.value.trim(), pass = $p.value; if (!email || !pass) { err('اكتب البريد الإلكتروني وكلمة المرور.'); return; }
-    const btn = $('[data-ok]', m.el); btn.disabled = true; btn.textContent = 'جارٍ التحقق…'; err('');
+    const btn = $('[data-ok]', m.el); btn.disabled = true; btn.textContent = 'جارٍ التحقق'; err('');
     try {
       const cred = await firebase.auth().signInWithEmailAndPassword(email, pass); await finish(cred.user);
     } catch (e) { err(authErr(e)); } finally { btn.disabled = false; btn.textContent = 'دخول'; }
@@ -782,7 +782,7 @@ function boot() {
   authInit();
   // بيانات المتدربين تتطلب جلسة دخول: مع Firebase Authentication تبدأ المراقبات بعد اكتمال الجلسة (في authInit)
   if (!AUTH.enabled) watchAll();
-  if (Session.notice) setTimeout(() => UI.toast('🔒 انتهت مدة الدخول (72 ساعة من آخر استخدام) — يرجى تسجيل الدخول من جديد.', 7000), 1500);
+  if (Session.notice) setTimeout(() => UI.toast('🔒 انتهت مدة الدخول (72 ساعة من آخر استخدام): يرجى تسجيل الدخول من جديد.', 7000), 1500);
   if (Me.data && Me.data._fromHash) DB.get('users/' + Me.data.uid).then(u => { if (u) Me.save({ uid: Me.data.uid, name: u.name, role: u.role || '', org: u.org || '', email: u.email || '', member: u.member, ts: u.ts || 0, group: u.group || null }); else Me.clear(); App.render(); });
   Translate.boot();
   // النسخ اليومي التلقائي من جلسة المدرب فقط، وبعد قراءة مؤكدة من الخادم (لا يكتب الزوار شيئًا تلقائيًا)
@@ -795,7 +795,7 @@ function boot() {
   setInterval(() => { if (Presence.cur) Presence.write(); }, 30 * 60000); // تجديد الطابع الزمني للجلسات الطويلة
   DB.onReject = (e, where) => { console.warn('write rejected', where, e);
     const denied = (e && e.code === 'PERMISSION_DENIED') || /permission/i.test(String(e && e.message)); const node = String(where || '').split(/[\/,]/)[0];
-    if (denied && Admin.ok() && NEW_RULE_NODES.indexOf(node) > -1) { rulesOutdatedAlert(node); App.onData(); return; } UI.toast('⚠️ تعذّر حفظ التعديل: ' + ((e && e.code === 'PERMISSION_DENIED') || /permission/i.test(String(e && e.message)) ? 'رفضت قاعدة البيانات الكتابة' : String((e && e.message) || e)) + ' — تُعرض الآن آخر نسخة محفوظة على الخادم', 6000); App.onData(); };
+    if (denied && Admin.ok() && NEW_RULE_NODES.indexOf(node) > -1) { rulesOutdatedAlert(node); App.onData(); return; } UI.toast('⚠️ تعذّر حفظ التعديل: ' + ((e && e.code === 'PERMISSION_DENIED') || /permission/i.test(String(e && e.message)) ? 'رفضت قاعدة البيانات الكتابة' : String((e && e.message) || e)) + ': تُعرض الآن آخر نسخة محفوظة على الخادم', 6000); App.onData(); };
   // رفض الكتابة يُعرض للمستخدم عبر DB.onReject؛ لا داعي لتكراره كخطأ «غير معالَج» في وحدة التحكم
   window.addEventListener('unhandledrejection', ev => { const r = ev.reason || {}; if (r.code === 'PERMISSION_DENIED' || /permission|لم تكتمل قراءة/i.test(String(r.message || ''))) ev.preventDefault(); });
   DB.onSynced = () => UI.toast('✅ عاد الاتصال وحُفظت كل التعديلات المعلّقة', 4000);
