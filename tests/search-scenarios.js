@@ -41,7 +41,7 @@ const fails = []; const ok = (k, v) => { if (!v) fails.push(k); return v; };
   R.andStrict = await p.evaluate(() => Search.results('صفحة منتج').exs.every(x => /صفحه/.test(Search.norm(x.title)) && /منتج/.test(Search.norm(x.title))));
   ok('AND صارم للتمارين', R.andStrict);
   // لا يفهرس المخفي ولا المعطل
-  R.hidden = await p.evaluate(() => { const I = Search.index(); return { hiddenEx: I.exs.some(x => x.id === 'a1e2'), disabledAxis: I.axes.some(x => x.id === 'a13'), disabledAxisEx: I.exs.some(x => /^a13e/.test(x.id)), survey: I.exs.some(x => x.meta === 'تقييم الختام'), acts: I.exs.some(x => x.meta === 'نشاط') }; });
+  R.hidden = await p.evaluate(() => { const I = Search.index(); return { hiddenEx: I.exs.some(x => x.id === 'a1e2'), disabledAxis: I.axes.some(x => x.id === 'a13'), disabledAxisEx: I.exs.some(x => /^a13(e4|opq)$/.test(x.id)), survey: I.exs.some(x => x.meta === 'تقييم الختام'), acts: I.exs.some(x => x.id === 'a1e5') }; });
   ok('لا يفهرس المخفي ولا المعطل', !R.hidden.hiddenEx && !R.hidden.disabledAxis && !R.hidden.disabledAxisEx); ok('يشمل الأنشطة وتقييم الختام', R.hidden.survey && R.hidden.acts);
   // الحد الأقصى «و N أخرى»
   await p.fill('#homeSearch', 'ال'); await p.waitForTimeout(150);
