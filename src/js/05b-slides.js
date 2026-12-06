@@ -31,7 +31,7 @@ const SlideKit = {
   },
   numbers(s) {
     const its = arr(s.items).map(SlideKit.parts);
-    return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-nums">' + its.map((p, k) => '<div class="sk-num" style="--i:' + k + '"><b class="num' + (String(p[0]).length > 6 ? ' long' : '') + '">' + h(p[0]) + '</b><span>' + h(p[1] || '') + '</span>' + (p[2] ? '<small>' + h(p[2]) + '</small>' : '') + '</div>').join('') + '</div>' + (s.src ? '<div class="sk-src">المصادر: ' + h(s.src) + '</div>' : '') + SlideKit.rule(s);
+    return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-nums">' + its.map((p, k) => { const mm = String(p[0]).match(/^([\d.,%+\-]+)\s+(\S.*)$/); const big = mm ? mm[1] : p[0]; const unit = mm ? mm[2] : ''; return '<div class="sk-num" style="--i:' + k + '"><b class="num' + (String(big).length > 6 ? ' long' : '') + '">' + h(big) + '</b>' + (unit ? '<em class="sk-unit">' + h(unit) + '</em>' : '') + '<span>' + h(p[1] || '') + '</span>' + (p[2] ? '<small>' + h(p[2]) + '</small>' : '') + '</div>'; }).join('') + '</div>' + (s.src ? '<div class="sk-src">المصادر: ' + h(s.src) + '</div>' : '') + SlideKit.rule(s);
   },
   framework(s) {
     const its = arr(s.items).map(SlideKit.parts);

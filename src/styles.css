@@ -1670,3 +1670,4 @@ html .pr-qr .pr-empty{color:#1C2340}
 .slide-srcs>span{font-weight:800;color:var(--ink)}
 .slide-srcs a{display:inline-flex;align-items:center;gap:5px;color:var(--acd,var(--ink));text-decoration:underline;text-underline-offset:3px}
 .slide-srcs a:hover{color:var(--ac)}
+.sk-num .sk-unit{position:relative;display:block;font-style:normal;font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--acd,var(--ink));margin-top:2px}

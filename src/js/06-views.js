@@ -212,6 +212,11 @@ const Deck = {
       if (d > 0) { const nx = flips.find(f => !f.classList.contains('on')); if (nx) { nx.click(); return true; } }
       else { const on = flips.filter(f => f.classList.contains('on')); if (on.length) { on[on.length - 1].click(); return true; } }
     }
+    const boxes = $$('.sk-chk-it input[type=checkbox]', s);
+    if (boxes.length) { // قائمة التحقق: التالي يؤشر البند التالي، والسابق يلغي تأشير آخر بند
+      if (d > 0) { const nx = boxes.find(b => !b.checked); if (nx) { nx.click(); return true; } }
+      else { const on = boxes.filter(b => b.checked); if (on.length) { on[on.length - 1].click(); return true; } }
+    }
     const vs = $('.sk-vs', s);
     if (vs) { const after = vs.classList.contains('after'); const b = $('.sk-vs-sw button[data-v="' + (d > 0 ? 1 : 0) + '"]', vs); if (b && (d > 0) !== after) { b.click(); return true; } }
     return false;

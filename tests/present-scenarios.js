@@ -41,9 +41,13 @@ const fails = []; const ok = (k, v) => { if (!v) fails.push(k); return v; };
     Deck.move('intro', -1); await w(); out.push(st('intro')); Deck.move('intro', -1); await w(); out.push(st('intro'));
     Router.go('axis', { id: 'u5' }); await w(); const v = [...document.querySelectorAll('[data-deck="u5"] .slide')].findIndex(s => s.querySelector('.sk-vs')); Deck.to('u5', v); await w();
     Deck.move('u5', 1); await w(); out.push(st('u5')); Deck.move('u5', 1); await w(); out.push(st('u5'));
-    return { m, n, v, out };
+    Router.go('axis', { id: 'intro' }); await w(); const c = [...document.querySelectorAll('[data-deck="intro"] .slide')].findIndex(s => s.querySelector('.sk-chk')); Deck.to('intro', c); await w();
+    const nb = document.querySelectorAll('[data-deck="intro"] .slide')[c].querySelectorAll('.sk-chk-it input').length; const cs = () => document.querySelectorAll('[data-deck="intro"] .slide')[c].querySelectorAll('.sk-chk-it input:checked').length;
+    const chk = []; for (let k = 0; k <= nb; k++) { Deck.move('intro', 1); await w(); chk.push([UIState.deck.intro, cs()]); } Deck.move('intro', -1); await w(); chk.push([UIState.deck.intro, cs()]);
+    return { m, n, v, out, c, nb, chk };
   });
-  { const { m, n, v, out } = R.step; ok('السهم يقلب البطاقات واحدة واحدة ثم ينتقل', out.slice(0, n).every((x, k) => x[0] === m && x[1] === k + 1) && out[n][0] === m + 1);
+  { const { m, n, v, out, c, nb, chk } = R.step; ok('قائمة التحقق: السهم يؤشر البنود واحدًا واحدًا ثم ينتقل، والرجوع يلغي آخر بند', chk.slice(0, nb).every((x, k) => x[0] === c && x[1] === k + 1) && chk[nb][0] === c + 1 && chk[nb + 1][0] === c && chk[nb + 1][1] === nb);
+ok('السهم يقلب البطاقات واحدة واحدة ثم ينتقل', out.slice(0, n).every((x, k) => x[0] === m && x[1] === k + 1) && out[n][0] === m + 1);
     ok('الرجوع يعيد آخر بطاقة قبل الانتقال للخلف', out[n + 1][0] === m && out[n + 1][1] === n && out[n + 2][1] === n - 1);
     ok('قبل وبعد: السهم يكشف «بعد» ثم ينتقل', out[n + 3][0] === v && out[n + 3][2] && out[n + 4][0] === v + 1); }
   R.fails = fails; R.errs = errs; console.log(JSON.stringify(R, null, 1)); await b.close(); process.exit(fails.length ? 1 : 0);
