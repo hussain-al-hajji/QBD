@@ -178,7 +178,7 @@ Views.axis = {
   after(root) {
     const deck = $('[data-deck]', root); if (!deck) return;
     const id = deck.getAttribute('data-deck'); const vp = $('.deck-viewport', deck);
-    Deck.fit(id); setTimeout(() => Deck.fit(id), 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Deck.fit(id));
+    LivePoll.qr(deck); Deck.fit(id); setTimeout(() => Deck.fit(id), 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Deck.fit(id));
     $$('img', deck).forEach(img => { if (!img.complete) img.addEventListener('load', () => Deck.fit(id), { once: true }); });
     let sx = null, sy = null;
     vp.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -260,7 +260,7 @@ const Deck = {
   fitHeight(id) { const deck = $('[data-deck="' + id + '"]'); if (!deck) return; const s = $$('.slide', deck)[UIState.deck[id] || 0]; if (s) $('.deck-viewport', deck).style.height = s.offsetHeight + 'px'; },
   refresh(id, idx) { // إعادة رسم شريحة واحدة بعد تفاعل داخلها
     const deck = $('[data-deck="' + id + '"]'); const a = Content.axis(id); if (!deck || !a) return; const slide = $$('.slide', deck)[idx]; if (!slide) return;
-    const H0 = parseFloat(slide.style.height) || 0; const tmp = document.createElement('div'); tmp.innerHTML = renderSlide(a.slides[idx], a, idx, a.slides.length, idx === (UIState.deck[id] || 0)); slide.replaceWith(tmp.firstChild);
+    const H0 = parseFloat(slide.style.height) || 0; const tmp = document.createElement('div'); tmp.innerHTML = renderSlide(a.slides[idx], a, idx, a.slides.length, idx === (UIState.deck[id] || 0)); slide.replaceWith(tmp.firstChild); LivePoll.qr(deck);
     if (Deck.mode(deck) === 'flow') Deck.fitHeight(id); else { const s = $$('.slide', deck)[idx]; const H = H0 || Math.floor(Deck.avail(deck, Deck.mode(deck))); Deck.fitSlide(s, H, Deck.mode(deck) === 'page' ? 1 : Math.min(1.7, Math.max(1, deck.clientWidth / 1180, H / 640))); Deck.fitHeight(id); }
   },
   async fullscreen(deck, screen) {

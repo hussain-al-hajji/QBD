@@ -220,12 +220,35 @@ function injectOpeners(data, dir) {
   if (errs.length) throw new Error('openers: ' + errs.length + ' مشكلة\n - ' + errs.join('\n - '));
 }
 
+// ---- منع التكرار: رسم يعيد نقاط الشريحة نفسها يُستبدل بشكل يحمل النقاط كاملة مرة واحدة ----
+const SHAPE_OF = { steps: 'path', flow: 'path', vflow: 'path', journey: 'path', timeline: 'path', cycle: 'cycle', hub: 'hub', funnel: 'funnel', pyramid: 'funnel', equation: 'eq' };
+const normW = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/[ً-ْ]/g, '').replace(/[أإآ]/g, 'ا').split(/[^ء-يa-zA-Z0-9]+/).filter(w => w.length >= 3).map(w => w.replace(/^(وال|بال|فال|ال|و)/, ''));
+function chartRepeats(s) {
+  const body = new Set(normW([s.intro, s.text, s.rule].concat(s.points || []).join(' ')));
+  const labels = s.chart.items.filter(x => !/^\s*=/.test(x)).map(x => String(x).split('::')[0].split(';')[0]);
+  const hit = labels.filter(l => { const w = normW(l); return w.length && w.filter(x => body.has(x)).length / w.length >= 0.5; }).length;
+  return labels.length && hit / labels.length >= 0.5;
+}
+function shapeSlides(data) {
+  data.axes.forEach(a => a.slides.forEach(s => {
+    if (s.type !== 'principle' || !s.chart || !s.points || s.points.length < 2 || !chartRepeats(s)) return;
+    if (s.points.filter(p => /^.{2,70}?\s*[:：]\s*\S/.test(p)).length < s.points.length / 2) return; // نقاط بلا عناوين: الرسم يضيف معنى مختلفًا
+    const k = s.chart.kind; s.shape = SHAPE_OF[k] || 'tiles';
+    const meta = {};
+    if (k === 'hub') meta.center = String(s.chart.items[0] || '').replace(/^\s*[^؀-ۿa-zA-Z0-9]+\s*/, '');
+    if (k === 'equation') { const r = s.chart.items.find(x => /^\s*=/.test(x)); if (r) meta.result = r.replace(/^\s*=\s*/, ''); }
+    if (Object.keys(meta).length) s.shapeMeta = meta;
+    delete s.chart;
+  }));
+}
+
 function parseAll(dir) {
   const data = { axes: [], activities: [], survey: null, lab: null, assessment: null, stories: [] };
   for (const f of ['stories.txt', 'intro.txt', 'u1.txt', 'u2.txt', 'u3.txt', 'u4.txt', 'u5.txt', 'u6.txt', 'extra.txt']) parseFile(fs.readFileSync(path.join(dir, f), 'utf8'), data);
   finalize(data);
   if (fs.existsSync(path.join(dir, 'notes.txt'))) parseNotes(fs.readFileSync(path.join(dir, 'notes.txt'), 'utf8'), data);
   injectOpeners(data, dir);
+  shapeSlides(data);
   return data;
 }
 

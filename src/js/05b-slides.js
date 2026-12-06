@@ -35,8 +35,8 @@ const SlideKit = {
   },
   framework(s) {
     const its = arr(s.items).map(SlideKit.parts);
-    return (s.big ? '<div class="sk-fw-name notranslate" translate="no">' + h(s.big) + '</div>' : '') + (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') +
-      '<div class="sk-fw" style="--n:' + its.length + '">' + its.map((p, k) => '<div class="sk-fw-col" style="--i:' + k + '"><span class="sk-fw-l notranslate" translate="no">' + h(p[0]) + '</span><b>' + h(p[1] || '') + '</b><p>' + h(p[2] || '') + '</p></div>').join('') + '</div>' + SlideKit.rule(s);
+    return (s.big ? '<div class="sk-fw-name notranslate' + (/[\u0600-\u06FF]/.test(s.big) ? ' word' : '') + '" translate="no">' + h(s.big) + '</div>' : '') + (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') +
+      '<div class="sk-fw" style="--n:' + its.length + '">' + its.map((p, k) => '<div class="sk-fw-col" style="--i:' + k + '"><span class="sk-fw-l notranslate' + (String(p[0]).length > 2 ? ' word' : '') + '" translate="no">' + h(p[0]) + '</span><b>' + h(p[1] || '') + '</b><p>' + h(p[2] || '') + '</p></div>').join('') + '</div>' + SlideKit.rule(s);
   },
   checklist(s, a, i) {
     const sid = SlideKit.sid(s, a, i); const st = SlideKit.checks(sid); const its = arr(s.items).map(SlideKit.parts); const done = its.filter((_, k) => st[k]).length; const pct = its.length ? Math.round(done / its.length * 100) : 0;
@@ -57,7 +57,14 @@ const SlideKit = {
     return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-dc">' + its.map((p, k) => { const m = String(p[0]).match(/^(\S+)\s+(.+)$/); const ico = m && !/[\u0600-\u06FF]/.test(m[1]) ? m[1] : ''; const who = ico ? m[2] : p[0];
       return '<div class="sk-dc-card p' + (k % 3) + '" style="--i:' + k + '">' + (ico ? '<span class="sk-dc-ico" aria-hidden="true">' + h(ico) + '</span>' : '') + '<div class="sk-dc-who">' + h(who) + '</div><div class="sk-dc-do"><em>قرارك</em><b>' + h(p[1] || '') + '</b></div>' + (p[2] ? '<p class="sk-dc-out"><em>مخرجك</em>' + h(p[2]) + '</p>' : '') + '</div>'; }).join('') + '</div>' + SlideKit.rule(s);
   },
-  challenge(s) {
+  challenge(s, a, i) {
+    const e = s.ex ? Content.ex(s.ex) : null;
+    if (e && e.format === 'mcq' && e.items && e.items.length) { // تصويت حي داخل الشريحة مع رمز QR يفتح الشريحة نفسها على جوال المتدرب
+      const url = location.origin + location.pathname + buildHash({ v: 'axis', id: a.id, s: i });
+      return '<div class="sk-scn-case sk-ch-case"><span class="sk-tag">🧩 الموقف</span>' + stripDupList(String(richHtml(s.text)), e.items[0].options) + (s.task ? '<div class="sk-ch-task-in">' + richHtml(s.task) + '</div>' : '') + '</div>' +
+        '<div class="sk-live"><div class="sk-live-poll" data-livepoll="' + h(e.id) + '">' + livePollHtml(e) + '</div>' +
+        '<div class="sk-live-qr"><div class="sk-qr" data-qr="' + h(url) + '" aria-label="رمز الدخول إلى هذه الشريحة"></div><b>امسح الرمز وصوّت من جوالك</b></div></div>';
+    }
     return '<div class="sk-scn-case sk-ch-case"><span class="sk-tag">🧩 الموقف</span>' + richHtml(s.text) + '</div>' +
       (s.task ? '<div class="sk-ch-task">' + richHtml(s.task) + '</div>' : '') +
       (s.ex ? '<div class="sk-ch-go"><button class="btn btn-primary" data-go="ex" data-id="' + h(s.ex) + '">🗳️ افتح السؤال الحي</button></div>' : '') + SlideKit.rule(s, '🎤 السؤال');
@@ -73,6 +80,34 @@ const SlideKit = {
     return txt + q;
   },
   rule(s, lbl) { return s.rule ? '<div class="rule-box"><span class="lbl">' + (lbl || '💡 الفكرة الذهبية') + '</span>' + richHtml(s.rule) + '</div>' : ''; }
+};
+// قائمة في نص الموقف تكرر خيارات التصويت نفسها تُحذف (مع جملة التمهيد القصيرة لها)؛ وقائمة تحمل معلومات أخرى تبقى
+function stripDupList(html, opts) {
+  const words = x => String(x).replace(/<[^>]+>/g, ' ').replace(/^\s*[أابجدهـوز]\)\s*/, '').replace(/[^ء-ي0-9a-zA-Z]+/g, ' ').split(' ').filter(w => w.length > 2);
+  const ow = opts.map(words);
+  return html.replace(/(<p>([^<]*)[:：]<\/p>\s*)?<ul>([\s\S]*?)<\/ul>/g, (m, lead, leadT, body) => {
+    const lis = (body.match(/<li>[\s\S]*?<\/li>/g) || []).map(words);
+    const dup = lis.filter(w => ow.some(o => o.length && o.filter(x => w.indexOf(x) > -1).length / Math.max(o.length, w.length) >= 0.5)).length;
+    if (!lis.length || dup < lis.length / 2) return m;
+    return lead ? (leadT.trim().length <= 30 ? '' : '<p>' + leadT + '.</p>') : '';
+  });
+}
+// ---- التصويت الحي داخل شريحة التحدي: يُحدَّث في مكانه مع كل صوت جديد، حتى في ملء الشاشة ----
+function livePollHtml(e) {
+  const it = e.items[0]; const st = mcqStats(e)[0]; const mine = Me.canPost() ? ansList(((Store.posts[e.id] || {})[Me.uid()] || {}).answers, 1)[0] : null;
+  const voted = mine !== null && mine !== undefined && mine !== ''; const show = voted || !Me.canPost() || Admin.ctl(); const mx = Math.max(1, ...st.counts);
+  return '<div class="sk-lp-q">🗳️ ' + h(it.q) + '</div><div class="sk-lp-opts">' + it.options.map((o, k) => { const c = st.counts[k]; const pct = st.total ? Math.round(c / st.total * 100) : 0; const sel = voted && +mine === k;
+    return '<button class="sk-lp-opt' + (sel ? ' sel' : '') + (show && c === mx && st.total ? ' top' : '') + '" data-act="vote" data-ex="' + h(e.id) + '" data-i="0" data-v="' + k + '" ' + (Me.canPost() ? '' : 'disabled') + '>' +
+      (show ? '<span class="sk-lp-bar" style="width:' + pct + '%"></span>' : '') + '<span class="sk-lp-l">' + LETTERS[k] + '</span><span class="sk-lp-t">' + h(String(o).replace(/^\s*[أابجدهـوز]\)\s*/, '')) + '</span>' + (show ? '<span class="sk-lp-p num">' + pct + '%</span>' : '') + (sel ? '<span class="sk-lp-me">صوتك</span>' : '') + '</button>'; }).join('') + '</div>' +
+    '<div class="sk-lp-foot"><span class="live-dot"></span> ' + (st.total ? '<span class="num">' + st.total + '</span> ' + (st.total === 1 ? 'صوت' : st.total === 2 ? 'صوتان' : st.total <= 10 ? 'أصوات' : 'صوتًا') : 'بانتظار أول صوت') + (Me.canPost() && !voted ? ' · اضغط خيارك للتصويت' : '') + '</div>';
+}
+const LivePoll = {
+  refresh() { $$('[data-livepoll]').forEach(el => { const e = Content.ex(el.getAttribute('data-livepoll')); if (e) el.innerHTML = livePollHtml(e); }); },
+  qr(root) {
+    const boxes = $$('[data-qr]:not(.ok)', root || document); if (!boxes.length) return;
+    loadScript(QR_LIB).then(() => boxes.forEach(b => { try { const q = window.qrcode(0, 'M'); q.addData(b.getAttribute('data-qr')); q.make(); b.innerHTML = q.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); b.classList.add('ok'); } catch (e) {} }))
+      .catch(() => boxes.forEach(b => { b.innerHTML = '<small class="sk-qr-off">' + h(b.getAttribute('data-qr')) + '</small>'; }));
+  }
 };
 const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide'];
 

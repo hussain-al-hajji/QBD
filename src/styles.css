@@ -1580,3 +1580,81 @@ html .pr-qr .pr-empty{color:#1C2340}
 .act-group{margin-bottom:22px}
 .act-group .unit-head{margin-bottom:10px}
 @media (max-width:640px){.slide-lvl{font-size:11px;padding:3px 8px}.day-head{font-size:17px}}
+
+/* ---- التصويت الحي داخل شريحة التحدي ---- */
+.sk-ch-task-in{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14.5px;color:var(--muted)}
+.sk-ch-task-in p{margin:0}
+.sk-live{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:stretch;margin-top:14px}
+.sk-live-poll{padding:16px 18px;border-radius:22px;background:linear-gradient(160deg,var(--acg),#fff 70%);border:1px solid color-mix(in srgb,var(--ac) 25%,#fff)}
+.sk-lp-q{font-family:var(--f-display);font-weight:800;font-size:18px;color:var(--ink);margin-bottom:10px}
+.sk-lp-opts{display:flex;flex-direction:column;gap:8px}
+.sk-lp-opt{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:15.5px;color:var(--ink);text-align:start;cursor:pointer;transition:border-color .2s,transform .15s}
+.sk-lp-opt:not(:disabled):hover{border-color:var(--ac);transform:translateY(-1px)}
+.sk-lp-opt:disabled{cursor:default;opacity:1}
+.sk-lp-bar{position:absolute;inset-block:0;inset-inline-start:0;background:color-mix(in srgb,var(--ac) 16%,#fff);transition:width .6s cubic-bezier(.2,.8,.2,1);z-index:0}
+.sk-lp-opt.top .sk-lp-bar{background:color-mix(in srgb,var(--ac) 28%,#fff)}
+.sk-lp-opt>span:not(.sk-lp-bar){position:relative;z-index:1}
+.sk-lp-l{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--ac);color:#fff;font-weight:800;font-size:14px}
+.sk-lp-t{flex:1;font-weight:600;line-height:1.6}
+.sk-lp-p{flex:none;font-weight:900;font-size:17px;color:var(--acd,var(--ink))}
+.sk-lp-me{flex:none;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--ac);color:#fff}
+.sk-lp-opt.sel{border-color:var(--ac)}
+.sk-lp-foot{margin-top:10px;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sk-live-qr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:22px;background:#fff;border:1px solid var(--line);width:200px;text-align:center}
+.sk-qr{width:168px;height:168px;display:grid;place-items:center}
+.sk-qr svg{width:100%;height:100%}
+.sk-qr-off{font-size:10px;word-break:break-all;color:var(--muted)}
+.sk-live-qr b{font-size:13.5px;line-height:1.6;color:var(--ink)}
+@media (max-width:700px){.sk-live{grid-template-columns:1fr}.sk-live-qr{display:none}}
+
+/* ---- نقاط المبدأ في شكل واحد بلا تكرار: بطاقات، مسار، دورة، محور، قمع، معادلة ---- */
+.ps-it{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 15px;border-radius:20px;background:linear-gradient(165deg,var(--acg),#fff 72%);border:1px solid color-mix(in srgb,var(--ac) 20%,#fff);box-shadow:0 12px 28px -22px var(--acd,#333);animation:psIn .5s ease both;animation-delay:calc(var(--i) * .08s);overflow:hidden}
+.ps-it b{font-family:var(--f-display);font-weight:800;font-size:16.5px;line-height:1.5;color:var(--acd,var(--ink))}
+.ps-it p{margin:0;font-size:14.5px;line-height:1.85;color:var(--ink)}
+.ps-n{font-family:var(--f-display);font-weight:900;color:var(--acd,var(--ink))}
+@keyframes psIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ps-it,.ps-fl{animation:none}}
+/* بطاقات بأرقام كبيرة */
+.ps-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:6px 0 10px}
+.ps-h{display:flex;align-items:center;gap:10px}
+.ps-h .ps-n{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:14px;background:var(--acd,var(--ink));color:#fff;box-shadow:0 6px 14px -8px var(--acd,#333)}
+.ps-tiles .ps-it{border-top:4px solid var(--ac)}
+/* مسار بمحطات مرقمة */
+.ps-path{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 10px;padding-top:6px}
+.ps-path::before{content:"";position:absolute;top:29px;inset-inline:6%;height:3px;border-radius:3px;background:linear-gradient(to left,var(--ac),color-mix(in srgb,var(--ac) 22%,#fff))}
+.ps-path .ps-it{padding-top:58px;text-align:center;align-items:center;background:#fff}
+.ps-path .ps-h{flex-direction:column}
+.ps-path .ps-n{position:absolute;top:0;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:var(--acd,var(--ink));color:#fff;box-shadow:0 0 0 6px #fff,0 8px 18px -8px var(--acd,#333)}
+.ps-path .ps-it{overflow:visible;border:0;box-shadow:none;background:transparent;padding-inline:6px}
+.ps-path .ps-it p{font-size:14px}
+.ps-path.cycle::after{content:"";position:absolute;top:22px;inset-inline-start:2%;width:18px;height:18px;border:3px solid var(--ac);border-inline-start-color:transparent;border-radius:50%}
+.ps-loop{display:inline-flex;align-items:center;gap:8px;margin:2px 0 10px;padding:7px 14px;border-radius:999px;border:1.5px dashed color-mix(in srgb,var(--ac) 45%,#fff);font-size:13.5px;font-weight:700;color:var(--acd,var(--ink))}
+/* محور مركزي تحيط به البطاقات */
+.ps-hub{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;margin:6px 0 10px}
+.ps-hub-col{display:flex;flex-direction:column;gap:10px}
+.ps-hub-core{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:14px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acd,#333) 82%,#fff),var(--acd,#333));color:#fff;font-family:var(--f-display);font-weight:900;font-size:16px;line-height:1.5;box-shadow:0 0 0 10px var(--acg),0 0 0 11px color-mix(in srgb,var(--ac) 25%,#fff),0 18px 36px -18px var(--acd,#333)}
+/* قمع يضيق */
+.ps-funnel{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 12px}
+.ps-fl{width:var(--w);min-width:260px;display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:16px;background:color-mix(in srgb,var(--ac) calc(20% - var(--i) * 3%),#fff);border:1px solid color-mix(in srgb,var(--ac) 26%,#fff);animation:psIn .5s ease both;animation-delay:calc(var(--i) * .1s)}
+.ps-fl .ps-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acd,var(--ink));color:#fff;font-size:14px}
+.ps-fl b{flex:none;font-family:var(--f-display);font-weight:800;font-size:15.5px;color:var(--acd,var(--ink))}
+.ps-fd{font-size:14px;line-height:1.7;color:var(--ink)}
+/* معادلة: مكونات تُجمع وناتج */
+.ps-eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px;margin:6px 0 10px}
+.ps-eq .ps-it{overflow:visible}
+.ps-eq .ps-it+.ps-it::after{content:"+";position:absolute;inset-inline-start:-19px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1.5px solid var(--ac);color:var(--acd,var(--ink));font-weight:900;font-size:15px;line-height:1;z-index:2}
+.ps-op{align-self:center;font-family:var(--f-display);font-weight:900;font-size:26px;color:var(--acd,var(--ink))}
+.ps-eq-res{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 18px;border-radius:18px;background:var(--acd,var(--ink));color:#fff}
+.ps-eq-res .ps-op{color:#fff}
+.ps-eq-res b{font-family:var(--f-display);font-weight:800;font-size:17px}
+@media (max-width:760px){
+  .ps-path{grid-template-columns:1fr}.ps-path::before{top:24px;bottom:24px;inset-inline:auto;inset-inline-start:23px;width:3px;height:auto}
+  .ps-path .ps-it{padding:4px 0 4px 0;padding-inline-start:62px;text-align:start;align-items:flex-start;min-height:52px}.ps-path .ps-n{left:auto;transform:none;inset-inline-start:0;top:0}
+  .ps-path.cycle::after{display:none}
+  .ps-hub{grid-template-columns:1fr}.ps-hub-core{margin:4px auto;order:-1;width:120px;height:120px}
+  .ps-fl{width:100%;min-width:0;flex-wrap:wrap}.ps-eq .ps-op{width:100%;text-align:center}
+}
+/* إطار عمل بكلمات بدل حروف: الشارة تتسع للكلمة، والاسم لا يتباعد حروفه */
+.sk-fw-l.word{width:auto;min-width:58px;height:auto;padding:8px 18px;font-size:18px;border-radius:999px}
+.deck.fixed .sk-fw-l.word{width:auto;height:auto;font-size:17px;margin-bottom:8px}
+.sk-fw-name.word{letter-spacing:0;direction:rtl;font-size:clamp(24px,3.4vw,34px)}

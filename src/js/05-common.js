@@ -14,7 +14,7 @@ const Router = {
   cur: { view: 'home' },
   parse() {
     const st = SafeHist.state(); if (st && st.view) return st;
-    const hp = getHashParams(); const o = { view: hp.v || 'home' }; if (hp.id) o.id = hp.id; if (hp.from) o.from = hp.from; if (hp.axis) o.axis = hp.axis; return o;
+    const hp = getHashParams(); const o = { view: hp.v || 'home' }; if (hp.id) o.id = hp.id; if (hp.from) o.from = hp.from; if (hp.axis) o.axis = hp.axis; if (hp.v === 'axis' && hp.id && hp.s != null && /^\d+$/.test(hp.s)) { try { UIState.deck[hp.id] = +hp.s; SafeLS.set('ec_deck_' + hp.id, hp.s); } catch (e) {} } return o;
   },
   url(st) { const p = { v: st.view !== 'home' ? st.view : '', id: st.id || '', from: st.from || '', axis: st.axis || '' }; return location.pathname + location.search + buildHash(p); },
   go(view, params = {}, o = {}) {
@@ -214,6 +214,17 @@ function slideScene(s, a, type) {
 const SK_SCENE = ['checklist', 'numbers', 'scenario'];
 const SCENE_NAMES = {"browse": "التصفح", "journey": "رحلة العميل", "friction": "العوائق", "megaphone": "التسويق", "target": "الأهداف", "measure": "القياس", "architecture": "البنية والعمليات", "content": "المحتوى", "navigation": "التنقل", "checkout": "إتمام الشراء", "trust": "الثقة والأمان", "complete": "الإنجاز", "data": "البيانات", "anomaly": "المشكلات", "loop": "الأتمتة والتحسين", "ai": "الذكاء الاصطناعي", "mistakes": "الأخطاء", "tools": "الأدوات", "idea": "الفكرة", "store": "المتجر", "globe": "الأسواق الدولية", "scooter": "التوصيل", "swallow": "التسوق", "payments": "الدفع", "community": "العملاء والمجتمع"};
 
+// ---------- نقاط المبدأ في شكل واحد: مسار، دورة، محور، قمع، معادلة، أو بطاقات ----------
+function splitTerm(p) { const t = String(p || ''); const m = t.match(/^(.{2,70}?)\s*[:：]\s*(.+)$/); return m ? [m[1], m[2]] : ['', t]; }
+function pointsShape(s) {
+  const pts = (s.points || []).map(splitTerm); const meta = s.shapeMeta || {}; const n = pts.length;
+  const card = (p, k, cls) => '<div class="ps-it ' + (cls || '') + '" style="--i:' + k + '"><div class="ps-h"><span class="ps-n num">' + String(k + 1).padStart(2, '0') + '</span>' + (p[0] ? '<b>' + h(p[0]) + '</b>' : '') + '</div><p>' + h(p[1]) + '</p></div>';
+  if (s.shape === 'path' || s.shape === 'cycle') return '<div class="ps-path' + (s.shape === 'cycle' ? ' cycle' : '') + '" style="--n:' + n + '">' + pts.map((p, k) => card(p, k)).join('') + '</div>' + (s.shape === 'cycle' ? '<div class="ps-loop">دورة تتكرر: بعد آخر خطوة تبدأ من جديد</div>' : '');
+  if (s.shape === 'hub') { const half = Math.ceil(n / 2); return '<div class="ps-hub"><div class="ps-hub-col">' + pts.slice(0, half).map((p, k) => card(p, k)).join('') + '</div><div class="ps-hub-core"><span>' + h(meta.center || s.title) + '</span></div><div class="ps-hub-col">' + pts.slice(half).map((p, k) => card(p, k + half)).join('') + '</div></div>'; }
+  if (s.shape === 'funnel') return '<div class="ps-funnel">' + pts.map((p, k) => '<div class="ps-fl" style="--i:' + k + ';--w:' + (100 - k * (n > 1 ? 36 / (n - 1) : 0)).toFixed(1) + '%"><span class="ps-n num">' + (k + 1) + '</span>' + (p[0] ? '<b>' + h(p[0]) + '</b>' : '') + '<span class="ps-fd">' + h(p[1]) + '</span></div>').join('') + '</div>';
+  if (s.shape === 'eq') return '<div class="ps-eq">' + pts.map((p, k) => card(p, k)).join('') + '</div>' + (meta.result ? '<div class="ps-eq-res"><span class="ps-op">=</span><b>' + h(meta.result) + '</b></div>' : '');
+  return '<div class="ps-tiles" style="--n:' + n + '">' + pts.map((p, k) => card(p, k)).join('') + '</div>';
+}
 // ---------- عرض شريحة ----------
 function renderSlide(s, a, i, n, cur) {
   const col = Content.color(a); const type = SLIDE_TYPES[s.type] ? s.type : 'principle';
@@ -233,6 +244,8 @@ function renderSlide(s, a, i, n, cur) {
   if (type === 'opening' || type === 'summary') {
     text = '<div class="slide-text">' + withLede(richHtml(s.text)) + '</div>' + rule;
     visual = chart || Scenes.render(slideScene(s, a, type) || a.scene || 'idea', col, type === 'summary' ? { style: 'max-width:300px;margin:0 auto' } : {});
+  } else if (type === 'principle' && s.shape && !photo) {
+    return wrap('<div class="slide-text">' + richHtml(s.intro) + '</div>' + pointsShape(s) + rule + mediaHtml(s), 'vis-shape');
   } else if (type === 'principle') {
     text = '<div class="slide-text">' + richHtml(s.intro) + '</div>' + (s.points && s.points.length ? '<ul class="points">' + s.points.map((p, k) => '<li style="--i:' + k + '"><span class="n num">' + (k + 1) + '</span><span>' + boldTerm(p) + '</span></li>').join('') + '</ul>' : '') + rule;
     visual = chart || Scenes.render(slideScene(s, a, type) || 'idea', col);
