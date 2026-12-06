@@ -46,7 +46,7 @@ PATTERNS = {
         r'في عالم اليوم|في عصرنا|في عصر |لا شك ان|من الجدير بالذكر|يجدر بنا|في الختام يمكن القول|في ظل التطور'),
     ('C', 'medium', 'مبالغة'): re.compile(
         B + r'(?:ثوره|ثوري|سحري|سحريه|غير مسبوق|يغير قواعد اللعبه|رحله ملهمه|نسيج|لوحه فنيه)' + A_),
-    ('C', 'medium', 'إطلاق بلا دليل'): re.compile(B + r'(?:دائما|الجميع|لا احد|كل شيء|ابدا)' + A_),
+    ('C', 'medium', 'إطلاق بلا دليل'): re.compile(B + r'(?:دائما|الجميع|لا احد|كل شيء)' + A_),
     ('C', 'medium', 'خاتمة بلاغية'): re.compile(r'وهكذا (?:نرى|ندرك)|خلاصه القول|وفي النهايه'),
     ('D', 'high', 'نسبة مئوية'): re.compile(r'\d+(?:[.,]\d+)?\s*(?:%|٪|بالمئه|في المئه)'),
     ('D', 'high', 'سنة/تاريخ'): re.compile(r'(?<!\d)(?:19|20)\d{2}(?!\d)'),
@@ -67,14 +67,20 @@ EMOJI = re.compile('[\U0001F300-\U0001FAFF☀-➿⭐✅❌]')
 EMOJI_LIMIT = 2   # عدد الإيموجي في السطر الواحد الذي يُعد كثيرًا
 # ---------------------------------------------------------------------------
 
+NEVER = re.compile('(?<![\u0621-\u064A])[أا]بد[\u064B]?ا(?![\u0621-\u064A])')
 ARABIC = re.compile('[؀-ۿ]')
 DIACRITICS = re.compile('[ً-ْـٰ]')
 ALEF = str.maketrans({'أ': 'ا', 'إ': 'ا', 'آ': 'ا'})
 
 
 def norm(s):
-    """تطبيع بطول ثابت: التشكيل يصبح مسافة صفرية العرض."""
-    return DIACRITICS.sub('​', s).translate(ALEF)
+    """تطبيع للمطابقة: حذف التشكيل وتوحيد أشكال الألف، مع خريطة مواضع إلى النص الأصلي."""
+    out, pos = [], []
+    for i, ch in enumerate(s):
+        if DIACRITICS.match(ch):
+            continue
+        out.append(ch.translate(ALEF)); pos.append(i)
+    return ''.join(out), pos
 
 
 def excerpt(line, pos, width=80):
@@ -105,7 +111,7 @@ def reader_lines(path, text):
 
 
 def first_words(s, k=2):
-    return ' '.join(re.sub(r'^[\s\-*#>+|0-9.]+', '', norm(s)).split()[:k])
+    return ' '.join(re.sub(r'^[\s\-*#>+|0-9.]+', '', norm(s)[0]).split()[:k])
 
 
 def structure(path, text):
@@ -140,11 +146,14 @@ def structure(path, text):
 def scan_file(path, text):
     found = []
     for no, line in reader_lines(path, text):
-        n = norm(line)
+        n, pos = norm(line)
         for (typ, sev, mark), rx in PATTERNS.items():
             m = rx.search(n)
             if m:
-                found.append((path, no, typ, sev, mark, excerpt(line, m.start())))
+                found.append((path, no, typ, sev, mark, excerpt(line, pos[m.start()] if m.start() < len(pos) else 0)))
+        m = NEVER.search(line)   # «أبدًا» تُفحص على النص الأصلي حتى لا تختلط بالفعل «ابدأ»
+        if m:
+            found.append((path, no, 'C', 'medium', 'إطلاق بلا دليل', excerpt(line, m.start())))
         for mark, rx in SYMBOLS:
             if rx == r'\*\*' and path.endswith('.md'):
                 continue   # الخط العريض في ماركداون صياغة مشروعة
