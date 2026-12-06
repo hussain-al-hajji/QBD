@@ -1680,6 +1680,13 @@ html .pr-qr .pr-empty{color:#1C2340}
 .sk-fw-l.word{width:auto;min-width:58px;height:auto;padding:8px 18px;font-size:18px;border-radius:999px}
 .deck.fixed .sk-fw-l.word{width:auto;height:auto;font-size:17px;margin-bottom:8px}
 .sk-fw-name.word{letter-spacing:0;direction:rtl;font-size:clamp(24px,3.4vw,34px)}
+.ex-qr{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:12px 16px;border-radius:20px;background:#fff;border:1px solid var(--line);width:fit-content;max-width:100%}
+.ex-qr .sk-qr{flex:none;width:96px;height:96px}
+.ex-qr b{display:block;font-family:var(--f-display);font-size:15px;color:var(--ink)}
+.ex-qr span{display:block;font-size:13px;line-height:1.7;color:var(--muted)}
+@media (max-width:700px){.ex-qr{display:none}}
+.tn-move{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;padding:8px 12px;border-radius:14px;background:var(--acg,#f3f5f8);font-size:13.5px}
+.tn-move>span:first-child{font-weight:700}
 
 </style>
 </head>
@@ -2834,6 +2841,13 @@ const Content = {
     return Content.applyOrder(def.concat(added), axisId);
   },
   applyOrder(ids, key) { const saved = arr((Store.exOrder || {})[key]).filter(id => ids.indexOf(id) > -1); return saved.concat(ids.filter(id => saved.indexOf(id) === -1)); },
+  // تحريك شريحة داخل المحور (للأدمن): يحفظ ترتيب الشرائح كاملًا في تراكب المحور دون المساس بمعرّفاتها أو ملاحظاتها
+  async moveSlide(axisId, d) {
+    const a = Content.axis(axisId); if (!a) return; const i = UIState.deck[axisId] || 0; const j = i + d; if (j < 0 || j >= a.slides.length) return;
+    const slides = a.slides.map(s => { const o = JSON.parse(JSON.stringify(s)); delete o.chart; return o; }); [slides[i], slides[j]] = [slides[j], slides[i]];
+    if (DEF_AXIS[axisId]) await DB.set('content/axes/' + axisId + '/slides', slides); else await DB.set('added/axes/' + axisId + '/slides', slides);
+    UIState.deck[axisId] = j; SafeLS.set('ec_deck_' + axisId, String(j));
+  },
   // أنشطة الوحدة في صفحة الأنشطة: كل تمارينها عدا سؤال التحدي الحي (يُفتح من شريحته)
   unitActs(axisId, o = {}) { return Content.exercisesOf(axisId, o).filter(e => !/opq$/.test(e.id)); },
   exercisesOf(axisId, o = {}) { return Content.exIdsOf(axisId).map(Content.mergeEx).filter(e => e && (o.all || !e._hidden)); },
@@ -3798,7 +3812,11 @@ function deckHtml(a, idx, mode) {
     '<div class="deck-viewport"><div class="deck-track" style="transform:translateX(' + (idx * 100) + '%)">' + a.slides.map((s, i) => renderSlide(s, a, i, n, i === idx)).join('') + '</div></div>' +
     '<div class="deck-nav"><button class="deck-arrow" data-deck-go="-1" ' + (idx === 0 ? 'disabled' : '') + ' title="السابقة">→</button><span class="swipe-hint">اسحب يمينًا أو يسارًا، أو استخدم الأسهم ومفتاح المسافة للتنقل</span><button class="deck-arrow" data-deck-go="1" ' + (idx >= n - 1 ? 'disabled' : '') + ' title="التالية">←</button></div></div>';
 }
-function trainerNoteHtml(a, i) { const sl = a.slides[i] || {}; return '<div class="tn-head">🎤 ملاحظات المدرب <span class="muted">(تظهر للأدمن فقط) · الشريحة <span class="num">' + (i + 1) + '</span></span></div><div class="tn-body">' + (sl.note ? h(sl.note) : '<span class="muted">لا توجد ملاحظة لهذه الشريحة: أضفها من تعديل المحور.</span>') + '</div>' + (a.outcome ? '<div class="tn-out">🎯 مخرج المحور: ' + h(a.outcome) + '</div>' : ''); }
+function slideMoveBar(a, i) {
+  if (!Admin.ok()) return ''; const n = a.slides.length;
+  return '<div class="tn-move"><span>ترتيب هذه الشريحة داخل المحور:</span><button class="btn btn-soft btn-xs" data-act="slide-move" data-id="' + h(a.id) + '" data-d="-1" ' + (i === 0 ? 'disabled' : '') + '>تقديم شريحة</button><button class="btn btn-soft btn-xs" data-act="slide-move" data-id="' + h(a.id) + '" data-d="1" ' + (i >= n - 1 ? 'disabled' : '') + '>تأخير شريحة</button><span class="muted">الشريحة <b class="num">' + (i + 1) + '</b> من <b class="num">' + n + '</b></span></div>';
+}
+function trainerNoteHtml(a, i) { const sl = a.slides[i] || {}; return slideMoveBar(a, i) + '<div class="tn-head">🎤 ملاحظات المدرب <span class="muted">(تظهر للأدمن فقط) · الشريحة <span class="num">' + (i + 1) + '</span></span></div><div class="tn-body">' + (sl.note ? h(sl.note) : '<span class="muted">لا توجد ملاحظة لهذه الشريحة: أضفها من تعديل المحور.</span>') + '</div>' + (a.outcome ? '<div class="tn-out">🎯 مخرج المحور: ' + h(a.outcome) + '</div>' : ''); }
 // ---------- مشغّل الشرائح: مقاس الشاشة، ملء الشاشة، وشاشة العرض الخارجية ----------
 const Deck = {
   bc: (() => { try { return new BroadcastChannel('ec_deck'); } catch (e) { return null; } })(),
@@ -4104,6 +4122,7 @@ function exNavHtml(e) {
 }
 
 Views.ex = {
+  after(root) { LivePoll.qr(root); },
   html() {
     const e = Content.ex(Router.cur.id);
     if (!e || e._hidden) return Layout.crumbs() + '<div class="empty" style="margin-top:20px">هذا التمرين غير متاح.</div>';
@@ -4113,26 +4132,19 @@ Views.ex = {
     let out = '<div style="--ac:' + col + ';--acg:' + tint(col, .1) + '">' + Layout.crumbs(a ? '<span class="crumb-tag">' + h(a.title) + '</span>' : '<span class="crumb-tag">' + (isSurvey ? 'ختام البرنامج' : 'أنشطة') + '</span>') +
       (e.image ? '<img class="ex-img" src=\"' + imgSrc(e.image) + '\" alt="">' : '') +
       '<div class="ex-head"><div class="ico">' + h(e.icon || '✍️') + '</div><div><h1>' + h(e.title) + '</h1><div class="row" style="margin-top:4px"><span class="pill">' + (e.mode === 'group' ? '👥 جماعي' : '👤 فردي') + '</span>' + (e.format !== 'text' ? '<span class="pill">' + h(FORMATS[e.format]) + '</span>' : '') + '</div></div></div>' +
-      (Admin.ok() ? '<div class="live-bar">' + Presence.badge(e.id) + Invite.btn(e.id) + (isSurvey ? '' : revealBtn(e)) + '</div>' : '');
+      (Admin.ok() ? '<div class="live-bar">' + Presence.badge(e.id) + Invite.btn(e.id) + (isSurvey ? '' : revealBtn(e)) + '</div>' : '') +
+      '<div class="ex-qr"><div class="sk-qr" data-qr="' + h(location.origin + location.pathname + buildHash({ v: 'ex', id: e.id })) + '" aria-label="رمز الدخول إلى هذه الصفحة"></div><div><b>صوّت وشارك من جوالك</b><span>امسح الرمز لتفتح هذه الصفحة على جوالك مباشرة</span></div></div>';
     if (isSurvey) {
       out += '<div class="ex-block task"><div class="lbl">📝 قيّم تجربتك</div>' + richHtml(e.task) + '</div>' + '<div id="ansZone">' + surveyFormHtml(e) + '</div><div id="feedZone">' + surveyFeedHtml(e) + '</div></div>';
       return out;
     }
     if (e.scenario || e.chart) out += '<div class="ex-block scenario"><div class="lbl">🎬 الموقف</div>' + richHtml(e.scenario) + (e.chart ? '<div style="margin-top:12px">' + Charts.render(e.chart, col) + '</div>' : '') + '</div>';
-    if (a) out += '<div class="ex-block extract"><div class="lbl">🧭 قبل أن تبدأ: مستخلص المحور</div><div style="font-family:var(--f-ui);font-weight:700">' + h(a.title) + (a.classic ? ': <span class="muted">' + h(a.classic) + '</span>' : '') + '</div>' + (a.highlights.length ? '<ul style="margin-top:6px">' + a.highlights.map(x => '<li>' + h(x) + '</li>').join('') + '</ul>' : '') + '</div>';
-    if (e.principle) out += '<div class="ex-block principle"><div class="lbl">🔬 المبدأ العلمي باختصار</div>' + richHtml(e.principle) + '</div>';
-    let steps = e.steps && e.steps.length ? e.steps : (DEFAULT_STEPS[e.format] || DEFAULT_STEPS.text);
-    if (e._mode0 === 'group' && e.mode !== 'group') steps = steps.filter(x => !/اختر(وا)?\s+مجموعت|مجموعتكم|مجموعتك/.test(x)); // وضع المجموعات معطّل: لا خطوة لاختيار المجموعة
-    out += '<div class="ex-block"><div class="lbl">🛠 كيف تنجز التمرين؟</div><ol class="steps-list">' + steps.map((s, i) => '<li><span class="n num">' + (i + 1) + '</span><span>' + h(s) + '</span></li>').join('') + '</ol></div>';
     if (e.mode === 'group') out += '<div id="groupZone">' + groupPickerHtml(e) + '</div>';
     if (e.format === 'text' || !e.hint || (e.format === 'sim' && e.task)) out += '<div class="ex-block task"><div class="lbl">📝 المطلوب منك</div>' + richHtml(e.task || 'اكتب إجابتك.') + '</div>';
     if (e.format !== 'text' && e.hint) out += '<div class="ex-block hint"><div class="lbl">💡 تلميح عام</div>' + richHtml(e.hint) + '</div>';
     out += e.format === 'sim' ? '<div id="simZone">' + Sims.html(e) + '</div><div id="feedZone">' + Sims.feed(e) + '</div>' : '<div id="ansZone">' + answerBoxHtml(e) + '</div><div id="feedZone">' + feedHtml(e) + '</div>';
     // النموذج المساعد (تلميح بمثال موجز) للتمارين النصية فقط؛ ويُحذف كليًا من النماذج التفاعلية
-    const whyBox = '<div class="ex-block" style="margin-top:0"><div class="lbl">🎯 لماذا هذا النشاط؟</div>' + richHtml(e.why || 'لتطبيق مفاهيم المحور عمليًا.') + '</div>';
-    if (e.format === 'text') out += '<div class="two-col">' + whyBox +
-      '<div class="ex-block model-box" style="margin-top:0"><div class="lbl">🧩 نموذج مساعد</div>' + (isRevealed(e) || Admin.ok() ? (Admin.ok() && !isRevealed(e) ? '<div class="muted model-admin-note">🛡️ يراه المدرب فقط حتى الكشف</div>' : '') + '<div class="model-body">' + richHtml(e.model || 'فكّر في مثال من تجربتك كمستخدم لتطبيق تجاري، ثم طبّق الفكرة نفسها على الموقف.') + '</div>' : '<div class="muted model-locked">🔒 يظهر النموذج المساعد عندما يكشفه المدرب.</div>') + '</div></div>';
-    else out += '<div style="margin-top:22px">' + whyBox + '</div>';
+    if (e.format === 'text') out += '<div class="ex-block model-box" style="margin-top:22px"><div class="lbl">🧩 نموذج مساعد</div>' + (isRevealed(e) || Admin.ok() ? (Admin.ok() && !isRevealed(e) ? '<div class="muted model-admin-note">🛡️ يراه المدرب فقط حتى الكشف</div>' : '') + '<div class="model-body">' + richHtml(e.model || 'فكّر في مثال من تجربتك كمستخدم لتطبيق تجاري، ثم طبّق الفكرة نفسها على الموقف.') + '</div>' : '<div class="muted model-locked">🔒 يظهر النموذج المساعد عندما يكشفه المدرب.</div>') + '</div>';
     out += exNavHtml(e) + '</div>';
     return out;
   }
@@ -7462,6 +7474,7 @@ document.addEventListener('click', async ev => {
     case 'lp-save': { const k = t.getAttribute('data-k'); const o = {}; ['kicker', 'title', 'sub', 'cta', 'cta2', 'items'].forEach(f => { const el = document.getElementById('lp_' + k + '_' + f); if (el) o[f] = el.value.trim(); }); await DB.set('site/landing/' + k, o); UI.toast('✅ حُفظ قسم «' + LANDING_NAMES[k] + '»'); break; }
     case 'lp-reset': { const k = t.getAttribute('data-k'); if (await UI.confirm('استرجاع النصوص الافتراضية لقسم «' + LANDING_NAMES[k] + '»؟', { ok: 'استرجاع' })) { DB.remove('site/landing/' + k); $$('[data-keep^="lp-' + k + '-"]').forEach(el => el.removeAttribute('data-keep')); } break; }
     case 'home-layout': DB.set('site/homeLayout', t.getAttribute('data-v')); UI.toast(t.getAttribute('data-v') === 'classic' ? 'عادت الرئيسية إلى التخطيط الطويل' : 'فُعّل تخطيط القائمة الجانبية'); break;
+    case 'slide-move': { await Content.moveSlide(id, +t.getAttribute('data-d')); UI.toast('تم تغيير ترتيب الشريحة'); break; }
     case 'go-acts': { UIState.homeSec = 'activities'; SafeLS.set('ec_home_sec', 'activities'); Router.go('home'); const id = 'acts-' + t.getAttribute('data-id'); setTimeout(() => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); break; }
     case 'home-sec': case 'acc-sec': {
       if (act === 'acc-sec') { UIState.accSec = t.getAttribute('data-k'); SafeLS.set('ec_acc_sec', UIState.accSec); } else { UIState.homeSec = t.getAttribute('data-k'); SafeLS.set('ec_home_sec', UIState.homeSec); } App.render();

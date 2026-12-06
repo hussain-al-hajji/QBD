@@ -136,6 +136,13 @@ const Content = {
     return Content.applyOrder(def.concat(added), axisId);
   },
   applyOrder(ids, key) { const saved = arr((Store.exOrder || {})[key]).filter(id => ids.indexOf(id) > -1); return saved.concat(ids.filter(id => saved.indexOf(id) === -1)); },
+  // تحريك شريحة داخل المحور (للأدمن): يحفظ ترتيب الشرائح كاملًا في تراكب المحور دون المساس بمعرّفاتها أو ملاحظاتها
+  async moveSlide(axisId, d) {
+    const a = Content.axis(axisId); if (!a) return; const i = UIState.deck[axisId] || 0; const j = i + d; if (j < 0 || j >= a.slides.length) return;
+    const slides = a.slides.map(s => { const o = JSON.parse(JSON.stringify(s)); delete o.chart; return o; }); [slides[i], slides[j]] = [slides[j], slides[i]];
+    if (DEF_AXIS[axisId]) await DB.set('content/axes/' + axisId + '/slides', slides); else await DB.set('added/axes/' + axisId + '/slides', slides);
+    UIState.deck[axisId] = j; SafeLS.set('ec_deck_' + axisId, String(j));
+  },
   // أنشطة الوحدة في صفحة الأنشطة: كل تمارينها عدا سؤال التحدي الحي (يُفتح من شريحته)
   unitActs(axisId, o = {}) { return Content.exercisesOf(axisId, o).filter(e => !/opq$/.test(e.id)); },
   exercisesOf(axisId, o = {}) { return Content.exIdsOf(axisId).map(Content.mergeEx).filter(e => e && (o.all || !e._hidden)); },

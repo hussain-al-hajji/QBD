@@ -195,7 +195,11 @@ function deckHtml(a, idx, mode) {
     '<div class="deck-viewport"><div class="deck-track" style="transform:translateX(' + (idx * 100) + '%)">' + a.slides.map((s, i) => renderSlide(s, a, i, n, i === idx)).join('') + '</div></div>' +
     '<div class="deck-nav"><button class="deck-arrow" data-deck-go="-1" ' + (idx === 0 ? 'disabled' : '') + ' title="السابقة">→</button><span class="swipe-hint">اسحب يمينًا أو يسارًا، أو استخدم الأسهم ومفتاح المسافة للتنقل</span><button class="deck-arrow" data-deck-go="1" ' + (idx >= n - 1 ? 'disabled' : '') + ' title="التالية">←</button></div></div>';
 }
-function trainerNoteHtml(a, i) { const sl = a.slides[i] || {}; return '<div class="tn-head">🎤 ملاحظات المدرب <span class="muted">(تظهر للأدمن فقط) · الشريحة <span class="num">' + (i + 1) + '</span></span></div><div class="tn-body">' + (sl.note ? h(sl.note) : '<span class="muted">لا توجد ملاحظة لهذه الشريحة: أضفها من تعديل المحور.</span>') + '</div>' + (a.outcome ? '<div class="tn-out">🎯 مخرج المحور: ' + h(a.outcome) + '</div>' : ''); }
+function slideMoveBar(a, i) {
+  if (!Admin.ok()) return ''; const n = a.slides.length;
+  return '<div class="tn-move"><span>ترتيب هذه الشريحة داخل المحور:</span><button class="btn btn-soft btn-xs" data-act="slide-move" data-id="' + h(a.id) + '" data-d="-1" ' + (i === 0 ? 'disabled' : '') + '>تقديم شريحة</button><button class="btn btn-soft btn-xs" data-act="slide-move" data-id="' + h(a.id) + '" data-d="1" ' + (i >= n - 1 ? 'disabled' : '') + '>تأخير شريحة</button><span class="muted">الشريحة <b class="num">' + (i + 1) + '</b> من <b class="num">' + n + '</b></span></div>';
+}
+function trainerNoteHtml(a, i) { const sl = a.slides[i] || {}; return slideMoveBar(a, i) + '<div class="tn-head">🎤 ملاحظات المدرب <span class="muted">(تظهر للأدمن فقط) · الشريحة <span class="num">' + (i + 1) + '</span></span></div><div class="tn-body">' + (sl.note ? h(sl.note) : '<span class="muted">لا توجد ملاحظة لهذه الشريحة: أضفها من تعديل المحور.</span>') + '</div>' + (a.outcome ? '<div class="tn-out">🎯 مخرج المحور: ' + h(a.outcome) + '</div>' : ''); }
 // ---------- مشغّل الشرائح: مقاس الشاشة، ملء الشاشة، وشاشة العرض الخارجية ----------
 const Deck = {
   bc: (() => { try { return new BroadcastChannel('ec_deck'); } catch (e) { return null; } })(),
@@ -501,6 +505,7 @@ function exNavHtml(e) {
 }
 
 Views.ex = {
+  after(root) { LivePoll.qr(root); },
   html() {
     const e = Content.ex(Router.cur.id);
     if (!e || e._hidden) return Layout.crumbs() + '<div class="empty" style="margin-top:20px">هذا التمرين غير متاح.</div>';
@@ -510,26 +515,19 @@ Views.ex = {
     let out = '<div style="--ac:' + col + ';--acg:' + tint(col, .1) + '">' + Layout.crumbs(a ? '<span class="crumb-tag">' + h(a.title) + '</span>' : '<span class="crumb-tag">' + (isSurvey ? 'ختام البرنامج' : 'أنشطة') + '</span>') +
       (e.image ? '<img class="ex-img" src=\"' + imgSrc(e.image) + '\" alt="">' : '') +
       '<div class="ex-head"><div class="ico">' + h(e.icon || '✍️') + '</div><div><h1>' + h(e.title) + '</h1><div class="row" style="margin-top:4px"><span class="pill">' + (e.mode === 'group' ? '👥 جماعي' : '👤 فردي') + '</span>' + (e.format !== 'text' ? '<span class="pill">' + h(FORMATS[e.format]) + '</span>' : '') + '</div></div></div>' +
-      (Admin.ok() ? '<div class="live-bar">' + Presence.badge(e.id) + Invite.btn(e.id) + (isSurvey ? '' : revealBtn(e)) + '</div>' : '');
+      (Admin.ok() ? '<div class="live-bar">' + Presence.badge(e.id) + Invite.btn(e.id) + (isSurvey ? '' : revealBtn(e)) + '</div>' : '') +
+      '<div class="ex-qr"><div class="sk-qr" data-qr="' + h(location.origin + location.pathname + buildHash({ v: 'ex', id: e.id })) + '" aria-label="رمز الدخول إلى هذه الصفحة"></div><div><b>صوّت وشارك من جوالك</b><span>امسح الرمز لتفتح هذه الصفحة على جوالك مباشرة</span></div></div>';
     if (isSurvey) {
       out += '<div class="ex-block task"><div class="lbl">📝 قيّم تجربتك</div>' + richHtml(e.task) + '</div>' + '<div id="ansZone">' + surveyFormHtml(e) + '</div><div id="feedZone">' + surveyFeedHtml(e) + '</div></div>';
       return out;
     }
     if (e.scenario || e.chart) out += '<div class="ex-block scenario"><div class="lbl">🎬 الموقف</div>' + richHtml(e.scenario) + (e.chart ? '<div style="margin-top:12px">' + Charts.render(e.chart, col) + '</div>' : '') + '</div>';
-    if (a) out += '<div class="ex-block extract"><div class="lbl">🧭 قبل أن تبدأ: مستخلص المحور</div><div style="font-family:var(--f-ui);font-weight:700">' + h(a.title) + (a.classic ? ': <span class="muted">' + h(a.classic) + '</span>' : '') + '</div>' + (a.highlights.length ? '<ul style="margin-top:6px">' + a.highlights.map(x => '<li>' + h(x) + '</li>').join('') + '</ul>' : '') + '</div>';
-    if (e.principle) out += '<div class="ex-block principle"><div class="lbl">🔬 المبدأ العلمي باختصار</div>' + richHtml(e.principle) + '</div>';
-    let steps = e.steps && e.steps.length ? e.steps : (DEFAULT_STEPS[e.format] || DEFAULT_STEPS.text);
-    if (e._mode0 === 'group' && e.mode !== 'group') steps = steps.filter(x => !/اختر(وا)?\s+مجموعت|مجموعتكم|مجموعتك/.test(x)); // وضع المجموعات معطّل: لا خطوة لاختيار المجموعة
-    out += '<div class="ex-block"><div class="lbl">🛠 كيف تنجز التمرين؟</div><ol class="steps-list">' + steps.map((s, i) => '<li><span class="n num">' + (i + 1) + '</span><span>' + h(s) + '</span></li>').join('') + '</ol></div>';
     if (e.mode === 'group') out += '<div id="groupZone">' + groupPickerHtml(e) + '</div>';
     if (e.format === 'text' || !e.hint || (e.format === 'sim' && e.task)) out += '<div class="ex-block task"><div class="lbl">📝 المطلوب منك</div>' + richHtml(e.task || 'اكتب إجابتك.') + '</div>';
     if (e.format !== 'text' && e.hint) out += '<div class="ex-block hint"><div class="lbl">💡 تلميح عام</div>' + richHtml(e.hint) + '</div>';
     out += e.format === 'sim' ? '<div id="simZone">' + Sims.html(e) + '</div><div id="feedZone">' + Sims.feed(e) + '</div>' : '<div id="ansZone">' + answerBoxHtml(e) + '</div><div id="feedZone">' + feedHtml(e) + '</div>';
     // النموذج المساعد (تلميح بمثال موجز) للتمارين النصية فقط؛ ويُحذف كليًا من النماذج التفاعلية
-    const whyBox = '<div class="ex-block" style="margin-top:0"><div class="lbl">🎯 لماذا هذا النشاط؟</div>' + richHtml(e.why || 'لتطبيق مفاهيم المحور عمليًا.') + '</div>';
-    if (e.format === 'text') out += '<div class="two-col">' + whyBox +
-      '<div class="ex-block model-box" style="margin-top:0"><div class="lbl">🧩 نموذج مساعد</div>' + (isRevealed(e) || Admin.ok() ? (Admin.ok() && !isRevealed(e) ? '<div class="muted model-admin-note">🛡️ يراه المدرب فقط حتى الكشف</div>' : '') + '<div class="model-body">' + richHtml(e.model || 'فكّر في مثال من تجربتك كمستخدم لتطبيق تجاري، ثم طبّق الفكرة نفسها على الموقف.') + '</div>' : '<div class="muted model-locked">🔒 يظهر النموذج المساعد عندما يكشفه المدرب.</div>') + '</div></div>';
-    else out += '<div style="margin-top:22px">' + whyBox + '</div>';
+    if (e.format === 'text') out += '<div class="ex-block model-box" style="margin-top:22px"><div class="lbl">🧩 نموذج مساعد</div>' + (isRevealed(e) || Admin.ok() ? (Admin.ok() && !isRevealed(e) ? '<div class="muted model-admin-note">🛡️ يراه المدرب فقط حتى الكشف</div>' : '') + '<div class="model-body">' + richHtml(e.model || 'فكّر في مثال من تجربتك كمستخدم لتطبيق تجاري، ثم طبّق الفكرة نفسها على الموقف.') + '</div>' : '<div class="muted model-locked">🔒 يظهر النموذج المساعد عندما يكشفه المدرب.</div>') + '</div>';
     out += exNavHtml(e) + '</div>';
     return out;
   }
