@@ -340,7 +340,7 @@ function collectSlides(root) {
     }
     else { s.items = g('items').split('\n').map(x => x.trim()).filter(Boolean).map(x => x.replace(/\s*::\s*/, '::')); s.rule = RTE.val(box, k + 'rule'); }
     // الحقول الخاصة بالأنواع الأخرى تُحفظ من الحالة القديمة عند تبديل النوع حتى لا تضيع
-    ['text', 'intro', 'points', 'items', 'rule', 'big', 'label', 'src', 'shape', 'shapeMeta'].forEach(x => { if (s[x] === undefined && old[x] !== undefined) s[x] = old[x]; });
+    ['text', 'intro', 'points', 'items', 'rule', 'big', 'label', 'src', 'shape', 'shapeMeta', 'sources'].forEach(x => { if (s[x] === undefined && old[x] !== undefined) s[x] = old[x]; });
     s.note = g('note').trim(); s.scene = g('scene') || ''; if (!s.scene) delete s.scene; s.image = ImgPick.val(k + 'img'); s.srcUrl = g('srcUrl').trim(); s.srcLabel = g('srcLabel').trim(); s.videoUrl = g('videoUrl').trim();
     if (old.chart) s.chart = old.chart;
     return s;

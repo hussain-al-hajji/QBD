@@ -124,6 +124,7 @@ function finalize(data) {
     a.slides.forEach((s, i) => {
       s.id = a.id + 's' + (i + 1);
       for (const k of RICH_SLIDE) if (s[k] != null) s[k] = toHtml(s[k]);
+      if (s.sources) s.sources = String(s.sources).split(' | ').map(x => x.split(' :: ')).filter(p => /^https?:\/\//.test((p[1] || '').trim())).map(p => ({ l: p[0].trim(), u: p[1].trim() }));
       if (!s.points.length) delete s.points;
       if (!s.items.length) delete s.items;
     });

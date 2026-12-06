@@ -174,6 +174,7 @@ function toEmbed(url) {
 function mediaHtml(s) {
   let out = '';
   if (s.videoUrl) { const em = toEmbed(s.videoUrl); out += em ? '<div class="video-box"><iframe src="' + h(em) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' : '<div class="slide-links"><a class="btn btn-ghost btn-sm" href="' + h(s.videoUrl) + '" target="_blank" rel="noopener">' + iconSvg('play', 16) + ' مشاهدة الفيديو</a></div>'; }
+  if (Array.isArray(s.sources) && s.sources.length) out += '<div class="slide-srcs"><span>المصادر:</span>' + s.sources.map(x => '<a href="' + h(x.u) + '" target="_blank" rel="noopener noreferrer">' + iconSvg('link', 13) + ' ' + h(x.l) + '</a>').join('') + '</div>';
   if (s.srcUrl) out += '<div class="slide-links"><a class="btn btn-soft btn-sm" href="' + h(/^https?:/.test(s.srcUrl) ? s.srcUrl : 'https://' + s.srcUrl) + '" target="_blank" rel="noopener">' + iconSvg('link', 15) + ' ' + h(s.srcLabel || 'مصدر للتوسع') + '</a></div>';
   return out;
 }
