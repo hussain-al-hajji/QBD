@@ -1671,3 +1671,22 @@ html .pr-qr .pr-empty{color:#1C2340}
 .slide-srcs a{display:inline-flex;align-items:center;gap:5px;color:var(--acd,var(--ink));text-decoration:underline;text-underline-offset:3px}
 .slide-srcs a:hover{color:var(--ac)}
 .sk-num .sk-unit{position:relative;display:block;font-style:normal;font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--acd,var(--ink));margin-top:2px}
+
+/* ---- تخصصات القطاع: بطاقات مهنية بمهارات وأدوات ومسار ---- */
+.sk-cr{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:8px 0 10px}
+.sk-cr-card{position:relative;overflow:hidden;padding:16px 16px 14px;border-radius:22px;background:linear-gradient(165deg,var(--acg),#fff 60%);border:1px solid color-mix(in srgb,var(--ac) 22%,#fff);box-shadow:0 14px 30px -24px var(--acd,#333);display:flex;flex-direction:column;gap:10px;animation:psIn .5s ease both;animation-delay:calc(var(--i) * .1s)}
+.sk-cr-card::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;background:linear-gradient(to left,var(--ac),var(--acd,var(--ac)))}
+.sk-cr-card header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px}
+.sk-cr-card h3{margin:0;font-family:var(--f-display);font-weight:900;font-size:19px;color:var(--acd,var(--ink))}
+.sk-cr-kind{flex:none;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.sk-cr-kind.k-study{background:#E8F0FA;border-color:#C4D6EE;color:#1F3A5F}
+.sk-cr-kind.k-practice{background:#E7F5EE;border-color:#BFE3CF;color:#10573A}
+.sk-cr-kind.k-both{background:#FBF1DE;border-color:#EBD3A2;color:#7A4E00}
+.sk-cr-row{display:flex;flex-direction:column;gap:5px}
+.sk-cr-row em{font-style:normal;font-family:var(--f-ui);font-weight:800;font-size:11.5px;color:var(--acd,var(--ink))}
+.sk-cr-row p{margin:0;font-size:13.5px;line-height:1.8;color:var(--ink)}
+.sk-cr-chips{display:flex;flex-wrap:wrap;gap:5px}
+.sk-cr-chips i{font-style:normal;font-size:12.5px;padding:3px 9px;border-radius:9px;background:#fff;border:1px solid color-mix(in srgb,var(--ac) 25%,#fff);color:var(--ink)}
+.sk-cr-chips i.tl{direction:ltr;background:var(--acd,var(--ink));border-color:transparent;color:#fff;font-weight:600}
+.sk-cr-row.road{margin-top:auto;padding:9px 11px;border-radius:14px;background:color-mix(in srgb,var(--ac) 10%,#fff);border:1px dashed color-mix(in srgb,var(--ac) 40%,#fff)}
+@media (prefers-reduced-motion:reduce){.sk-cr-card{animation:none}}
