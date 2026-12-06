@@ -13,7 +13,8 @@ const SEED = () => ({
   private: { u1: { f: { email: 's@x.com' } } }, secrets: { u1: 'ABCDEF', u2: 'GHJKLM' }, devices: { u1: { dev1: 'ABCDEF' } },
   posts: {
     a1e3: { u1: { text: 'إجابتي', name: 'سارة أحمد', uid: 'u1', ts: 1 }, u2: { text: 'إجابة علي', name: 'علي حسن', uid: 'u2', ts: 1, likes: { u1: true } } },
-    a4e1: { g1: { text: 'حكم المجموعة', name: '', ts: 3 } },
+    a3e5: { u1: { state: { a: { 0: 'x' } }, metric: 1, summary: 'ملخص', name: 'سارة', uid: 'u1', ts: 3 } },
+    a1e5: { u1: { state: { a: { 0: 'mkt' } }, metric: 1, summary: 'تصنيف', name: 'سارة', uid: 'u1', ts: 2 } },
     a2e1: { g2: { text: 'إجابة المجموعة', name: 'سارة أحمد', by: 'u1', group: 2, members: { u1: true, u2: true }, ts: 1 } },
     a2e5: { u2: { answers: [true], name: 'علي حسن', uid: 'u2', ts: 1 } },
     xadd: { u2: { text: 'على المضاف', name: 'علي حسن', uid: 'u2', ts: 1 } }
@@ -91,14 +92,14 @@ const adminGrp = (p, g, acc) => p.evaluate(([g, acc]) => { Router.go('admin'); U
   // ---------- 4) حذف محور أصلي واسترجاعه ----------
   await adminGrp(T.p, 'g_axes'); await T.p.click('[data-act="delete-axis"][data-id="u2"]'); await confirmOk(T.p);
   R.axis.marked = typeof (await S(T.p, 'removed/axes/u2')) === 'number'; ok('المحور الأصلي في removed/axes', R.axis.marked);
-  R.axis.postsGone = (await S(T.p, 'posts/a4e1')) == null; ok('مشاركات تمارينه حُذفت', R.axis.postsGone);
+  R.axis.postsGone = (await S(T.p, 'posts/a3e5')) == null; ok('مشاركات تمارينه حُذفت', R.axis.postsGone);
   R.axis.addedExKept = !!(await S(T.p, 'added/ex/xadd2')); ok('تمرينه المضاف محفوظ ليعود مع الاسترجاع', R.axis.addedExKept);
-  R.axis.hidden = await B.p.evaluate(() => Content.axes().every(a => a.id !== 'u2') && Content.ex('a4e1') === null && Content.ex('xadd2') === null); ok('المحور وتمارينه تختفي', R.axis.hidden);
+  R.axis.hidden = await B.p.evaluate(() => Content.axes().every(a => a.id !== 'u2') && Content.ex('a3e5') === null && Content.ex('xadd2') === null); ok('المحور وتمارينه تختفي', R.axis.hidden);
   await B.p.evaluate(() => Router.go('home')); await B.p.waitForTimeout(300);
   R.axis.homeNoLink = await B.p.evaluate(() => !document.querySelector('[data-go="axis"][data-id="u2"]')); ok('لا رابط للمحور في الرئيسية', R.axis.homeNoLink);
   await T.p.evaluate(() => Trash.open()); await T.p.waitForSelector('.trash-list');
   await T.p.click('.trash-list [data-act="restore-axis"][data-id="u2"]'); await T.p.waitForTimeout(600); await T.p.click('.modal [data-x]');
-  R.axis.restored = await B.p.evaluate(() => Content.axes().some(a => a.id === 'u2') && !!Content.ex('a4e1') && !!Content.ex('xadd2')); ok('استرجاع المحور وتمارينه', R.axis.restored);
+  R.axis.restored = await B.p.evaluate(() => Content.axes().some(a => a.id === 'u2') && !!Content.ex('a3e5') && !!Content.ex('xadd2')); ok('استرجاع المحور وتمارينه', R.axis.restored);
   // حذف محور مضاف: نهائي
   await adminGrp(T.p, 'g_axes'); await T.p.click('[data-act="delete-axis"][data-id="axNew"]'); await confirmOk(T.p);
   R.axis.addedGone = (await S(T.p, 'added/axes/axNew')) == null && (await S(T.p, 'removed/axes/axNew')) == null; ok('المحور المضاف يُحذف نهائيًا', R.axis.addedGone);
@@ -118,9 +119,9 @@ const adminGrp = (p, g, acc) => p.evaluate(([g, acc]) => { Router.go('admin'); U
   master = { tree: null }; pages = [];
   const T2 = await dev({ admin: true, rules: OLD_RULES, cfg: { googleUser: { uid: 'adm1', email: 't@x' } } });
   await adminGrp(T2.p, 'g_axes', ['u1']); await T2.p.waitForTimeout(300);
-  await T2.p.click('.ex-row [data-act="delete-ex"][data-id="a2e1"]'); await confirmOk(T2.p); await T2.p.waitForTimeout(300);
+  await T2.p.click('.ex-row [data-act="delete-ex"][data-id="a1e5"]'); await confirmOk(T2.p); await T2.p.waitForTimeout(300);
   R.oldRules.msg = await T2.p.$eval('.modal', e => e.innerText.replace(/\s+/g, ' ')).catch(() => ''); ok('قواعد قديمة: شرح خطوات النشر', /Publish/.test(R.oldRules.msg) && /removed/.test(R.oldRules.msg));
-  R.oldRules.untouched = !!(await S(T2.p, 'posts/a2e1/g2')); ok('قواعد قديمة: لا حذف جزئي', R.oldRules.untouched);
+  R.oldRules.untouched = !!(await S(T2.p, 'posts/a1e5/u1')); ok('قواعد قديمة: لا حذف جزئي', R.oldRules.untouched);
   await T2.p.click('.modal [data-ok]'); await adminGrp(T2.p, 'g_axes', ['u1']);
   await T2.p.click('.ex-row [data-act="delete-ex"][data-id="xadd"]'); await confirmOk(T2.p);
   R.oldRules.addedDeleted = (await S(T2.p, 'added/ex/xadd')) == null; ok('قواعد قديمة: حذف المضاف يعمل', R.oldRules.addedDeleted);
