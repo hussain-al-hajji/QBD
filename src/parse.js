@@ -167,7 +167,7 @@ function parseNotes(txt, data) {
 // ---- شريحتا الافتتاح لكل محور (تحدٍّ ثم تمهيد) + سؤال التحدي الحي ----
 // المصدر: src/content/openers.json. تُحقن في بداية المحور، وتبقى معرّفات الشرائح القديمة كما كانت
 // (a1s1 ...) لأنها تُثبَّت قبل الإدراج. معرّفات الجديدة: <المحور>op و<المحور>tz والسؤال <المحور>opq.
-const TEASER_STYLES = ['quote', 'poster', 'ladder', 'twocol', 'spectrum', 'chart'];                 // الأنماط المنفذة في العرض (تُوسَّع مع كل دفعة)
+const TEASER_STYLES = ['quote', 'poster', 'ladder', 'twocol', 'spectrum', 'chart', 'whynow'];                 // الأنماط المنفذة في العرض (تُوسَّع مع كل دفعة)
 const FORBIDDEN = [[/—/, 'شرطة طويلة'], [/–/, 'شرطة متوسطة'], [/[←-⇿]/, 'سهم'], [/\.\.\.|…/, 'نقاط الحذف'], [/\*\*/, 'نجمتان'],
   [/(^|[^ء-ي])(ليس|ليست|ليسوا|لا|لم|لن|ما)(?![ء-ي])[^.!؟?؛\n]{1,120}?(?<![ء-ي])(بل|وإنما|إنما|ولكن|لكن)(?![ء-ي])/, 'نمط التضاد'],
   [/(^|[^ء-ي])(?:وليس|وليست|وليسوا)(?![ء-ي])/, 'وليس كذا'],
@@ -196,7 +196,7 @@ function injectOpeners(data, dir) {
     if (t.style === 'chart' && !t.chart) why('نمط chart يحتاج حقل chart');
     if (t.style === 'poster' && !t.big) why('نمط poster يحتاج big');
     if (t.style === 'quote' && !t.text) why('نمط quote يحتاج text');
-    if ((t.style === 'ladder' && !(t.items && t.items.length >= 3)) || (t.style === 'twocol' && !(t.items && t.items.length >= 3)) || (t.style === 'spectrum' && !(t.items && t.items.length >= 3))) why('نمط ' + t.style + ' يحتاج items (3 على الأقل)');
+    if ((t.style === 'ladder' && !(t.items && t.items.length >= 3)) || (t.style === 'twocol' && !(t.items && t.items.length >= 3)) || (t.style === 'spectrum' && !(t.items && t.items.length >= 3)) || (t.style === 'whynow' && !(t.items && t.items.length >= 3))) why('نمط ' + t.style + ' يحتاج items (3 على الأقل)');
     const layout = t.style + (t.chart ? ':' + t.chart.split('|')[0].trim() : '');
     if (prev && prev === layout) why('تخطيط التمهيد يتكرر مع المحور السابق: ' + layout);
     prev = layout;
