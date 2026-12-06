@@ -30,9 +30,10 @@ const go = (p, id) => p.evaluate(id => { UIState.sim = {}; Router.go('ex', { id 
   browser = await chromium.launch(); const R = { structure: {}, calib: {}, trainee: {}, admin: {}, after: {} };
   // ---------- 1) البنية والمعايرة ----------
   const T = await open({ me: ME });
-  R.structure = await T.p.evaluate(() => Content.axes().map(a => { const l = Content.exercisesOf(a.id); const last = l[l.length - 1]; return a.id + ':' + (last && last.format === 'sim' ? last.sim : 'NO'); }));
-  ok('محاكاة في نهاية كل محور', R.structure.length === 13 && R.structure.every(x => !/NO$/.test(x)));
-  R.structure.contentOk = await T.p.evaluate(() => Content.axes().every(a => { const l = Content.exercisesOf(a.id); const e = l[l.length - 1]; return e.scenario && e.principle && e.steps.length >= 3 && e.task && e.why; }));
+  const SIMS_ALL = () => [].concat(...Content.axes().map(a => Content.exercisesOf(a.id).filter(e => e.format === 'sim' && !e._added)));
+  R.structure = await T.p.evaluate(() => Content.axes().filter(a => a.id !== 'intro').map(a => { const l = Content.exercisesOf(a.id).filter(e => !e._added); const last = l[l.length - 1]; return a.id + ':' + (last && last.format === 'sim' ? last.sim : 'NO') + ':' + l.filter(e => e.format === 'sim').length; }));
+  ok('محاكاة في نهاية كل وحدة، والمحاكيات الثلاث عشرة كلها باقية', R.structure.length === 7 && R.structure.every(x => !/:NO:/.test(x)) && R.structure.reduce((n, x) => n + +x.split(':')[2], 0) === 13);
+  R.structure.contentOk = await T.p.evaluate("(" + SIMS_ALL.toString() + ")().every(e => e.scenario && e.principle && e.steps.length >= 3 && e.task && e.why)");
   ok('كل محاكاة: موقف ومبدأ وخطوات ومطلوب ولماذا', R.structure.contentOk);
   R.calib = await T.p.evaluate(() => {
     const o = {}; const f = Object.keys(SIMS).filter(k => SIMS[k].optimal);
@@ -79,7 +80,7 @@ const go = (p, id) => p.evaluate(id => { UIState.sim = {}; Router.go('ex', { id 
   for (const id of ['a1e3', 'a1e1', 'a1e2', 'a1e4', 'a2e3', 'a1e5', 'a3e5']) { await go(A.p, id); R.admin[id] = !!(await A.p.$('.live-bar [data-act="reveal"]')); }
   ok('زر الكشف للمدرب في صفحة كل الأنواع', ['a1e3', 'a1e1', 'a1e2', 'a1e4', 'a2e3', 'a1e5', 'a3e5'].every(id => R.admin[id]));
   await go(A.p, 'a1e5'); R.admin.feedScores = await A.p.$$eval('#feedZone .sim-badge', e => e.map(x => x.textContent)); ok('المدرب يرى الدرجات والترتيب دائمًا', R.admin.feedScores[0] === '4/8');
-  await A.p.evaluate(() => { Router.go('admin'); UIState.adminGrp = 'g_axes'; UIState.openAcc.add('a1'); App.render(); }); await A.p.waitForTimeout(300);
+  await A.p.evaluate(() => { Router.go('admin'); UIState.adminGrp = 'g_axes'; UIState.openAcc.add('u1'); App.render(); }); await A.p.waitForTimeout(300);
   R.admin.rowBtns = await A.p.$$eval('.ex-row [data-act="reveal"]', e => e.map(x => x.getAttribute('data-id'))); ok('زر الكشف في صف كل تمرين', ['a1e1', 'a1e2', 'a1e3', 'a1e4', 'a1e5'].every(x => R.admin.rowBtns.indexOf(x) > -1));
   await A.p.click('.ex-row [data-act="reveal"][data-id="a1e5"]'); await A.p.waitForTimeout(500);
   R.admin.revealWritten = await A.p.evaluate(() => window.__mock.server.reveal && window.__mock.server.reveal.a1e5 === true); ok('الكشف يُكتب في reveal', R.admin.revealWritten);
@@ -98,11 +99,11 @@ const go = (p, id) => p.evaluate(id => { UIState.sim = {}; Router.go('ex', { id 
   await go(B.p, 'a1e3'); R.after.textModel = !!(await B.p.$('.model-body')); ok('النموذج المساعد بعد الكشف', R.after.textModel);
   R.after.noRevealBtn = !(await B.p.$('[data-act="reveal"]')); ok('لا زر كشف للمتدرب بعد الكشف أيضًا', R.after.noRevealBtn);
   // كل المحاكيات تُرسم دون أخطاء بعد الكشف (الحل النموذجي لكل منها)
-  await B.p.evaluate(() => DB.update('', Object.fromEntries(Content.axes().map(a => { const l = Content.exercisesOf(a.id); return ['reveal/' + l[l.length - 1].id, true]; })))).catch(() => {});
-  R.after.allSims = await B.p.evaluate(async () => { const out = []; for (const a of Content.axes()) { const l = Content.exercisesOf(a.id); const e = l[l.length - 1]; UIState.sim = {}; Router.go('ex', { id: e.id }); await new Promise(r => setTimeout(r, 120)); out.push(e.id + ':' + (!!document.querySelector('#simZone .sim-live'))); } return out; });
+  await B.p.evaluate(() => DB.update('', Object.fromEntries([].concat(...Content.axes().map(a => Content.exercisesOf(a.id).filter(e => e.format === 'sim'))).map(e => ['reveal/' + e.id, true])))).catch(() => {});
+  R.after.allSims = await B.p.evaluate(async () => { const out = []; for (const e of [].concat(...Content.axes().map(a => Content.exercisesOf(a.id).filter(x => x.format === 'sim')))) { UIState.sim = {}; Router.go('ex', { id: e.id }); await new Promise(r => setTimeout(r, 120)); out.push(e.id + ':' + (!!document.querySelector('#simZone .sim-live'))); } return out; });
   ok('كل المحاكيات تعمل', R.after.allSims.every(x => /true$/.test(x)));
   // فلسفة الحل: تظهر بعد الكشف لكل المحاكيات (تصنيف وإعدادات) بأقسامها الأربعة، وتغيب قبله
-  R.after.philosophy = await B.p.evaluate(async () => { const out = []; for (const a of Content.axes()) { const l = Content.exercisesOf(a.id); const e = l[l.length - 1]; UIState.sim = {}; Router.go('ex', { id: e.id }); await new Promise(r => setTimeout(r, 120)); const el = document.querySelector('.sim-philosophy'); out.push(e.sim + ':' + (el ? el.querySelectorAll('.sp-row').length : 0)); } return out; });
+  R.after.philosophy = await B.p.evaluate(async () => { const out = []; for (const e of [].concat(...Content.axes().map(a => Content.exercisesOf(a.id).filter(x => x.format === 'sim')))) { UIState.sim = {}; Router.go('ex', { id: e.id }); await new Promise(r => setTimeout(r, 120)); const el = document.querySelector('.sim-philosophy'); out.push(e.sim + ':' + (el ? el.querySelectorAll('.sp-row').length : 0)); } return out; });
   ok('فلسفة الحل بعد الكشف: 4 أقسام لكل محاكاة', R.after.philosophy.length === 13 && R.after.philosophy.every(x => /:4$/.test(x)));
   R.after.philoAll = await B.p.evaluate(() => Object.keys(SIMS).filter(k => !SIM_PHILOSOPHY[k])); ok('لكل نوع محاكاة شرح', !R.after.philoAll.length);
   R.after.errs = B.errs; await B.ctx.close();

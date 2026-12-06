@@ -52,7 +52,7 @@ const S = (p, path) => p.evaluate(path => { let n = window.__mock.server; for (c
     R.a.afterLoad_storiesHidden = !/قصص نجاح ملهمة/.test(t); R.a.writes = w.writes.map(x => x.kind + ':' + x.path); R.a.realNet = net.real; R.a.errs = errs;
     await ctx.close();
   }
-  if (run('a2')) { // (أ-2) أدمن يعمل أثناء نافذة التحميل البطيء (يرى الافتراضي فيبني عليه)
+  if (run('u2')) { // (أ-2) أدمن يعمل أثناء نافذة التحميل البطيء (يرى الافتراضي فيبني عليه)
     const { ctx, p } = await open(b, { cfg: { delayFirst: 8000 }, admin: true, hash: '#v=admin' }); await p.waitForTimeout(1500);
     const before = JSON.stringify(SEED.site.homeOrder);
     const r = await p.evaluate(async () => { try { const g = AdminNav.groups().find(x => x.id === 'g_home'); UIState.adminGrp = 'g_home'; App.render(); UIState.openAcc.add('home-secs'); App.render(); const btn = document.querySelector('[data-act="sec-move"][data-k="axes"][data-d="-1"]'); if (!btn) return 'no-btn'; btn.click(); return 'clicked'; } catch (e) { return 'err ' + e.message; } });

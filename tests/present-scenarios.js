@@ -9,8 +9,8 @@ const fails = []; const ok = (k, v) => { if (!v) fails.push(k); return v; };
   await c.route(/firebaseio\.com|identitytoolkit|securetoken/, r => { net.real++; return r.abort(); }); await c.route(/gstatic|fonts\.|cdnjs|translate\.google/, r => r.abort());
   await p.addInitScript(() => localStorage.setItem('qbd:ec_me', JSON.stringify({ uid: 'ud', name: 'تجربة', member: 1, ts: Date.now() })));
   await p.goto(U + '#/home'); await p.waitForTimeout(900);
-  await p.evaluate(() => Router.go('axis', { id: 'a1' })); await p.waitForTimeout(500);
-  const idx = () => p.evaluate(() => UIState.deck.a1 || 0); const R = { keys: {} };
+  await p.evaluate(() => Router.go('axis', { id: 'u1' })); await p.waitForTimeout(500);
+  const idx = () => p.evaluate(() => UIState.deck.u1 || 0); const R = { keys: {} };
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
   for (const [k, d] of [['PageDown', 1], ['ArrowLeft', 1], [' ', 1], ['Enter', 1], ['ArrowDown', 1], ['PageUp', -1], ['ArrowRight', -1], ['Backspace', -1], ['ArrowUp', -1]]) {
     const a = await idx(); await p.keyboard.press(k === ' ' ? 'Space' : k); await p.waitForTimeout(120); const z = await idx(); R.keys[k] = z - a; ok('المفتاح ' + k, z - a === d);

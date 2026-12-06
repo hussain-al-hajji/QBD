@@ -77,7 +77,7 @@ const SEED = { admins: { adm1: true }, users: { u1: { name: 'سارة أحمد',
   ({ c, p, errs } = await ctx(null, true));
   await check(p, 'admin:home');
   const grps = await p.evaluate(() => ADMIN_GROUPS_DEF.map(g => g.id));
-  for (const g of grps) { await p.evaluate(g => { Router.go('admin'); UIState.adminGrp = g; document.querySelectorAll('[data-act="drop"]').forEach(x => UIState.openDrop.add(x.getAttribute('data-k'))); App.render(); document.querySelectorAll('[data-act="drop"]').forEach(x => UIState.openDrop.add(x.getAttribute('data-k'))); if (g === 'g_axes') UIState.openAcc.add('a1'); App.render(); }, g); await p.waitForTimeout(300); await check(p, 'admin:' + g); }
+  for (const g of grps) { await p.evaluate(g => { Router.go('admin'); UIState.adminGrp = g; document.querySelectorAll('[data-act="drop"]').forEach(x => UIState.openDrop.add(x.getAttribute('data-k'))); App.render(); document.querySelectorAll('[data-act="drop"]').forEach(x => UIState.openDrop.add(x.getAttribute('data-k'))); if (g === 'g_axes') UIState.openAcc.add('u1'); App.render(); }, g); await p.waitForTimeout(300); await check(p, 'admin:' + g); }
   await p.evaluate(() => Trash.open()); await p.waitForTimeout(200); await check(p, 'admin:trash'); await p.evaluate(() => Trash.m && Trash.m.close());
   for (const id of ['a1e3', 'a1e5', 'a3e5', 'a1e1']) { await go(p, 'ex', id); await check(p, 'admin:ex:' + id); }
   await go(p, 'ex', 'a1e3'); await p.click('.live-bar .live-count').catch(() => {}); await p.waitForTimeout(200); await check(p, 'admin:presence'); await p.evaluate(() => document.querySelectorAll('.modal-back').forEach(x => x.remove()));

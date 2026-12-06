@@ -124,8 +124,8 @@ const count = async p => { const el = await p.$('.ex-head ~ .live-bar .live-coun
   { const ctx = await browser.newContext(); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); const net = { real: 0 };
     await ctx.route(/firebaseio\.com|identitytoolkit|securetoken|gstatic/, r => { net.real++; return r.abort(); }); await ctx.route(/fonts\.|cdnjs|translate\.google/, r => r.abort());
     await p.goto(U + '?demo=1#/home'); await p.waitForTimeout(800);
-    await p.evaluate(() => { Me.save({ uid: 'ud', name: 'تجربة', member: 1, ts: Date.now() }); Router.go('ex', { id: 'a1e3' }); }); await p.waitForTimeout(400);
-    R.demo.local = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem('qbd:qdb_ecom_demo_db') || '{}'); return Object.keys(((t.presence || {}).a1e3) || {}).length; });
+    await p.evaluate(() => { Me.save({ uid: 'ud', name: 'تجربة', member: 1, ts: Date.now() }); Router.go('ex', { id: 'a13e1' }); }); await p.waitForTimeout(400);
+    R.demo.local = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem('qbd:qdb_ecom_demo_db') || '{}'); return Object.keys(((t.presence || {}).a13e1) || {}).length; });
     R.demo.errs = errs; ok('الوضع المحلي يعمل', R.demo.local === 1 && !errs.length); await ctx.close(); }
   R.fails = fails; console.log(JSON.stringify(R, null, 1)); await browser.close(); process.exit(fails.length ? 1 : 0);
 })();

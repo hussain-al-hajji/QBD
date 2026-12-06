@@ -44,7 +44,7 @@ const SEED = {
   await run('trainee', { me: { uid, name: 'x', member: 1001, ts: 5, code: 'AAAAAA' } }, trainee);
   await run('reflected-url', { hash: '#v=home&u=' + encodeURIComponent('"><img src=x onerror=window.__xss=["url"]>') }, ['#v=home', '#v=account']);
   const openAll = () => { UIState.openDrop = new Set(['users', 'ach', 'attSheet', 'asRes', 'leadsList', 'fuCtl', 'lbView', 'persons', 'cohList', 'bkList', 'attCtl']); ['g_users', 'g_sponsor', 'g_export', 'g_home', 'g_stories', 'g_axes', 'g_acts'].forEach(g => { UIState.adminGrp = g; App.render(); }); };
-  const accs = () => { ['acts', 'survey', 'labAcc', 'a1', 'a2', 'a8'].forEach(k => UIState.openAcc.add(k)); UIState.adminGrp = 'g_axes'; App.render(); UIState.adminGrp = 'g_acts'; App.render(); };
+  const accs = () => { ['acts', 'survey', 'labAcc', 'u1', 'u2', 'u4'].forEach(k => UIState.openAcc.add(k)); UIState.adminGrp = 'g_axes'; App.render(); UIState.adminGrp = 'g_acts'; App.render(); };
   await run('trainer', { admin: true, cfg: { googleUser: { uid: 'adm1', email: 't@x' } } }, [{ hash: '#v=admin', name: 'admin-all-panels', run: openAll }, { hash: '#v=admin', name: 'admin-accordions', run: accs }, '#v=monitor&id=tok', '#v=ex&id=a1e3', '#v=ex&id=a1e4', '#v=lab', '#v=present', { hash: '#v=present', name: 'present-text', run: () => DB.set('settings/present', { ex: 'a1e3', q: 0 }) }, { hash: '#v=present', name: 'present-survey', run: () => DB.set('settings/present', { ex: 'survey', q: 0 }) }, { hash: '#v=present', name: 'present-lb', run: () => DB.set('settings/present', { ex: 'leaderboard', q: 0 }) }, { hash: '#v=admin', name: 'bell', run: () => { UIState.bellOpen = true; App.render(); } }]);
   R.xss = [...hits]; console.log(JSON.stringify(R, null, 1)); await b.close();
 })();
