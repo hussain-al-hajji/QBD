@@ -3,7 +3,7 @@
 // إطار عمل، قائمة تحقق، قبل وبعد، ومسار رحلة — مع تفاعلات تُحفظ حالتها في UIState
 // صيغة العناصر في ملفات المحتوى: سطر لكل عنصر وأجزاؤه مفصولة بـ ::
 // ---------------------------------------------------------------------
-const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', challenge: '🧩', teaser: '•' };
+const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', challenge: '🧩', teaser: '•', decide: '🧭' };
 const SlideKit = {
   ui(key) { return (UIState.slideUI = UIState.slideUI || {})[key]; },
   set(key, v) { (UIState.slideUI = UIState.slideUI || {})[key] = v; },
@@ -52,6 +52,11 @@ const SlideKit = {
     const its = arr(s.items).map(SlideKit.parts);
     return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-jr">' + its.map((p, k) => '<div class="sk-jr-st" style="--i:' + k + '"><span class="sk-jr-dot">' + h(p[0]) + '</span><span class="sk-jr-n num">' + String(k + 1).padStart(2, '0') + '</span><b>' + h(p[1] || '') + '</b><p>' + h(p[2] || '') + '</p></div>').join('') + '</div>' + SlideKit.rule(s);
   },
+  decide(s) {
+    const its = arr(s.items).map(SlideKit.parts);
+    return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-dc">' + its.map((p, k) => { const m = String(p[0]).match(/^(\S+)\s+(.+)$/); const ico = m && !/[\u0600-\u06FF]/.test(m[1]) ? m[1] : ''; const who = ico ? m[2] : p[0];
+      return '<div class="sk-dc-card p' + (k % 3) + '" style="--i:' + k + '">' + (ico ? '<span class="sk-dc-ico" aria-hidden="true">' + h(ico) + '</span>' : '') + '<div class="sk-dc-who">' + h(who) + '</div><div class="sk-dc-do"><em>قرارك</em><b>' + h(p[1] || '') + '</b></div>' + (p[2] ? '<p class="sk-dc-out"><em>مخرجك</em>' + h(p[2]) + '</p>' : '') + '</div>'; }).join('') + '</div>' + SlideKit.rule(s);
+  },
   challenge(s) {
     return '<div class="sk-scn-case sk-ch-case"><span class="sk-tag">🧩 الموقف</span>' + richHtml(s.text) + '</div>' +
       (s.task ? '<div class="sk-ch-task">' + richHtml(s.task) + '</div>' : '') +
@@ -69,7 +74,7 @@ const SlideKit = {
   },
   rule(s, lbl) { return s.rule ? '<div class="rule-box"><span class="lbl">' + (lbl || '💡 الفكرة الذهبية') + '</span>' + richHtml(s.rule) + '</div>' : ''; }
 };
-const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser'];
+const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide'];
 
 // تفاعلات الشرائح دون إعادة رسم الصفحة (حتى لا تتحرك الشريحة الحالية)
 document.addEventListener('click', ev => {

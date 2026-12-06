@@ -136,6 +136,8 @@ const Content = {
     return Content.applyOrder(def.concat(added), axisId);
   },
   applyOrder(ids, key) { const saved = arr((Store.exOrder || {})[key]).filter(id => ids.indexOf(id) > -1); return saved.concat(ids.filter(id => saved.indexOf(id) === -1)); },
+  // أنشطة الوحدة في صفحة الأنشطة: كل تمارينها عدا سؤال التحدي الحي (يُفتح من شريحته)
+  unitActs(axisId, o = {}) { return Content.exercisesOf(axisId, o).filter(e => !/opq$/.test(e.id)); },
   exercisesOf(axisId, o = {}) { return Content.exIdsOf(axisId).map(Content.mergeEx).filter(e => e && (o.all || !e._hidden)); },
   activities(o = {}) {
     const ids = COURSE.activities.map(a => a.id).concat(Object.keys(Store.addedEx || {}).filter(k => Store.addedEx[k].kind === 'activity').sort((x, y) => (Store.addedEx[x].ts || 0) - (Store.addedEx[y].ts || 0)));
@@ -156,7 +158,7 @@ const Content = {
 const HOME_BUILTINS = [
   { key: 'stories', icon: '🌟', kicker: 'من الواقع القطري والخليجي', title: '🌟 قصص نجاح ملهمة' },
   { key: 'assess', icon: '📋', kicker: 'قياس المعرفة', title: '📋 التقييم القبلي والبعدي' },
-  { key: 'activities', icon: '⚡', kicker: 'قبل أن نبدأ', title: '⚡ أنشطة' },
+  { key: 'activities', icon: '⚡', kicker: 'التطبيق العملي', title: '⚡ الأنشطة' },
   { key: 'axes', icon: '🗺️', kicker: 'خارطة البرنامج', title: '🗺️ محاور البرنامج' },
   { key: 'lab', icon: '🧪', kicker: 'مشروع تطبيقي شامل', title: '' },
   { key: 'survey', icon: '🎓', kicker: 'نهاية الرحلة', title: '🎓 ختام البرنامج' },

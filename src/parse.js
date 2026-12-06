@@ -70,7 +70,7 @@ function parseFile(txt, data) {
       if (curType === 'axis') cur.highlights.push(val);
       else if (curType === 'slide') {
         if (cur.type === 'examples' || cur.type === 'mistakes' || cur.type === 'tools') cur.items.push(val.replace(/\s*::\s*/, '::'));
-        else if (['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey'].indexOf(cur.type) > -1) cur.items.push(val.replace(/\s*::\s*/g, ' :: '));
+        else if (['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'decide'].indexOf(cur.type) > -1) cur.items.push(val.replace(/\s*::\s*/g, ' :: '));
         else cur.points.push(val);
       } else if (curType === 'ex') {
         if (lastKey === 'steps') cur.steps.push(val);
@@ -120,7 +120,7 @@ function finalize(data) {
     if (!e.steps || !e.steps.length) e.steps = [];
   };
   data.axes.forEach((a, ai) => {
-    a.unit = +a.unit; a.color = +a.color; a.desc = toHtml(a.desc);
+    a.unit = +a.unit; a.color = +a.color; if (a.day) a.day = +a.day; a.desc = toHtml(a.desc);
     a.slides.forEach((s, i) => {
       s.id = a.id + 's' + (i + 1);
       for (const k of RICH_SLIDE) if (s[k] != null) s[k] = toHtml(s[k]);
@@ -136,7 +136,7 @@ function finalize(data) {
     st.numbers = st.numbers.map(x => { const i = x.indexOf('::'); return { v: x.slice(0, i).trim(), l: x.slice(i + 2).trim() }; });
     st.sources = st.sources.map(x => { const i = x.lastIndexOf(' :: '); return { label: x.slice(0, i).trim(), url: x.slice(i + 4).trim() }; });
   });
-  if (data.lab) { data.lab.intro = toHtml(data.lab.intro); data.lab.minutes = 6; }
+  if (data.lab) { data.lab.intro = toHtml(data.lab.intro); data.lab.minutes = 4; }
   if (data.assessment) { delete data.assessment.steps; data.assessment.id = 'assess'; shuffleOpts(data.assessment); }
   return data;
 }
@@ -222,7 +222,7 @@ function injectOpeners(data, dir) {
 
 function parseAll(dir) {
   const data = { axes: [], activities: [], survey: null, lab: null, assessment: null, stories: [] };
-  for (const f of ['stories.txt', 'u1.txt', 'u2.txt', 'u3.txt', 'u4.txt', 'u5.txt', 'u6.txt', 'extra.txt']) parseFile(fs.readFileSync(path.join(dir, f), 'utf8'), data);
+  for (const f of ['stories.txt', 'intro.txt', 'u1.txt', 'u2.txt', 'u3.txt', 'u4.txt', 'u5.txt', 'u6.txt', 'extra.txt']) parseFile(fs.readFileSync(path.join(dir, f), 'utf8'), data);
   finalize(data);
   if (fs.existsSync(path.join(dir, 'notes.txt'))) parseNotes(fs.readFileSync(path.join(dir, 'notes.txt'), 'utf8'), data);
   injectOpeners(data, dir);

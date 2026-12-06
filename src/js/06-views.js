@@ -30,11 +30,17 @@ function homeSectionHtml(sec) {
   const k = sec.key;
   if (k === 'stories') { const list = Content.stories(); if (!list.length) return ''; return '<section class="section">' + secHead(sec, '<span class="pill">قصص حقيقية منشورة مع مصادرها</span>') + '<div class="story-grid">' + list.map(storyCard).join('') + '</div></section>'; }
   if (k === 'assess') { const A = Content.assess(); if (!A.items.length) return ''; return '<section class="section">' + secHead(sec) + '<div class="act-grid">' + assessCardHtml('pre') + assessCardHtml('post') + '</div></section>'; }
-  if (k === 'activities') { const acts = Content.activities(); if (!acts.length) return ''; return '<section class="section">' + secHead(sec) + '<div class="act-grid">' + acts.map(e => '<button class="act-card" data-go="ex" data-id="' + h(e.id) + '"><div class="act-ico">' + h(e.icon || '✨') + '</div><div><h3>' + h(e.title) + '</h3><div class="muted" style="font-size:13.5px;font-family:var(--f-ui)">' + h(clip(stripHtml(e.scenario || e.task), 90)) + '</div></div></button>').join('') + '</div></section>'; }
+  if (k === 'activities') {
+    const card = e => '<button class="act-card" data-go="ex" data-id="' + h(e.id) + '"><div class="act-ico">' + h(e.icon || '✨') + '</div><div><h3>' + h(e.title) + (Progress.exDone(e, Me.uid()) ? ' <span class="done">✔</span>' : '') + '</h3><div class="muted" style="font-size:13.5px;font-family:var(--f-ui)">' + (e.format !== 'text' ? h(FORMATS[e.format] || '') + ' · ' : '') + (e.mode === 'group' ? '👥 جماعي' : '👤 فردي') + ' · ' + h(clip(stripHtml(e.scenario || e.task), 80)) + '</div></div></button>';
+    const groups = []; const gen = Content.activities(); if (gen.length) groups.push({ id: 'acts-gen', kicker: 'اليوم الأول', title: 'التعارف وبداية البرنامج', list: gen });
+    Content.axes().forEach(a => { const l = Content.unitActs(a.id); if (l.length) groups.push({ id: 'acts-' + a.id, kicker: (DAY_NAMES[a.day] ? DAY_NAMES[a.day] + ' · ' : '') + (Content.unitKicker(a.unit) || ''), title: a.title, list: l, col: Content.color(a) }); });
+    if (!groups.length) return '';
+    return '<section class="section">' + secHead(sec, '<span class="pill">أنشطة مختارة لكل وحدة، يختار منها المدرب في القاعة</span>') + groups.map(g => '<div class="act-group" id="' + h(g.id) + '"' + (g.col ? ' style="--ac:' + g.col + '"' : '') + '><div class="unit-head"><span class="unit-no">' + h(g.kicker) + '</span><h3>' + h(g.title) + '</h3></div><div class="act-grid">' + g.list.map(card).join('') + '</div></div>').join('') + '</section>';
+  }
   if (k === 'axes') {
     const axes = Content.axes(); if (!axes.length) return '';
-    return '<section class="section">' + secHead(sec, '<span class="pill">اضغط أي محور لفتح شرائحه وتمارينه</span>') + '<div class="axis-grid">' +
-      axes.map((a, i) => { const unitHead = (i === 0 || axes[i - 1].unit !== a.unit) ? '<div class="unit-head"><span class="unit-no">' + h(Content.unitKicker(a.unit) || 'محاور إضافية') + '</span><h3>' + h(Content.unitName(a.unit) || 'محاور أُضيفت للبرنامج') + '</h3></div>' : ''; const exs = Content.exercisesOf(a.id).length; const done = Me.isReg() && exs ? Content.exercisesOf(a.id).filter(e => Progress.exDone(e, Me.uid())).length : 0; return unitHead + '<button class="axis-card ' + (a._disabled ? 'disabled' : '') + '" data-act="open-axis" data-id="' + h(a.id) + '">' + (a._disabled ? '<span class="soon-badge">قريبًا</span>' : '') + axisArt(a) + '<span class="axis-no">' + h(Content.unitName(a.unit) || 'محور إضافي') + '</span><div class="axis-body"><div class="axis-title">' + h(a.title) + '</div>' + (a.classic ? '<div class="axis-classic">' + h(a.classic) + '</div>' : '') + '<div class="axis-desc">' + richHtml(a.desc) + '</div><div class="axis-meta"><span class="pill">🎞️ <span class="num">' + a.slides.length + '</span> شريحة</span><span class="pill">✍️ <span class="num">' + exs + '</span> تمرين</span>' + (a.duration ? '<span class="pill">⏱ ' + h(a.duration) + '</span>' : '') + (done ? '<span class="pill ok-pill">✔ <span class="num">' + done + '/' + exs + '</span></span>' : '') + '</div></div></button>'; }).join('') + '</div></section>';
+    return '<section class="section">' + secHead(sec, '<span class="pill">اضغط أي وحدة لفتح شرائحها</span>') + '<div class="axis-grid">' +
+      axes.map((a, i) => { const dayHead = a.day && (i === 0 || axes[i - 1].day !== a.day) ? '<div class="day-head"><span>' + h(DAY_NAMES[a.day] || ('اليوم ' + a.day)) + '</span></div>' : ''; const unitHead = dayHead + ((!a.day && (i === 0 || axes[i - 1].unit !== a.unit)) ? '<div class="unit-head"><span class="unit-no">' + h(Content.unitKicker(a.unit) || 'محاور إضافية') + '</span><h3>' + h(Content.unitName(a.unit) || 'محاور أُضيفت للبرنامج') + '</h3></div>' : ''); const exs = Content.unitActs(a.id).length; const done = Me.isReg() && exs ? Content.unitActs(a.id).filter(e => Progress.exDone(e, Me.uid())).length : 0; return unitHead + '<button class="axis-card ' + (a._disabled ? 'disabled' : '') + '" data-act="open-axis" data-id="' + h(a.id) + '">' + (a._disabled ? '<span class="soon-badge">قريبًا</span>' : '') + axisArt(a) + '<span class="axis-no">' + h((a.day ? Content.unitKicker(a.unit) : Content.unitName(a.unit)) || 'محور إضافي') + '</span><div class="axis-body"><div class="axis-title">' + h(a.title) + '</div>' + (a.classic ? '<div class="axis-classic">' + h(a.classic) + '</div>' : '') + '<div class="axis-desc">' + richHtml(a.desc) + '</div><div class="axis-meta"><span class="pill">🎞️ <span class="num">' + a.slides.length + '</span> شريحة</span><span class="pill">⚡ <span class="num">' + exs + '</span> نشاط</span>' + (a.duration ? '<span class="pill">⏱ ' + h(a.duration) + '</span>' : '') + (done ? '<span class="pill ok-pill">✔ <span class="num">' + done + '/' + exs + '</span></span>' : '') + '</div></div></button>'; }).join('') + '</div></section>';
   }
   if (k === 'lab') { const L = Content.lab(); if (!L.stages.length) return ''; return '<section class="section"><div class="lab-banner" data-go="lab"><div class="lab-ico">🧪</div><div class="grow"><div class="sec-kicker" style="color:#D9A62E">' + h(sec.kicker || '') + ' · <span class="num">' + (L.stages.length * L.minutes) + '</span> دقيقة</div><h3>' + h(sec.title || L.title) + '</h3><p><span class="num">' + L.stages.length + '</span> مراحل بمؤقّت حي لكل مجموعة، تجمع كل محاور البرنامج في خطة نمو واحدة.</p></div><span class="btn btn-primary">ادخل المختبر</span></div></section>'; }
   if (k === 'leaderboard') { if (!Points.cfg().enabled) return ''; return '<section class="section">' + secHead(sec) + leaderboardHtml(5) + '</section>'; }
@@ -51,10 +57,10 @@ function homeSectionHtml(sec) {
 Views.home = {
   html() {
     const s = Content.site(); const axes = Content.axes();
-    const exCount = Content.eligibleAxes().reduce((n, a) => n + Content.exercisesOf(a.id).length, 0);
+    const exCount = Content.eligibleAxes().reduce((n, a) => n + Content.unitActs(a.id).length, Content.activities().length);
     let out = '<section class="hero"><div class="hero-cover">' + (s.heroImage ? '<img src=\"' + imgSrc(s.heroImage) + '\" alt="">' : Scenes.render('hero')) + '</div><div class="hero-body">' +
       '<h1>' + h(s.heroTitle) + '</h1><div class="hero-desc">' + richHtml(s.heroDesc) + '</div>' +
-      '<div class="stats"><div class="stat"><b class="num">' + Content.eligibleAxes().map(a => a.unit).filter((u, i, x) => u && u !== 7 && x.indexOf(u) === i).length + '</b><span>وحدات</span></div><div class="stat"><b class="num">' + axes.length + '</b><span>محور</span></div><div class="stat"><b class="num">' + exCount + '</b><span>تمرين تفاعلي</span></div><div class="stat"><b class="num">' + (Number(Store.registered) || 0) + '</b><span>مسجّل حتى الآن</span></div></div></div></section>';
+      '<div class="stats"><div class="stat"><b class="num">' + Content.eligibleAxes().map(a => a.unit).filter((u, i, x) => u && u !== 7 && x.indexOf(u) === i).length + '</b><span>وحدات</span></div><div class="stat"><b class="num">' + axes.length + '</b><span>محطة</span></div><div class="stat"><b class="num">' + exCount + '</b><span>نشاط تطبيقي</span></div><div class="stat"><b class="num">' + (Number(Store.registered) || 0) + '</b><span>مسجّل حتى الآن</span></div></div></div></section>';
     out += Search.html(); // البحث تحت الواجهة الأولى وقبل قائمة الأقسام
     const fu = followupCardsHtml(); if (fu) out += '<section class="section">' + fu + '</section>';
     if (HomeNav.layout() === 'sidebar') return out.replace('<section class="hero">', '<section class="hero hero-compact">') + HomeNav.html();
@@ -72,7 +78,7 @@ const HomeNav = {
     const k = sec.key;
     if (k === 'stories') return Content.stories().length;
     if (k === 'assess') return 2;
-    if (k === 'activities') return Content.activities().length;
+    if (k === 'activities') return Content.activities().length + Content.axes().reduce((n, a) => n + Content.unitActs(a.id).length, 0);
     if (k === 'axes') return Content.axes().length;
     if (k === 'lab') return Content.lab().stages.length;
     if (k === 'tools') return TOOLS.length;
@@ -154,17 +160,17 @@ Views.axis = {
     if (!a || a._hidden) return Layout.crumbs() + '<div class="empty" style="margin-top:20px">هذا المحور غير متاح.</div>';
     if (a._disabled && !Admin.ctl()) return Layout.crumbs() + '<div class="empty" style="margin-top:20px">🔒 هذا المحور غير متاح بعد.</div>';
     const col = Content.color(a); const n = a.slides.length; const idx = Math.min(UIState.deck[a.id] || 0, Math.max(0, n - 1));
-    const exs = Content.exercisesOf(a.id);
+    const exs = Content.unitActs(a.id);
     const elig = Content.eligibleAxes(); const pos = elig.findIndex(x => x.id === a.id); const next = pos > -1 ? elig[pos + 1] : null;
     let out = Layout.crumbs('<span class="crumb-tag">' + h(Content.unitName(a.unit) || '') + '</span>') +
       '<div class="axis-hero" style="background:linear-gradient(135deg,' + col + ',' + shade(col, -0.4) + ')">' + '<div style="position:absolute;inset:0">' + decorShapes(a.id + 'h', .12) + '</div>' +
-      '<div class="big-ico">' + iconSvg(a.icon || 'star', 36, '#fff', 1.8) + '</div><div style="position:relative"><div class="sub">' + h(a.classic || '') + '</div><h1>' + h(a.title) + '</h1>' + (a.duration ? '<div class="sub">⏱ ' + h(a.duration) + ' · <span class="num">' + n + '</span> شريحة · <span class="num">' + exs.length + '</span> تمرين</div>' : '') + '</div></div>';
+      '<div class="big-ico">' + iconSvg(a.icon || 'star', 36, '#fff', 1.8) + '</div><div style="position:relative"><div class="sub">' + h(a.classic || '') + '</div><h1>' + h(a.title) + '</h1>' + (a.duration ? '<div class="sub">⏱ ' + h(a.duration) + ' · <span class="num">' + n + '</span> شريحة · <span class="num">' + exs.length + '</span> نشاط</div>' : '') + '</div></div>';
     if (n) {
       out += deckHtml(a, idx);
       if (Admin.ctl()) out += '<div class="trainer-note" id="tnote">' + trainerNoteHtml(a, idx) + '</div>';
     } else out += '<div class="empty" style="margin-top:18px">لا توجد شرائح في هذا المحور بعد.</div>';
-    out += '<section class="section" style="--ac:' + col + ';--acg:' + tint(col, .1) + '"><div class="sec-head"><h2 class="sec-title">✍️ تمارين هذا المحور</h2><span class="pill"><span class="num">' + exs.length + '</span> تمرين</span></div>' +
-      (exs.length ? '<div class="ex-list">' + exs.map(e => '<button class="ex-item" data-go="ex" data-id="' + h(e.id) + '"><span class="ico">' + h(e.icon || '✍️') + '</span><span><h4>' + h(e.title) + '</h4><span class="muted" style="font-family:var(--f-ui);font-size:12.5px">' + (e.mode === 'group' ? '👥 جماعي' : '👤 فردي') + ' · ' + h(FORMATS[e.format] || '') + '</span></span>' + (Progress.exDone(e, Me.uid()) ? '<span class="done">✔</span>' : '') + '</button>').join('') + '</div>' : '<div class="empty">لا توجد تمارين لهذا المحور.</div>') +
+    out += '<section class="section" style="--ac:' + col + ';--acg:' + tint(col, .1) + '"><div class="sec-head"><h2 class="sec-title">⚡ أنشطة هذه الوحدة</h2><span class="pill"><span class="num">' + exs.length + '</span> نشاط</span></div>' +
+      (exs.length ? '<p class="muted" style="margin:0 0 12px">أنشطة الوحدة في صفحة الأنشطة، يختار منها المدرب ما يناسب القاعة.</p><button class="btn btn-primary" data-act="go-acts" data-id="' + h(a.id) + '">⚡ افتح أنشطة هذه الوحدة</button>' : '<div class="empty">لا توجد أنشطة لهذه الوحدة.</div>') +
       '<div class="nav-row"><button class="btn btn-dark" ' + (next ? 'data-act="open-axis" data-id="' + h(next.id) + '"' : 'disabled') + '>الفصل القادم ▶</button><button class="btn btn-ghost" data-go="home">🏠 المنصة التعليمية</button></div></section>';
     if (Leads.cfg().axis === a.id) out += '<section class="section">' + leadFormHtml('axis') + '</section>';
     return out;
