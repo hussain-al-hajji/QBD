@@ -31,5 +31,20 @@ const fails = []; const ok = (k, v) => { if (!v) fails.push(k); return v; };
   ok('Noto للمحتوى والحقول', R.fonts.body === 'Noto Sans Arabic' && R.fonts.input === 'Noto Sans Arabic');
   ok('.num: tabular + ltr + isolate', R.fonts.numDir === 'ltr' && /tabular-nums/.test(R.fonts.numTab) && R.fonts.numIso === 'isolate');
   ok('بلا أخطاء', !errs.length); ok('بلا اتصال حقيقي', !net.real);
+  // البطاقات التي تُقلب وشرائح «قبل وبعد»: السهم يكشف العناصر واحدًا واحدًا قبل الانتقال، والرجوع يعيدها
+  R.step = await p.evaluate(async () => {
+    const st = id => { const d = document.querySelector('[data-deck="' + id + '"]'); const s = d.querySelectorAll('.slide')[UIState.deck[id]]; return [UIState.deck[id], s.querySelectorAll('.sk-flip.on').length, !!s.querySelector('.sk-vs.after')]; };
+    const w = () => new Promise(r => setTimeout(r, 120)); const out = [];
+    Router.go('axis', { id: 'intro' }); await w(); const m = [...document.querySelectorAll('[data-deck="intro"] .slide')].findIndex(s => s.querySelector('.sk-flip')); Deck.to('intro', m); await w();
+    const n = document.querySelectorAll('[data-deck="intro"] .slide')[m].querySelectorAll('.sk-flip').length;
+    for (let k = 0; k <= n; k++) { Deck.move('intro', 1); await w(); out.push(st('intro')); }
+    Deck.move('intro', -1); await w(); out.push(st('intro')); Deck.move('intro', -1); await w(); out.push(st('intro'));
+    Router.go('axis', { id: 'u5' }); await w(); const v = [...document.querySelectorAll('[data-deck="u5"] .slide')].findIndex(s => s.querySelector('.sk-vs')); Deck.to('u5', v); await w();
+    Deck.move('u5', 1); await w(); out.push(st('u5')); Deck.move('u5', 1); await w(); out.push(st('u5'));
+    return { m, n, v, out };
+  });
+  { const { m, n, v, out } = R.step; ok('السهم يقلب البطاقات واحدة واحدة ثم ينتقل', out.slice(0, n).every((x, k) => x[0] === m && x[1] === k + 1) && out[n][0] === m + 1);
+    ok('الرجوع يعيد آخر بطاقة قبل الانتقال للخلف', out[n + 1][0] === m && out[n + 1][1] === n && out[n + 2][1] === n - 1);
+    ok('قبل وبعد: السهم يكشف «بعد» ثم ينتقل', out[n + 3][0] === v && out[n + 3][2] && out[n + 4][0] === v + 1); }
   R.fails = fails; R.errs = errs; console.log(JSON.stringify(R, null, 1)); await b.close(); process.exit(fails.length ? 1 : 0);
 })();

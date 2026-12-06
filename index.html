@@ -3677,7 +3677,19 @@ function trainerNoteHtml(a, i) { const sl = a.slides[i] || {}; return '<div clas
 const Deck = {
   bc: (() => { try { return new BroadcastChannel('ec_deck'); } catch (e) { return null; } })(),
   over: {},
-  move(id, d) { const a = Content.axis(id); if (!a) return; const n = a.slides.length; Deck.to(id, Math.max(0, Math.min(n - 1, (UIState.deck[id] || 0) + d))); },
+  // شرائح فيها عناصر تُكشف (بطاقات تُقلب، قبل وبعد): سهم «التالي» يكشف العنصر التالي أولًا، و«السابق» يعيد آخر عنصر، ثم ينتقل بين الشرائح
+  step(id, d) {
+    const deck = $('[data-deck="' + id + '"]'); const s = deck && $$('.slide', deck)[UIState.deck[id] || 0]; if (!s) return false;
+    const flips = $$('.sk-flip', s);
+    if (flips.length) {
+      if (d > 0) { const nx = flips.find(f => !f.classList.contains('on')); if (nx) { nx.click(); return true; } }
+      else { const on = flips.filter(f => f.classList.contains('on')); if (on.length) { on[on.length - 1].click(); return true; } }
+    }
+    const vs = $('.sk-vs', s);
+    if (vs) { const after = vs.classList.contains('after'); const b = $('.sk-vs-sw button[data-v="' + (d > 0 ? 1 : 0) + '"]', vs); if (b && (d > 0) !== after) { b.click(); return true; } }
+    return false;
+  },
+  move(id, d) { if (Deck.step(id, d)) return; const a = Content.axis(id); if (!a) return; const n = a.slides.length; Deck.to(id, Math.max(0, Math.min(n - 1, (UIState.deck[id] || 0) + d))); },
   to(id, i, o = {}) {
     UIState.deck[id] = i; SafeLS.set('ec_deck_' + id, String(i));
     if (!o.remote && Deck.bc) try { Deck.bc.postMessage({ t: 'to', id, i }); } catch (e) {}
