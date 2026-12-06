@@ -211,6 +211,7 @@ function injectOpeners(data, dir) {
       id: ids[0], type: 'challenge', title: c.title, text: toHtml(c.text), task: toHtml(c.task), ex: ex.id, note: c.note, points: [], items: []
     };
     if (c.rule) slide.rule = toHtml(c.rule);
+    if (c.hideCase) slide.hideCase = true; // الموقف يُحفظ للمدرب ولا يُعرض على الشريحة
     const tz = { id: ids[1], type: 'teaser', title: t.title, tag: t.tag, style: t.style, note: t.note, points: [], items: [] };
     ['text', 'rule'].forEach(k => { if (t[k]) tz[k] = toHtml(t[k]); });
     ['who', 'big', 'label'].forEach(k => { if (t[k]) tz[k] = t[k]; });

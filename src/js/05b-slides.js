@@ -70,7 +70,8 @@ const SlideKit = {
     const e = s.ex ? Content.ex(s.ex) : null;
     if (e && e.format === 'mcq' && e.items && e.items.length) { // تصويت حي داخل الشريحة مع رمز QR يفتح الشريحة نفسها على جوال المتدرب
       const url = location.origin + location.pathname + buildHash({ v: 'axis', id: a.id, s: i });
-      return '<div class="sk-scn-case sk-ch-case"><span class="sk-tag">🧩 الموقف</span>' + stripDupList(String(richHtml(s.text)), e.items[0].options) + (s.task ? '<div class="sk-ch-task-in">' + richHtml(s.task) + '</div>' : '') + '</div>' +
+      const caseCard = s.hideCase ? '' : '<div class="sk-scn-case sk-ch-case"><span class="sk-tag">🧩 الموقف</span>' + stripDupList(String(richHtml(s.text)), e.items[0].options) + (s.task ? '<div class="sk-ch-task-in">' + richHtml(s.task) + '</div>' : '') + '</div>';
+      return caseCard +
         '<div class="sk-live"><div class="sk-live-poll" data-livepoll="' + h(e.id) + '">' + livePollHtml(e) + '</div>' +
         '<div class="sk-live-qr"><div class="sk-qr" data-qr="' + h(url) + '" aria-label="رمز الدخول إلى هذه الشريحة"></div><b>امسح الرمز وصوّت من جوالك</b></div></div>';
     }
