@@ -1765,3 +1765,20 @@ html .pr-qr .pr-empty{color:#1C2340}
 .so-row .so-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .so-row .so-k{flex:none;font-size:.78rem;color:var(--muted,#667)}
 .so-row .so-h{cursor:grab;flex:none;color:var(--muted,#667)}
+
+/* شبكة القطاع المتصل */
+.sk-sec{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);gap:12px 14px;margin:10px 0 8px;align-items:stretch}
+.sk-sec-lines{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.sk-sec-lines line{stroke:var(--ac);stroke-width:2;stroke-dasharray:5 6;vector-effect:non-scaling-stroke;opacity:.45;animation:secflow 2.4s linear infinite}
+@keyframes secflow{to{stroke-dashoffset:-22}}
+.sk-sec-core{position:relative;z-index:2;align-self:center;justify-self:center;width:min(100%,150px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--ac),var(--acd));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.2)}
+.sk-sec-core b{font-family:var(--f-display);font-weight:900;font-size:clamp(15px,1.7vw,21px);line-height:1.35}
+.sk-sec-core small{font-size:.74rem;opacity:.9;margin-top:4px}
+.sk-sec-pulse{position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--ac);opacity:.5;animation:secpulse 2.6s ease-out infinite}
+@keyframes secpulse{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.18);opacity:0}}
+.sk-sec-node{position:relative;z-index:1;background:#fff;border:1px solid var(--line);border-top:4px solid var(--ac);border-radius:16px;padding:10px 12px;box-shadow:0 6px 16px rgba(20,30,60,.08)}
+.sk-sec-ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--acg);font-size:1.2rem}
+.sk-sec-node h3{margin:6px 0 3px;font-size:.98rem;font-weight:800;color:var(--ink)}
+.sk-sec-node p{margin:0;font-size:.84rem;line-height:1.65;color:var(--muted)}
+@media (max-width:760px){.sk-sec{grid-template-columns:1fr 1fr}.sk-sec-lines{display:none}.sk-sec-core{grid-column:1/-1!important;grid-row:1!important;width:150px}.sk-sec-node{grid-column:auto!important;grid-row:auto!important}}
+@media (prefers-reduced-motion:reduce){.sk-sec-lines line,.sk-sec-pulse{animation:none}}
