@@ -66,13 +66,6 @@ const SlideKit = {
       '<div class="sk-cr-row"><em>تنمية ذاتية</em><p>' + h(p[4] || '') + '</p></div>' +
       '<div class="sk-cr-row road"><em>موقعه ومساره</em><p>' + h(p[5] || '') + '</p></div></article>').join('') + '</div>' + SlideKit.rule(s);
   },
-  cover(s, a) {
-    const its = arr(s.items); const parts = String(s.title || '').split(/\s*:\s*/); const dn = DAY_NAMES[s.day] || '';
-    return '<div class="sk-cv"><div class="sk-cv-meta"><span class="sk-cv-unit">' + h(s.kicker || '') + '</span>' + (dn ? '<span class="sk-cv-chip">🗓️ ' + h(dn) + '</span>' : '') + (s.time ? '<span class="sk-cv-chip">⏱ ' + h(s.time) + '</span>' : '') + '</div>' +
-      (parts[1] ? '<p class="sk-cv-sub">' + h(parts.slice(1).join(': ')) + '</p>' : '') +
-      (s.intro ? '<p class="sk-cv-brief">' + h(s.intro) + '</p>' : '') +
-      (its.length ? '<div class="sk-cv-list"><em>في هذه الوحدة</em><ol>' + its.map((x, k) => '<li style="--i:' + k + '"><span class="num">' + (k + 1) + '</span>' + h(x) + '</li>').join('') + '</ol></div>' : '') + '</div>';
-  },
   decide(s) {
     const its = arr(s.items).map(SlideKit.parts);
     return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-dc">' + its.map((p, k) => { const m = String(p[0]).match(/^(\S+)\s+(.+)$/); const ico = m && !/[\u0600-\u06FF]/.test(m[1]) ? m[1] : ''; const who = ico ? m[2] : p[0];
@@ -132,7 +125,7 @@ const LivePoll = {
       .catch(() => boxes.forEach(b => { b.innerHTML = '<small class="sk-qr-off">' + h(b.getAttribute('data-qr')) + '</small>'; }));
   }
 };
-const SK_TYPES = ['cover', 'hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas'];
+const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas'];
 
 // تفاعلات الشرائح دون إعادة رسم الصفحة (حتى لا تتحرك الشريحة الحالية)
 document.addEventListener('click', ev => {
@@ -154,3 +147,16 @@ document.addEventListener('change', ev => {
   if (ring) { ring.style.setProperty('--p', Math.round(done / all.length * 100)); $('b', ring).textContent = done + '/' + all.length; }
   if (done === all.length && all.length) UI.toast('🎉 أحسنت! أكملت القائمة كاملة');
 });
+
+
+// ---- غلاف الوحدة: شريحة كاملة بخلفية داكنة من لون الوحدة، رقم ضخم، وبطاقات لأبرز المحتوى ----
+function coverSlide(s, a, i, n, cur, col) {
+  const parts = String(s.title || '').split(/\s*:\s*/); const its = arr(s.items); const dn = DAY_NAMES[s.day] || '';
+  const num = a.unit === 0 ? '٠' : String(a.unit);
+  return '<div class="slide slide-cover' + (cur ? ' cur' : '') + '" style="--ac:' + col + ';--acg:' + tint(col, .1) + ';--acd:' + shade(col, -0.35) + ';--cv1:' + shade(col, -0.62) + ';--cv2:' + shade(col, -0.34) + '">' +
+    '<span class="cv-orb o1" aria-hidden="true"></span><span class="cv-orb o2" aria-hidden="true"></span><span class="cv-dots" aria-hidden="true"></span><span class="cv-big num" aria-hidden="true">' + h(num) + '</span>' +
+    '<div class="slide-in cv-in"><div class="cv-top"><span class="cv-unit">' + h(s.kicker || '') + '</span>' + (dn ? '<span class="cv-chip">' + h(dn) + '</span>' : '') + (s.time ? '<span class="cv-chip">' + h(s.time) + '</span>' : '') + '</div>' +
+    '<div class="cv-main"><h2>' + h(parts[0]) + '</h2>' + (parts[1] ? '<p class="cv-sub">' + h(parts.slice(1).join(': ')) + '</p>' : '') + (s.intro ? '<p class="cv-brief">' + h(s.intro) + '</p>' : '') + '</div>' +
+    (its.length ? '<div class="cv-list"><em>في هذه الوحدة</em><ol>' + its.map((x, k) => '<li style="--i:' + k + '"><b class="num">' + (k + 1) + '</b><span>' + h(x) + '</span></li>').join('') + '</ol></div>' : '') +
+    '</div></div>';
+}

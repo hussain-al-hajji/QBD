@@ -1757,18 +1757,27 @@ html .pr-qr .pr-empty{color:#1C2340}
 @media (prefers-reduced-motion:reduce){.sk-id-card{animation:none}}
 
 /* غلاف الوحدة */
-.slide-cover h2{font-size:clamp(28px,4.4vw,52px);line-height:1.25}
-.sk-cv{display:flex;flex-direction:column;gap:12px}
-.sk-cv-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sk-cv-unit{background:var(--acd);color:#fff;font-weight:800;border-radius:999px;padding:5px 16px;font-size:.95rem}
-.sk-cv-chip{background:var(--acg);color:var(--acd);border-radius:999px;padding:5px 13px;font-size:.88rem;font-weight:700}
-.sk-cv-sub{margin:0;font-size:clamp(17px,2vw,24px);font-weight:800;color:var(--acd);border-inline-start:5px solid var(--ac);padding-inline-start:12px;line-height:1.5}
-.sk-cv-brief{margin:0;font-size:1.05rem;line-height:1.9;color:var(--ink,#1c2540);max-width:62ch}
-.sk-cv-list{background:var(--acg);border-radius:18px;padding:14px 18px}
-.sk-cv-list em{font-style:normal;font-weight:800;color:var(--acd);display:block;margin-bottom:8px}
-.sk-cv-list ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 18px}
-.sk-cv-list li{display:flex;gap:10px;align-items:flex-start;line-height:1.6;font-size:.98rem}
-.sk-cv-list li .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--acd);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:800}
+.slide-cover{background:linear-gradient(135deg,var(--cv1),var(--cv2));color:#fff;position:relative;overflow:hidden}
+.slide-cover .cv-orb{position:absolute;border-radius:50%;pointer-events:none}
+.slide-cover .cv-orb.o1{width:520px;height:520px;inset-inline-start:-160px;top:-200px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.16),rgba(255,255,255,0) 68%)}
+.slide-cover .cv-orb.o2{width:360px;height:360px;inset-inline-end:-90px;bottom:-130px;border:34px solid rgba(255,255,255,.07)}
+.slide-cover .cv-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.11) 1.2px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:linear-gradient(200deg,#000,transparent 55%);mask-image:linear-gradient(200deg,#000,transparent 55%);pointer-events:none}
+.slide-cover .cv-big{position:absolute;inset-inline-start:18px;bottom:-60px;font-family:var(--f-display);font-weight:900;font-size:clamp(220px,34vw,420px);line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.14);pointer-events:none;direction:ltr}
+.slide-cover .cv-in{display:flex;flex-direction:column;gap:18px;min-height:100%;justify-content:space-between}
+.slide-cover .cv-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.slide-cover .cv-unit{background:#fff;color:var(--cv1);font-weight:900;border-radius:999px;padding:6px 18px;font-size:1rem}
+.slide-cover .cv-chip{border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:5px 14px;font-size:.88rem;font-weight:700}
+.slide-cover .cv-main{max-width:760px}
+.slide-cover h2{color:#fff;font-size:clamp(30px,5vw,60px);line-height:1.22;margin:0 0 10px}
+.slide-cover h2::after{content:"";display:block;width:84px;height:6px;border-radius:6px;background:#fff;margin-top:14px;opacity:.9}
+.slide-cover .cv-sub{margin:14px 0 0;font-size:clamp(18px,2.3vw,28px);font-weight:800;line-height:1.5;color:#fff}
+.slide-cover .cv-brief{margin:12px 0 0;font-size:1.05rem;line-height:1.95;color:#fff;opacity:.95;max-width:62ch}
+.slide-cover .cv-list em{font-style:normal;font-weight:800;color:#fff;font-size:.92rem;display:block;margin-bottom:8px;letter-spacing:.3px}
+.slide-cover .cv-list ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.slide-cover .cv-list li{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;line-height:1.6;font-size:.9rem;color:#fff;backdrop-filter:blur(2px)}
+.slide-cover .cv-list li b{font-family:var(--f-display);font-weight:900;font-size:1.5rem;line-height:1;color:#fff;opacity:.85}
+@media (max-width:700px){.slide-cover .cv-list ol{grid-template-columns:1fr 1fr}.slide-cover .cv-orb.o1{width:340px;height:340px}}
+
 /* تعديل ترتيب الشرائح */
 .so-list{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
 .so-row{display:flex;gap:8px;align-items:center;background:var(--bg-soft,#f4f7fa);border:1px solid var(--line,#dde3ea);border-radius:12px;padding:6px 10px}
@@ -3461,6 +3470,7 @@ function pointsShape(s) {
 // ---------- عرض شريحة ----------
 function renderSlide(s, a, i, n, cur) {
   const col = Content.color(a); const type = SLIDE_TYPES[s.type] ? s.type : 'principle';
+  if (type === 'cover') return coverSlide(s, a, i, n, cur, col);
   const head = '<div class="slide-top"><span class="slide-type"><span class="st-ico">' + (SLIDE_ICONS[type] || '•') + '</span>' + h(type === 'teaser' && s.tag ? s.tag : SLIDE_TYPES[type]) + '</span>' + (SLIDE_LEVELS[s.level] ? '<span class="slide-lvl lvl' + h(s.level) + '">' + h(SLIDE_LEVELS[s.level]) + '</span>' : '') + '<span class="slide-prog"><i style="width:' + ((i + 1) / n * 100).toFixed(1) + '%"></i></span><span class="slide-no num">' + String(i + 1).padStart(2, '0') + '<small>/' + String(n).padStart(2, '0') + '</small></span></div>';
   const wrap = (inner, cls) => '<div class="slide slide-' + type + (cur ? ' cur' : '') + (cls ? ' ' + cls : '') + '" style="--ac:' + col + ';--acg:' + tint(col, .1) + ';--acd:' + shade(col, -0.35) + '"><span class="slide-wm num" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span><div class="slide-in">' + head +
     '<h2>' + h(type === 'cover' ? String(s.title).split(/\s*:\s*/)[0] : s.title) + '</h2>' + inner + '</div></div>';
@@ -3648,13 +3658,6 @@ const SlideKit = {
       '<div class="sk-cr-row"><em>تنمية ذاتية</em><p>' + h(p[4] || '') + '</p></div>' +
       '<div class="sk-cr-row road"><em>موقعه ومساره</em><p>' + h(p[5] || '') + '</p></div></article>').join('') + '</div>' + SlideKit.rule(s);
   },
-  cover(s, a) {
-    const its = arr(s.items); const parts = String(s.title || '').split(/\s*:\s*/); const dn = DAY_NAMES[s.day] || '';
-    return '<div class="sk-cv"><div class="sk-cv-meta"><span class="sk-cv-unit">' + h(s.kicker || '') + '</span>' + (dn ? '<span class="sk-cv-chip">🗓️ ' + h(dn) + '</span>' : '') + (s.time ? '<span class="sk-cv-chip">⏱ ' + h(s.time) + '</span>' : '') + '</div>' +
-      (parts[1] ? '<p class="sk-cv-sub">' + h(parts.slice(1).join(': ')) + '</p>' : '') +
-      (s.intro ? '<p class="sk-cv-brief">' + h(s.intro) + '</p>' : '') +
-      (its.length ? '<div class="sk-cv-list"><em>في هذه الوحدة</em><ol>' + its.map((x, k) => '<li style="--i:' + k + '"><span class="num">' + (k + 1) + '</span>' + h(x) + '</li>').join('') + '</ol></div>' : '') + '</div>';
-  },
   decide(s) {
     const its = arr(s.items).map(SlideKit.parts);
     return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-dc">' + its.map((p, k) => { const m = String(p[0]).match(/^(\S+)\s+(.+)$/); const ico = m && !/[\u0600-\u06FF]/.test(m[1]) ? m[1] : ''; const who = ico ? m[2] : p[0];
@@ -3714,7 +3717,7 @@ const LivePoll = {
       .catch(() => boxes.forEach(b => { b.innerHTML = '<small class="sk-qr-off">' + h(b.getAttribute('data-qr')) + '</small>'; }));
   }
 };
-const SK_TYPES = ['cover', 'hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas'];
+const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas'];
 
 // تفاعلات الشرائح دون إعادة رسم الصفحة (حتى لا تتحرك الشريحة الحالية)
 document.addEventListener('click', ev => {
@@ -3736,6 +3739,19 @@ document.addEventListener('change', ev => {
   if (ring) { ring.style.setProperty('--p', Math.round(done / all.length * 100)); $('b', ring).textContent = done + '/' + all.length; }
   if (done === all.length && all.length) UI.toast('🎉 أحسنت! أكملت القائمة كاملة');
 });
+
+
+// ---- غلاف الوحدة: شريحة كاملة بخلفية داكنة من لون الوحدة، رقم ضخم، وبطاقات لأبرز المحتوى ----
+function coverSlide(s, a, i, n, cur, col) {
+  const parts = String(s.title || '').split(/\s*:\s*/); const its = arr(s.items); const dn = DAY_NAMES[s.day] || '';
+  const num = a.unit === 0 ? '٠' : String(a.unit);
+  return '<div class="slide slide-cover' + (cur ? ' cur' : '') + '" style="--ac:' + col + ';--acg:' + tint(col, .1) + ';--acd:' + shade(col, -0.35) + ';--cv1:' + shade(col, -0.62) + ';--cv2:' + shade(col, -0.34) + '">' +
+    '<span class="cv-orb o1" aria-hidden="true"></span><span class="cv-orb o2" aria-hidden="true"></span><span class="cv-dots" aria-hidden="true"></span><span class="cv-big num" aria-hidden="true">' + h(num) + '</span>' +
+    '<div class="slide-in cv-in"><div class="cv-top"><span class="cv-unit">' + h(s.kicker || '') + '</span>' + (dn ? '<span class="cv-chip">' + h(dn) + '</span>' : '') + (s.time ? '<span class="cv-chip">' + h(s.time) + '</span>' : '') + '</div>' +
+    '<div class="cv-main"><h2>' + h(parts[0]) + '</h2>' + (parts[1] ? '<p class="cv-sub">' + h(parts.slice(1).join(': ')) + '</p>' : '') + (s.intro ? '<p class="cv-brief">' + h(s.intro) + '</p>' : '') + '</div>' +
+    (its.length ? '<div class="cv-list"><em>في هذه الوحدة</em><ol>' + its.map((x, k) => '<li style="--i:' + k + '"><b class="num">' + (k + 1) + '</b><span>' + h(x) + '</span></li>').join('') + '</ol></div>' : '') +
+    '</div></div>';
+}
 
 
 /* ===== 06-views.js ===== */
