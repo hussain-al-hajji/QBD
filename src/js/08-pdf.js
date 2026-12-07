@@ -126,6 +126,7 @@ function pdfSkBody(s, t, col) {
   if (t === 'ideas') return intro + its.map(p => card('<b>' + h(p[0]) + '</b> (' + h(p[1] || '') + ')<div>الحاجة: ' + h(p[2] || '') + '</div><div>الحل: ' + h(p[3] || '') + '</div><div>كيف تبدأ: ' + h(p[4] || '') + '</div>' + (p[5] ? '<div>انتبه: ' + h(p[5]) + '</div>' : ''), 'margin:6px 0')).join('');
   if (t === 'cover') return (s.intro ? '<div class="j">' + h(s.intro) + '</div>' : '') + its.map(p => '<div class="j">• ' + h(p[0]) + '</div>').join('');
   if (t === 'sector') return intro + grid(2, its.map(p => card('<b>' + h(p[0]) + ' ' + h(p[1] || '') + '</b><div>' + h(p[2] || '') + '</div>')));
+  if (t === 'problem') return intro + its.map(p => card('<b>' + h(p[0]) + ' ' + h(p[1] || '') + '</b><div>' + h(p[2] || '') + '</div><div>فكّر: ' + h(p[3] || '') + '</div><div>نموذج العمل: ' + h(p[4] || '') + '. ' + h(p[5] || '') + '</div>', 'margin:6px 0')).join('');
   if (t === 'challenge') return '<div class="j" style="background:#F7FAFB;border-radius:12px;padding:8px 11px;margin-bottom:6px"><b>الموقف: </b>' + stripHtml(richHtml(s.text)) + '</div>' + (s.task ? '<div class="j">' + stripHtml(richHtml(s.task)) + '</div>' : '');
   if (t === 'teaser') return (s.text ? '<div class="j">' + stripHtml(richHtml(s.text)) + '</div>' : '') + (s.who ? '<div class="j"><i>' + h(s.who) + '</i></div>' : '');
   return intro;
