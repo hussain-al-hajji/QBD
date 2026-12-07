@@ -390,7 +390,7 @@ Views.axisEdit = {
       const nid = 'x' + genId(); data.ts = DB.now(); data.color = Content.axisIds().length % AXIS_COLORS.length; data.scene = 'idea';
       await DB.set('added/axes/' + nid, data); UI.toast('✅ تم إنشاء المحور: أضف تمارينه الآن');
       FormState.axisId = null; Router.go('axisEdit', { id: nid }, { replace: true });
-    } else if (DEF_AXIS[id]) { await DB.set('content/axes/' + id, data); UI.toast('✅ حُفظ التعديل ونُشر حيًا'); FormState.axisId = null; Router.go('admin'); }
+    } else if (DEF_AXIS[id]) { data.slidesSeen = arr(DEF_AXIS[id].slides).map(s => s.title); await DB.set('content/axes/' + id, data); UI.toast('✅ حُفظ التعديل ونُشر حيًا'); FormState.axisId = null; Router.go('admin'); }
     else { const cur = Store.addedAxes[id] || {}; await DB.set('added/axes/' + id, Object.assign({}, cur, data)); UI.toast('✅ حُفظ التعديل ونُشر حيًا'); FormState.axisId = null; Router.go('admin'); }
   }
 };

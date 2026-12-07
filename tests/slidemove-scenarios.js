@@ -82,6 +82,10 @@ const count = async p => { const el = await p.$('.ex-head ~ .live-bar .live-coun
   // رسم شريحة قديمة لا ينتقل إلى شريحة أخرى حملت معرّفها بعد تغيّر المواضع
   R.chartDrift = await T.p.evaluate(() => { const sl = Content.axis('intro').slides.map(s => JSON.parse(JSON.stringify(s))); const c = sl.find(s => s.type === 'careers'); const withChart = sl.find(s => s.type === 'principle' && /من يعمل خلف المتجر/.test(s.title)); c.id = withChart.id; Store.contentAxes.intro = { slides: sl }; const got = Content.axis('intro').slides.find(s => s.type === 'careers').chart; delete Store.contentAxes.intro; return !got; });
   ok('الرسم لا ينتقل إلى شريحة أخرى بسبب تطابق المعرّف', R.chartDrift);
+  // تراكب قديم ينقصه شرائح أُضيفت بعد حفظه: تظهر في أماكنها ولا تتكرر المعرّفات
+  R.stale = await T.p.evaluate(() => { const full = Content.axis('intro').slides.length; const sl = Content.axis('intro').slides.slice(0, 26).map(s => JSON.parse(JSON.stringify(s))); Store.contentAxes.intro = { slides: sl }; const m = Content.axis('intro').slides; const ids = m.map(s => s.id); const r = { full, got: m.length, dup: ids.length !== new Set(ids).size, cover: m[0].type };
+    Store.contentAxes.intro = { slides: sl, slidesSeen: Content.axis('intro').slides.map(s => s.title) }; delete Store.contentAxes.intro; return r; });
+  ok('التراكب القديم يستكمل بالشرائح الجديدة', R.stale.got === R.stale.full && !R.stale.dup && R.stale.cover === 'cover');
   await B.p.evaluate(() => { Router.go('axis', { id: 'u1' }); }); await B.p.waitForTimeout(400);
   ok('المتدرب لا يرى زر «تعديل»', !(await B.p.$('[data-act="slides-edit"]')));
   ok('بلا أخطاء صفحة', ![].concat(T.errs, B.errs).length); ok('بلا اتصال حقيقي', !(T.net.real + B.net.real));

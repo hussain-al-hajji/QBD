@@ -2936,6 +2936,17 @@ const Content = {
   isHidden(id) { return Store.visibility && Store.visibility[id] === false; },
   isEnabled(id) { return !(Store.enabled && Store.enabled[id] === false); },
   color(a) { return AXIS_COLORS[((a && a.color) || 0) % AXIS_COLORS.length]; },
+  // شرائح أُضيفت إلى المحتوى الأصلي بعد حفظ تراكب قديم للمحور: تظهر في مكانها بدل أن يحجبها التراكب
+  mergeNewDefaults(id, def, list, ov) {
+    const have = new Set(list.map(s => s.title)), seen = new Set(arr(ov.slidesSeen)), D = arr(def.slides), out = list.slice(), ids = new Set(out.map(s => s.id));
+    D.forEach((d, k) => {
+      if (have.has(d.title) || seen.has(d.title)) return;
+      const c = Object.assign({}, d); c.id = c.id || id + 'x' + k; if (ids.has(c.id)) c.id += 'n'; ids.add(c.id);
+      let pos = 0; for (let j = k - 1; j >= 0; j--) { const at = out.findIndex(s => s.title === D[j].title); if (at > -1) { pos = at + 1; break; } }
+      out.splice(pos, 0, c); have.add(d.title);
+    });
+    return out;
+  },
   mergeAxis(id) {
     const def = DEF_AXIS[id], added = Store.addedAxes[id];
     if (!def && !added) return null;
@@ -2949,6 +2960,7 @@ const Content = {
       a = Object.assign({ unit: 0, color: 0, icon: 'star', slides: [], highlights: [] }, added, { id, _added: true, _modified: false });
     }
     a.highlights = arr(a.highlights);
+    if (def && Store.contentAxes[id] && Store.contentAxes[id].slides) a.slides = Content.mergeNewDefaults(id, def, arr(a.slides), Store.contentAxes[id]);
     a.slides = arr(a.slides).map((s, i) => { const o = Object.assign({}, s); o.points = arr(o.points); o.items = arr(o.items); if (!o.id) o.id = id + 'x' + i; const dc = DEF_SLIDE_CHART[o.id]; if (dc && dc.title === o.title) o.chart = dc.chart; /* الرسم يلتصق بالشريحة نفسها لا بموضعها */ return o; });
     if (!Admin.ok()) a.slides = a.slides.filter(s => !s.hidden); // الشرائح المخفية لا يراها إلا الأدمن
     a._hidden = Content.isHidden(id); a._disabled = !Content.isEnabled(id);
@@ -2988,7 +3000,7 @@ const Content = {
   async moveSlide(axisId, d) {
     const a = Content.axis(axisId); if (!a) return; const i = UIState.deck[axisId] || 0; const j = i + d; if (j < 0 || j >= a.slides.length || a.slides[i].type === 'cover' || a.slides[j].type === 'cover') return;
     const slides = a.slides.map(s => { const o = JSON.parse(JSON.stringify(s)); delete o.chart; return o; }); [slides[i], slides[j]] = [slides[j], slides[i]];
-    if (DEF_AXIS[axisId]) await DB.set('content/axes/' + axisId + '/slides', slides); else await DB.set('added/axes/' + axisId + '/slides', slides);
+    if (DEF_AXIS[axisId]) { await DB.set('content/axes/' + axisId + '/slides', slides); await DB.set('content/axes/' + axisId + '/slidesSeen', arr(DEF_AXIS[axisId].slides).map(s => s.title)); } else await DB.set('added/axes/' + axisId + '/slides', slides);
     UIState.deck[axisId] = j; SafeLS.set('ec_deck_' + axisId, String(j));
   },
   // ترتيب جديد لكل شرائح الوحدة دفعة واحدة (order: مصفوفة معرّفات). الغلاف يبقى أولًا دائمًا
@@ -2999,7 +3011,7 @@ const Content = {
     const keep = ids.filter(id => del.indexOf(id) < 0 || by[id].type === 'cover');
     const cv = keep.filter(id => by[id].type === 'cover'); const rest = keep.filter(id => by[id].type !== 'cover');
     const slides = cv.concat(rest).map(id => { const o = JSON.parse(JSON.stringify(by[id])); delete o.chart; if (by[id].type !== 'cover' && id in hid) { if (hid[id]) o.hidden = true; else delete o.hidden; } return o; });
-    if (DEF_AXIS[axisId]) await DB.set('content/axes/' + axisId + '/slides', slides); else await DB.set('added/axes/' + axisId + '/slides', slides);
+    if (DEF_AXIS[axisId]) { await DB.set('content/axes/' + axisId + '/slides', slides); await DB.set('content/axes/' + axisId + '/slidesSeen', arr(DEF_AXIS[axisId].slides).map(s => s.title)); } else await DB.set('added/axes/' + axisId + '/slides', slides);
     UIState.deck[axisId] = 0; SafeLS.set('ec_deck_' + axisId, '0'); return true;
   },
   // أنشطة الوحدة في صفحة الأنشطة: كل تمارينها عدا سؤال التحدي الحي (يُفتح من شريحته)
@@ -6229,7 +6241,7 @@ Views.axisEdit = {
       const nid = 'x' + genId(); data.ts = DB.now(); data.color = Content.axisIds().length % AXIS_COLORS.length; data.scene = 'idea';
       await DB.set('added/axes/' + nid, data); UI.toast('✅ تم إنشاء المحور: أضف تمارينه الآن');
       FormState.axisId = null; Router.go('axisEdit', { id: nid }, { replace: true });
-    } else if (DEF_AXIS[id]) { await DB.set('content/axes/' + id, data); UI.toast('✅ حُفظ التعديل ونُشر حيًا'); FormState.axisId = null; Router.go('admin'); }
+    } else if (DEF_AXIS[id]) { data.slidesSeen = arr(DEF_AXIS[id].slides).map(s => s.title); await DB.set('content/axes/' + id, data); UI.toast('✅ حُفظ التعديل ونُشر حيًا'); FormState.axisId = null; Router.go('admin'); }
     else { const cur = Store.addedAxes[id] || {}; await DB.set('added/axes/' + id, Object.assign({}, cur, data)); UI.toast('✅ حُفظ التعديل ونُشر حيًا'); FormState.axisId = null; Router.go('admin'); }
   }
 };
