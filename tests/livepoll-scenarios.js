@@ -20,16 +20,16 @@ const SEED = { users: { u1: { name: 'سارة أحمد', member: 1001, ts: 1 } }
   await p.addInitScript(([d, r]) => { window.__MOCKCFG = { data: d, rules: r }; window.__FB_TEST_CONFIG = { apiKey: 'k', authDomain: 't', projectId: 't', databaseURL: 'https://t.firebaseio.com' };
     localStorage.setItem('qbd:ec_me', JSON.stringify({ uid: 'u1', name: 'سارة أحمد', member: 1001, ts: 1, code: 'ABCDEF' })); localStorage.setItem('__mock_auth', JSON.stringify({ uid: 'u1', isAnonymous: true })); }, [SEED, RULES]);
   // رابط الرمز يفتح المحور على الشريحة المطلوبة
-  await p.goto(U + '#v=axis&id=u1&s=0'); await p.waitForTimeout(1000);
+  await p.goto(U + '#v=axis&id=u1&s=1'); await p.waitForTimeout(1000);
   R.deepLink = await p.evaluate(() => ({ view: Router.cur.view, id: Router.cur.id, idx: UIState.deck.u1 }));
-  ok('رابط الرمز يفتح الشريحة نفسها', R.deepLink.view === 'axis' && R.deepLink.id === 'u1' && R.deepLink.idx === 0);
+  ok('رابط الرمز يفتح الشريحة نفسها', R.deepLink.view === 'axis' && R.deepLink.id === 'u1' && R.deepLink.idx === 1);
   const cur = () => p.evaluate(() => { const s = document.querySelector('[data-deck="u1"] .slide.cur'); const pl = s && s.querySelector('.sk-live-poll');
     return pl ? { opts: pl.querySelectorAll('.sk-lp-opt').length, pcts: [...pl.querySelectorAll('.sk-lp-p')].map(x => x.textContent.trim()), mine: !!pl.querySelector('.sk-lp-opt.sel'), foot: pl.querySelector('.sk-lp-foot').textContent.replace(/\s+/g, ' ').trim(), qr: (s.querySelector('.sk-qr svg') || {}).outerHTML || '' } : null; });
   await p.waitForSelector('[data-deck="u1"] .slide.cur .sk-qr svg', { timeout: 5000 }).catch(() => {});
   R.before = await cur();
   ok('خيارات التصويت داخل الشريحة', R.before && R.before.opts === 4);
   ok('المتدرب لا يرى النسب قبل أن يصوّت', R.before && R.before.pcts.length === 0);
-  ok('رمز QR يحمل رابط الشريحة نفسها', R.before && /v=axis/.test(R.before.qr) && /id=u1/.test(R.before.qr) && /s=0/.test(R.before.qr));
+  ok('رمز QR يحمل رابط الشريحة نفسها', R.before && /v=axis/.test(R.before.qr) && /id=u1/.test(R.before.qr) && /s=1/.test(R.before.qr));
   // التصويت من داخل الشريحة
   await p.click('[data-deck="u1"] .slide.cur .sk-lp-opt[data-v="2"]'); await p.waitForTimeout(500);
   R.saved = await p.evaluate(() => (((__mock.server.posts || {}).u1opq || {}).u1 || {}).answers);
@@ -45,7 +45,7 @@ const SEED = { users: { u1: { name: 'سارة أحمد', member: 1001, ts: 1 } }
   ok('التحديث لا يخرج من ملء الشاشة', !R.fs || R.fsAfter);
   // الزائر يرى النتائج ولا يصوّت
   const g = await ctx.newPage(); g.on('pageerror', e => errs.push(e.message));
-  await g.goto(U + '#v=axis&id=u1&s=0'); await g.waitForTimeout(900); await g.evaluate(() => { Me.setGuest(); App.render(); }); await g.waitForTimeout(400);
+  await g.goto(U + '#v=axis&id=u1&s=1'); await g.waitForTimeout(900); await g.evaluate(() => { Me.setGuest(); App.render(); }); await g.waitForTimeout(400);
   R.guest = await g.evaluate(() => { const s = document.querySelector('[data-deck="u1"] .slide.cur'); return s ? { pcts: s.querySelectorAll('.sk-lp-p').length, disabled: [...s.querySelectorAll('.sk-lp-opt')].every(x => x.disabled) } : null; });
   ok('الزائر يرى النسب والخيارات معطلة', R.guest && R.guest.pcts === 4 && R.guest.disabled);
   ok('بلا أخطاء صفحة', !errs.length); ok('بلا اتصال حقيقي', !real);
