@@ -46,7 +46,7 @@ const UNIT_IDS = [1, 2, 3, 4, 5, 6, 7];
 // مستويات المحتوى داخل كل وحدة: من التأسيس إلى التوسع
 const DAY_NAMES = {1:'اليوم الأول',2:'اليوم الثاني'};
 const SLIDE_LEVELS = {1:'التأسيس والاستكشاف',2:'التطوير والتحسين',3:'التوسع: قطر والخليج والعالم'};
-const SLIDE_TYPES = {opening:'افتتاحية',hook:'افتتاحية بالأرقام',principle:'مبدأ علمي',framework:'إطار عمل',journey:'مسار ورحلة',numbers:'أرقام تهمّك',myth:'خرافة أم حقيقة',scenario:'موقف وقرار',versus:'قبل وبعد',examples:'أمثلة',tools:'أدوات',mistakes:'أخطاء وتصحيحات',checklist:'قائمة تحقق',summary:'خلاصة',decide:'قرارك حسب موقعك',careers:'تخصصات القطاع',ideas:'أفكار مشاريع',challenge:'تحدي الافتتاح',teaser:'تمهيد'};
+const SLIDE_TYPES = {opening:'افتتاحية',hook:'افتتاحية بالأرقام',principle:'مبدأ علمي',framework:'إطار عمل',journey:'مسار ورحلة',numbers:'أرقام تهمّك',myth:'خرافة أم حقيقة',scenario:'موقف وقرار',versus:'قبل وبعد',examples:'أمثلة',tools:'أدوات',mistakes:'أخطاء وتصحيحات',checklist:'قائمة تحقق',summary:'خلاصة',decide:'قرارك حسب موقعك',careers:'تخصصات القطاع',ideas:'أفكار مشاريع',cover:'غلاف الوحدة',challenge:'تحدي الافتتاح',teaser:'تمهيد'};
 const FORMATS = {text:'نصية حرة',mcq:'اختيار من متعدد',truefalse:'صح أم خطأ',fillblank:'إكمال الفراغ',comparePairs:'مقارنة نقيضين',sim:'محاكاة تفاعلية'};
 const FORMAT_MODE = {mcq:'individual',truefalse:'individual',fillblank:'group',comparePairs:'group'};
 

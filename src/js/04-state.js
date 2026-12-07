@@ -138,10 +138,19 @@ const Content = {
   applyOrder(ids, key) { const saved = arr((Store.exOrder || {})[key]).filter(id => ids.indexOf(id) > -1); return saved.concat(ids.filter(id => saved.indexOf(id) === -1)); },
   // تحريك شريحة داخل المحور (للأدمن): يحفظ ترتيب الشرائح كاملًا في تراكب المحور دون المساس بمعرّفاتها أو ملاحظاتها
   async moveSlide(axisId, d) {
-    const a = Content.axis(axisId); if (!a) return; const i = UIState.deck[axisId] || 0; const j = i + d; if (j < 0 || j >= a.slides.length) return;
+    const a = Content.axis(axisId); if (!a) return; const i = UIState.deck[axisId] || 0; const j = i + d; if (j < 0 || j >= a.slides.length || a.slides[i].type === 'cover' || a.slides[j].type === 'cover') return;
     const slides = a.slides.map(s => { const o = JSON.parse(JSON.stringify(s)); delete o.chart; return o; }); [slides[i], slides[j]] = [slides[j], slides[i]];
     if (DEF_AXIS[axisId]) await DB.set('content/axes/' + axisId + '/slides', slides); else await DB.set('added/axes/' + axisId + '/slides', slides);
     UIState.deck[axisId] = j; SafeLS.set('ec_deck_' + axisId, String(j));
+  },
+  // ترتيب جديد لكل شرائح الوحدة دفعة واحدة (order: مصفوفة معرّفات). الغلاف يبقى أولًا دائمًا
+  async setSlideOrder(axisId, order) {
+    const a = Content.axis(axisId); if (!a) return false; const by = {}; a.slides.forEach(s => { by[s.id] = s; });
+    const ids = order.filter(id => by[id]); a.slides.forEach(s => { if (ids.indexOf(s.id) < 0) ids.push(s.id); });
+    const cv = ids.filter(id => by[id].type === 'cover'); const rest = ids.filter(id => by[id].type !== 'cover');
+    const slides = cv.concat(rest).map(id => { const o = JSON.parse(JSON.stringify(by[id])); delete o.chart; return o; });
+    if (DEF_AXIS[axisId]) await DB.set('content/axes/' + axisId + '/slides', slides); else await DB.set('added/axes/' + axisId + '/slides', slides);
+    UIState.deck[axisId] = 0; SafeLS.set('ec_deck_' + axisId, '0'); return true;
   },
   // أنشطة الوحدة في صفحة الأنشطة: كل تمارينها عدا سؤال التحدي الحي (يُفتح من شريحته)
   unitActs(axisId, o = {}) { return Content.exercisesOf(axisId, o).filter(e => !/opq$/.test(e.id)); },

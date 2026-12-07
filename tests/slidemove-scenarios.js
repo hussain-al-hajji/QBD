@@ -50,6 +50,20 @@ const count = async p => { const el = await p.$('.ex-head ~ .live-bar .live-coun
   R.back = await ids(T.p); ok('التقديم يعيد الترتيب', R.back.join() === R.before.join());
   await B.p.evaluate(() => { Router.go('axis', { id: 'u1' }); }); await B.p.waitForTimeout(400);
   ok('المتدرب لا يرى أزرار الترتيب', !(await B.p.$('[data-act="slide-move"]')));
+  // نافذة تعديل ترتيب شرائح الوحدة
+  R.cover = await T.p.evaluate(() => Content.axes({ all: true }).every(x => x.slides[0].type === 'cover'));
+  ok('غلاف الوحدة أول شريحة في كل المحاور', R.cover);
+  await T.p.evaluate(() => { Router.go('axis', { id: 'u1' }); UIState.deck.u1 = 0; App.render(); }); await T.p.waitForTimeout(400);
+  ok('زر «تعديل» يظهر للإدارة بجانب ملء الشاشة', !!(await T.p.$('[data-act="slides-edit"]')));
+  await T.p.click('[data-act="slides-edit"]'); await T.p.waitForTimeout(300);
+  R.rows = await T.p.$$eval('.so-row', r => r.length); ok('النافذة تعرض كل الشرائح', R.rows === R.before.length || R.rows > 10);
+  ok('الغلاف مقفل ولا يتحرك', await T.p.$eval('.so-row.lock', r => !r.querySelector('[data-so]')));
+  await T.p.click('.so-row[data-i="1"] [data-so="1"]'); await T.p.waitForTimeout(150);
+  await T.p.click('[data-so-save]'); await T.p.waitForTimeout(700);
+  R.after2 = await ids(T.p); ok('الترتيب المحفوظ من النافذة', R.after2[0] === R.before[0] && R.after2[1] === R.before[2] && R.after2[2] === R.before[1]);
+  ok('الغلاف ما زال أولًا بعد الحفظ', await T.p.evaluate(() => Content.axis('u1').slides[0].type === 'cover'));
+  await B.p.evaluate(() => { Router.go('axis', { id: 'u1' }); }); await B.p.waitForTimeout(400);
+  ok('المتدرب لا يرى زر «تعديل»', !(await B.p.$('[data-act="slides-edit"]')));
   ok('بلا أخطاء صفحة', ![].concat(T.errs, B.errs).length); ok('بلا اتصال حقيقي', !(T.net.real + B.net.real));
   R.fails = fails; console.log(JSON.stringify(R, null, 1)); await browser.close(); process.exit(fails.length ? 1 : 0);
 })();

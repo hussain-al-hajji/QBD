@@ -303,7 +303,8 @@ function slideEditorHtml(s, i, n) {
   let f = '<div class="slide-editor" data-se="' + i + '"><div class="se-head"><span class="pill num">' + (i + 1) + '</span><select data-sf="type" style="border:1px solid var(--line);border-radius:10px;padding:6px">' + Object.keys(SLIDE_TYPES).map(x => '<option value="' + x + '" ' + (x === t ? 'selected' : '') + '>' + SLIDE_TYPES[x] + '</option>').join('') + '</select><span class="grow"></span>' +
     '<button type="button" class="btn btn-ghost btn-xs" data-act="se-up" data-i="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button><button type="button" class="btn btn-ghost btn-xs" data-act="se-down" data-i="' + i + '" ' + (i === n - 1 ? 'disabled' : '') + '>↓</button><button type="button" class="btn btn-danger btn-xs" data-act="se-del" data-i="' + i + '">🗑 حذف الشريحة</button></div>' +
     '<div class="field"><label>عنوان الشريحة</label><input data-sf="title" value="' + h(s.title || '') + '"></div>';
-  if (t === 'challenge' || t === 'teaser') f += '<div class="notice" style="margin-top:0">🔒 محتوى هذه الشريحة يُدار من الملف src/content/openers.json، ويمكن هنا تعديل العنوان وملاحظة المدرب فقط.</div>';
+  if (t === 'cover') f += '<div class="notice" style="margin-top:0">🔒 غلاف الوحدة يُبنى من عنوان الوحدة ونبذتها وأبرز محتواها، ويمكن هنا تعديل العنوان وملاحظة المدرب فقط.</div>';
+  else if (t === 'challenge' || t === 'teaser') f += '<div class="notice" style="margin-top:0">🔒 محتوى هذه الشريحة يُدار من الملف src/content/openers.json، ويمكن هنا تعديل العنوان وملاحظة المدرب فقط.</div>';
   else if (t === 'opening' || t === 'summary') f += '<div class="field"><label>النص الرئيسي</label>' + RTE.html(k + 'text', s.text) + '</div><div class="field"><label>قاعدة تذكّرها</label>' + RTE.html(k + 'rule', s.rule) + '</div>';
   else if (t === 'principle') f += '<div class="field"><label>مقدمة المبدأ العلمي</label>' + RTE.html(k + 'intro', s.intro) + '</div><div class="field"><label>النقاط (سطر لكل نقطة)</label><textarea data-sf="points" rows="5">' + h(arr(s.points).join('\n')) + '</textarea><span class="help">المصطلح قبل «:» أو «—» يُبرز تلقائيًا.</span></div><div class="field"><label>جملة الربط / الرسالة</label>' + RTE.html(k + 'rule', s.rule) + '</div>';
   else if (SK_TYPES.indexOf(t) > -1) {
@@ -329,7 +330,7 @@ function collectSlides(root) {
     const i = +box.getAttribute('data-se'); const k = 's' + i; const old = FormState.slides[i] || {};
     const g = n => { const el = $('[data-sf="' + n + '"]', box); return el ? el.value : ''; };
     const t = g('type') || old.type; const s = { id: old.id || genId('sl'), type: t, title: g('title').trim() };
-    if (t === 'challenge' || t === 'teaser') { Object.keys(old).forEach(x => { if (x !== 'title' && x !== 'note') s[x] = old[x]; }); }
+    if (t === 'challenge' || t === 'teaser' || t === 'cover') { Object.keys(old).forEach(x => { if (x !== 'title' && x !== 'note') s[x] = old[x]; }); }
     else if (t === 'opening' || t === 'summary') { s.text = RTE.val(box, k + 'text'); s.rule = RTE.val(box, k + 'rule'); }
     else if (t === 'principle') { s.intro = RTE.val(box, k + 'intro'); s.points = g('points').split('\n').map(x => x.trim()).filter(Boolean); s.rule = RTE.val(box, k + 'rule'); }
     else if (SK_TYPES.indexOf(t) > -1) {
@@ -685,5 +686,28 @@ const Trash = {
   async restore(kind, id) {
     try { await DB.remove('removed/' + kind + '/' + id); } catch (e) { return; }
     UI.toast('استُرجع «' + ((kind === 'axes' ? DEF_AXIS[id] : DEF_EX[id]) || {}).title + '»'); Trash.refresh(); App.render();
+  }
+};
+
+// ---------- تعديل ترتيب شرائح الوحدة (للأدمن): نافذة بقائمة تُسحب أو تُحرَّك بالأسهم، والغلاف ثابت في المقدمة ----------
+const SlideOrder = {
+  open(axisId) {
+    const a = Content.axis(axisId); if (!a) return; let ord = a.slides.map(s => ({ id: s.id, t: s.title || '', k: SLIDE_TYPES[s.type] || '', lock: s.type === 'cover' }));
+    const m = UI.modal('<h3>ترتيب شرائح الوحدة</h3><div class="muted" style="font-size:.9rem">حرّك الشرائح بالأسهم أو اسحبها، ثم اضغط «حفظ الترتيب». غلاف الوحدة يبقى أول شريحة.</div><ul class="so-list"></ul><div class="actions"><button class="btn btn-primary" data-so-save>حفظ الترتيب</button><button class="btn btn-ghost" data-so-cancel>إلغاء</button></div>');
+    const ul = $('.so-list', m.el); let dragI = null;
+    const first = () => ord.findIndex(x => !x.lock);
+    const draw = () => {
+      ul.innerHTML = ord.map((x, i) => '<li class="so-row' + (x.lock ? ' lock' : '') + '" data-i="' + i + '"' + (x.lock ? '' : ' draggable="true"') + '><span class="so-h" aria-hidden="true">' + (x.lock ? '🔒' : '⠿') + '</span><span class="so-n num">' + (i + 1) + '</span><span class="so-t">' + h(x.t) + '</span><span class="so-k">' + h(x.k) + '</span>' +
+        (x.lock ? '' : '<button type="button" class="btn btn-ghost btn-xs" data-so="-1" ' + (i <= first() ? 'disabled' : '') + ' title="تقديم">↑</button><button type="button" class="btn btn-ghost btn-xs" data-so="1" ' + (i >= ord.length - 1 ? 'disabled' : '') + ' title="تأخير">↓</button>') + '</li>').join('');
+    };
+    const mv = (i, j) => { if (j < first() || j >= ord.length || i === j) return; const [x] = ord.splice(i, 1); ord.splice(j, 0, x); draw(); };
+    ul.addEventListener('click', e => { const b = e.target.closest('[data-so]'); if (!b) return; const i = +b.closest('.so-row').getAttribute('data-i'); mv(i, i + +b.getAttribute('data-so')); });
+    ul.addEventListener('dragstart', e => { const r = e.target.closest('.so-row'); if (!r) return; dragI = +r.getAttribute('data-i'); r.classList.add('drag'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragI)); } catch (x) {} });
+    ul.addEventListener('dragover', e => { if (dragI != null) e.preventDefault(); });
+    ul.addEventListener('drop', e => { e.preventDefault(); const r = e.target.closest('.so-row'); if (r && dragI != null) mv(dragI, +r.getAttribute('data-i')); dragI = null; });
+    ul.addEventListener('dragend', () => { dragI = null; $$('.so-row.drag', ul).forEach(r => r.classList.remove('drag')); });
+    $('[data-so-cancel]', m.el).onclick = () => m.close();
+    $('[data-so-save]', m.el).onclick = async () => { await Content.setSlideOrder(axisId, ord.map(x => x.id)); m.close(); UI.toast('تم حفظ ترتيب الشرائح'); };
+    draw();
   }
 };

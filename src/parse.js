@@ -222,6 +222,20 @@ function injectOpeners(data, dir) {
   if (errs.length) throw new Error('openers: ' + errs.length + ' مشكلة\n - ' + errs.join('\n - '));
 }
 
+// ---- غلاف كل وحدة: الشريحة الأولى، من بيانات المحور نفسها (العنوان والنبذة وأبرز المحتوى) ----
+function injectCovers(data) {
+  data.axes.forEach(a => {
+    if (a.slides.some(s => s.type === 'cover')) return;
+    const brief = String(a.desc || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const list = (a.highlights || []).slice(0, 5);
+    const label = a.unit === 0 ? 'مقدمة تمهيدية' : 'الوحدة ' + a.unit;
+    const dur = String(a.duration || '').trim();
+    const cv = { id: a.id + 'cv', type: 'cover', title: a.title, intro: brief, items: list, kicker: label, day: a.day || 0, time: dur, points: [] };
+    cv.note = 'افتتح الوحدة بعنوانها: اقرأ النبذة ثم المحاور الرئيسية بسرعة، وقل للقاعة ما الذي سيخرجون به.' + (a.outcome ? ' مخرج الوحدة: ' + a.outcome : '');
+    delete cv.points; a.slides.unshift(cv);
+  });
+}
+
 // ---- منع التكرار: رسم يعيد نقاط الشريحة نفسها يُستبدل بشكل يحمل النقاط كاملة مرة واحدة ----
 const SHAPE_OF = { steps: 'path', flow: 'path', vflow: 'path', journey: 'path', timeline: 'path', cycle: 'cycle', hub: 'hub', funnel: 'funnel', pyramid: 'funnel', equation: 'eq' };
 const normW = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/[ً-ْ]/g, '').replace(/[أإآ]/g, 'ا').split(/[^ء-يa-zA-Z0-9]+/).filter(w => w.length >= 3).map(w => w.replace(/^(وال|بال|فال|ال|و)/, ''));
@@ -250,6 +264,7 @@ function parseAll(dir) {
   finalize(data);
   if (fs.existsSync(path.join(dir, 'notes.txt'))) parseNotes(fs.readFileSync(path.join(dir, 'notes.txt'), 'utf8'), data);
   injectOpeners(data, dir);
+  injectCovers(data);
   shapeSlides(data);
   return data;
 }

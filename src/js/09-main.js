@@ -553,6 +553,7 @@ document.addEventListener('click', async ev => {
     case 'lp-save': { const k = t.getAttribute('data-k'); const o = {}; ['kicker', 'title', 'sub', 'cta', 'cta2', 'items'].forEach(f => { const el = document.getElementById('lp_' + k + '_' + f); if (el) o[f] = el.value.trim(); }); await DB.set('site/landing/' + k, o); UI.toast('✅ حُفظ قسم «' + LANDING_NAMES[k] + '»'); break; }
     case 'lp-reset': { const k = t.getAttribute('data-k'); if (await UI.confirm('استرجاع النصوص الافتراضية لقسم «' + LANDING_NAMES[k] + '»؟', { ok: 'استرجاع' })) { DB.remove('site/landing/' + k); $$('[data-keep^="lp-' + k + '-"]').forEach(el => el.removeAttribute('data-keep')); } break; }
     case 'home-layout': DB.set('site/homeLayout', t.getAttribute('data-v')); UI.toast(t.getAttribute('data-v') === 'classic' ? 'عادت الرئيسية إلى التخطيط الطويل' : 'فُعّل تخطيط القائمة الجانبية'); break;
+    case 'slides-edit': { if (Admin.ok()) SlideOrder.open(id); break; }
     case 'slide-move': { await Content.moveSlide(id, +t.getAttribute('data-d')); UI.toast('تم تغيير ترتيب الشريحة'); break; }
     case 'go-acts': { UIState.homeSec = 'activities'; SafeLS.set('ec_home_sec', 'activities'); Router.go('home'); const id = 'acts-' + t.getAttribute('data-id'); setTimeout(() => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); break; }
     case 'home-sec': case 'acc-sec': {

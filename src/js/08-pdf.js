@@ -124,6 +124,7 @@ function pdfSkBody(s, t, col) {
   if (t === 'decide') return intro + its.map(p => card('<b>' + h(p[0]) + '</b><div>' + h(p[1] || '') + '</div>' + (p[2] ? '<div style="color:#4A5470;font-size:.9em">مخرجك: ' + h(p[2]) + '</div>' : ''), 'margin:6px 0')).join('');
   if (t === 'careers') return intro + its.map(p => card('<b>' + h(p[0]) + '</b> (' + h(p[1] || '') + ')<div>المهارات: ' + h(p[2] || '') + '</div><div>الأدوات: ' + h(p[3] || '') + '</div><div>تنمية ذاتية: ' + h(p[4] || '') + '</div><div>الموقع والمسار: ' + h(p[5] || '') + '</div>', 'margin:6px 0')).join('');
   if (t === 'ideas') return intro + its.map(p => card('<b>' + h(p[0]) + '</b> (' + h(p[1] || '') + ')<div>الحاجة: ' + h(p[2] || '') + '</div><div>الحل: ' + h(p[3] || '') + '</div><div>كيف تبدأ: ' + h(p[4] || '') + '</div>' + (p[5] ? '<div>انتبه: ' + h(p[5]) + '</div>' : ''), 'margin:6px 0')).join('');
+  if (t === 'cover') return (s.intro ? '<div class="j">' + h(s.intro) + '</div>' : '') + its.map(p => '<div class="j">• ' + h(p[0]) + '</div>').join('');
   if (t === 'challenge') return '<div class="j" style="background:#F7FAFB;border-radius:12px;padding:8px 11px;margin-bottom:6px"><b>الموقف: </b>' + stripHtml(richHtml(s.text)) + '</div>' + (s.task ? '<div class="j">' + stripHtml(richHtml(s.task)) + '</div>' : '');
   if (t === 'teaser') return (s.text ? '<div class="j">' + stripHtml(richHtml(s.text)) + '</div>' : '') + (s.who ? '<div class="j"><i>' + h(s.who) + '</i></div>' : '');
   return intro;
