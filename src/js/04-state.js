@@ -40,7 +40,7 @@ const DEFAULT_PDF = { enabled: true, coverTitle: '', coverSub: 'الملف ال�
 const DEF_AXIS = {}; COURSE.axes.forEach(a => { DEF_AXIS[a.id] = a; });
 const DEF_EX = {}; COURSE.axes.forEach(a => a.exercises.forEach(e => { DEF_EX[e.id] = e; })); COURSE.activities.forEach(e => { DEF_EX[e.id] = e; }); DEF_EX[COURSE.survey.id] = COURSE.survey;
 const SURVEY_ID = COURSE.survey.id;
-const DEF_SLIDE_CHART = {}; COURSE.axes.forEach(a => a.slides.forEach(s => { if (s.chart) DEF_SLIDE_CHART[s.id] = s.chart; }));
+const DEF_SLIDE_CHART = {}; COURSE.axes.forEach(a => a.slides.forEach(s => { if (s.chart) DEF_SLIDE_CHART[s.id] = { chart: s.chart, title: s.title }; }));
 
 const Content = {
   site() { return Object.assign({}, DEFAULT_SITE, Store.site.home || {}); },
@@ -102,7 +102,7 @@ const Content = {
       a = Object.assign({ unit: 0, color: 0, icon: 'star', slides: [], highlights: [] }, added, { id, _added: true, _modified: false });
     }
     a.highlights = arr(a.highlights);
-    a.slides = arr(a.slides).map((s, i) => { const o = Object.assign({}, s); o.points = arr(o.points); o.items = arr(o.items); if (!o.id) o.id = id + 'x' + i; if (DEF_SLIDE_CHART[o.id]) o.chart = DEF_SLIDE_CHART[o.id]; return o; });
+    a.slides = arr(a.slides).map((s, i) => { const o = Object.assign({}, s); o.points = arr(o.points); o.items = arr(o.items); if (!o.id) o.id = id + 'x' + i; const dc = DEF_SLIDE_CHART[o.id]; if (dc && dc.title === o.title) o.chart = dc.chart; /* الرسم يلتصق بالشريحة نفسها لا بموضعها */ return o; });
     if (!Admin.ok()) a.slides = a.slides.filter(s => !s.hidden); // الشرائح المخفية لا يراها إلا الأدمن
     a._hidden = Content.isHidden(id); a._disabled = !Content.isEnabled(id);
     return a;

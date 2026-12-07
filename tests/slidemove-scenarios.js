@@ -79,6 +79,9 @@ const count = async p => { const el = await p.$('.ex-head ~ .live-bar .live-coun
   await T.p.click('[data-act="slides-edit"]'); await T.p.waitForTimeout(300);
   await T.p.click('.so-row[data-i="3"] [data-so-hide]'); await T.p.click('[data-so-save]'); await T.p.waitForTimeout(800);
   R.trn2 = await B.p.evaluate(() => Content.axis('u1').slides.map(s => s.id)); ok('إعادة الإظهار تعيدها للمتدرب', R.trn2.indexOf(hid) > -1);
+  // رسم شريحة قديمة لا ينتقل إلى شريحة أخرى حملت معرّفها بعد تغيّر المواضع
+  R.chartDrift = await T.p.evaluate(() => { const sl = Content.axis('intro').slides.map(s => JSON.parse(JSON.stringify(s))); const c = sl.find(s => s.type === 'careers'); const withChart = sl.find(s => s.type === 'principle' && /من يعمل خلف المتجر/.test(s.title)); c.id = withChart.id; Store.contentAxes.intro = { slides: sl }; const got = Content.axis('intro').slides.find(s => s.type === 'careers').chart; delete Store.contentAxes.intro; return !got; });
+  ok('الرسم لا ينتقل إلى شريحة أخرى بسبب تطابق المعرّف', R.chartDrift);
   await B.p.evaluate(() => { Router.go('axis', { id: 'u1' }); }); await B.p.waitForTimeout(400);
   ok('المتدرب لا يرى زر «تعديل»', !(await B.p.$('[data-act="slides-edit"]')));
   ok('بلا أخطاء صفحة', ![].concat(T.errs, B.errs).length); ok('بلا اتصال حقيقي', !(T.net.real + B.net.real));
