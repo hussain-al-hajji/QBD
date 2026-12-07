@@ -60,7 +60,7 @@ const SlideKit = {
   careers(s) {
     const its = arr(s.items).map(SlideKit.parts); const chips = (t, cls) => String(t || '').split(/[،,]/).map(x => x.trim()).filter(Boolean).map(x => '<i class="' + cls + '">' + h(x) + '</i>').join('');
     const kindCls = { 'يُدرَس': 'k-study', 'بالممارسة': 'k-practice', 'الاثنان': 'k-both' };
-    return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-cr">' + its.map((p, k) => '<article class="sk-cr-card" style="--i:' + k + '"><header><h3>' + h(p[0]) + '</h3><span class="sk-cr-kind ' + (kindCls[p[1]] || '') + '">' + h(p[1] || '') + '</span></header>' +
+    return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-cr">' + its.map((p, k) => '<article class="sk-cr-card" style="--i:' + k + '"><header><h3>' + h(p[0]) + '</h3>' + (p[1] && p[1] !== 'الاثنان' ? '<span class="sk-cr-kind ' + (kindCls[p[1]] || '') + '">' + h(p[1]) + '</span>' : '') + '</header>' +
       '<div class="sk-cr-row"><em>المهارات</em><div class="sk-cr-chips">' + chips(p[2], 'sk') + '</div></div>' +
       '<div class="sk-cr-row"><em>أبرز الأدوات</em><div class="sk-cr-chips">' + chips(p[3], 'tl notranslate') + '</div></div>' +
       '<div class="sk-cr-row"><em>تنمية ذاتية</em><p>' + h(p[4] || '') + '</p></div>' +
