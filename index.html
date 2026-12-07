@@ -3870,10 +3870,12 @@ Views.story = {
 
 // ============ التقييم القبلي والبعدي ============
 Views.assess = {
+  after(root) { LivePoll.qr(root); },
   html() {
     const ph = Router.cur.id === 'post' ? 'post' : 'pre'; const A = Content.assess(); const n = A.items.length; const cfg = Assess.cfg();
     const lbl = ph === 'pre' ? 'التقييم القبلي' : 'التقييم البعدي';
     let out = Layout.crumbs('<span class="crumb-tag">' + lbl + '</span>') + '<div class="ex-head"><div class="ico">' + (ph === 'pre' ? '🧭' : '🏁') + '</div><div><h1>' + lbl + '</h1><div class="row" style="margin-top:4px"><span class="pill">👤 فردي</span><span class="pill"><span class="num">' + n + '</span> أسئلة</span><span class="pill">' + (Assess.isOpen(ph) ? '🟢 متاح' : '🔒 مغلق') + '</span></div></div></div>';
+    out += '<div class="ex-qr"><div class="sk-qr" data-qr="' + h(location.origin + location.pathname + buildHash({ v: 'assess', id: ph })) + '" aria-label="رمز الدخول إلى ' + lbl + '"></div><div><b>افتح ' + lbl + ' من جوالك</b><span>امسح الرمز ليفتح التقييم مباشرة. سجّل دخولك أولًا إن طُلب منك.</span></div></div>';
     out += '<div class="ex-block scenario"><div class="lbl">📋 ' + h(A.title || '') + '</div>' + richHtml(A.intro) + '</div>';
     const r = Me.uid() ? Assess.rec(ph, Me.uid()) : null;
     if (r && r.done) {

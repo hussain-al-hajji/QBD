@@ -21,9 +21,12 @@ const seed = () => ({ admins: { adm1: true }, users: { u1: { name: 'سارة', m
       return p.evaluate(() => [...document.querySelectorAll('.q-card')].map(q => ({ q: q.querySelector('.qt span:last-child').textContent.trim(), opts: [...q.querySelectorAll('.opt')].map(o => o.textContent.replace(/\s+/g, ' ').trim()) }))); };
     const pre = await page('pre'), post = await page('post');
     const note = await p.evaluate(() => /نفسها التي أجبت عنها/.test(document.getElementById('app').innerText));
-    await c.close(); return { pre, post, note };
+    const qr = await p.evaluate(() => { const o = {}; const read = ph => { UIState.draft = {}; Router.go('assess', { id: ph }); return new Promise(r => setTimeout(() => { const b = document.querySelector('.ex-qr .sk-qr'); r(b ? b.getAttribute('data-qr') : null); }, 250)); }; return read('pre').then(x => { o.pre = x; return read('post'); }).then(x => { o.post = x; return o; }); });
+    await c.close(); return { pre, post, note, qr };
   }
   const a = await trainee('u1', 'سارة', 'ABCDEF'), b2 = await trainee('u2', 'علي', 'GHJKLM');
+  ok('باركود في صفحة القبلي يفتحها مباشرة', !!(a.qr.pre && /v=assess/.test(a.qr.pre) && /id=pre/.test(a.qr.pre)));
+  ok('باركود في صفحة البعدي يفتحها مباشرة', !!(a.qr.post && /v=assess/.test(a.qr.post) && /id=post/.test(a.qr.post)));
   R.counts = { pre: a.pre.length, post: a.post.length };
   ok('عشرة أسئلة في كل اختبار', a.pre.length === 10 && a.post.length === 10);
   ok('القبلي والبعدي: الأسئلة نفسها بالترتيب نفسه', JSON.stringify(a.pre.map(x => x.q)) === JSON.stringify(a.post.map(x => x.q)));
