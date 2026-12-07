@@ -1616,6 +1616,7 @@ html .pr-qr .pr-empty{color:#1C2340}
 @media (prefers-reduced-motion:reduce){.ps-it,.ps-fl{animation:none}}
 /* بطاقات بأرقام كبيرة */
 .ps-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:6px 0 10px}
+.ps-tiles[style*="--n:6"]{grid-template-columns:repeat(3,1fr)}@media(max-width:700px){.ps-tiles[style*="--n:6"]{grid-template-columns:1fr}}
 .ps-h{display:flex;align-items:center;gap:10px}
 .ps-h .ps-n{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:14px;background:var(--acd,var(--ink));color:#fff;box-shadow:0 6px 14px -8px var(--acd,#333)}
 .ps-tiles .ps-it{border-top:4px solid var(--ac)}
