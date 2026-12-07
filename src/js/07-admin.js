@@ -692,22 +692,30 @@ const Trash = {
 // ---------- تعديل ترتيب شرائح الوحدة (للأدمن): نافذة بقائمة تُسحب أو تُحرَّك بالأسهم، والغلاف ثابت في المقدمة ----------
 const SlideOrder = {
   open(axisId) {
-    const a = Content.axis(axisId); if (!a) return; let ord = a.slides.map(s => ({ id: s.id, t: s.title || '', k: SLIDE_TYPES[s.type] || '', lock: s.type === 'cover' }));
-    const m = UI.modal('<h3>ترتيب شرائح الوحدة</h3><div class="muted" style="font-size:.9rem">حرّك الشرائح بالأسهم أو اسحبها، ثم اضغط «حفظ الترتيب». غلاف الوحدة يبقى أول شريحة.</div><ul class="so-list"></ul><div class="actions"><button class="btn btn-primary" data-so-save>حفظ الترتيب</button><button class="btn btn-ghost" data-so-cancel>إلغاء</button></div>');
+    const a = Content.axis(axisId); if (!a) return; let ord = a.slides.map(s => ({ id: s.id, t: s.title || '', k: SLIDE_TYPES[s.type] || '', lock: s.type === 'cover', hid: !!s.hidden, del: false }));
+    const m = UI.modal('<h3>تعديل شرائح الوحدة</h3><div class="muted" style="font-size:.9rem">حرّك الشرائح بالأسهم أو اسحبها. الإخفاء يحجب الشريحة عن المتدربين وتبقى لك. الحذف يُنفَّذ عند الحفظ. غلاف الوحدة ثابت في المقدمة.</div><ul class="so-list"></ul><div class="actions"><button class="btn btn-primary" data-so-save>حفظ التعديلات</button><button class="btn btn-ghost" data-so-cancel>إلغاء</button></div>');
     const ul = $('.so-list', m.el); let dragI = null;
     const first = () => ord.findIndex(x => !x.lock);
     const draw = () => {
-      ul.innerHTML = ord.map((x, i) => '<li class="so-row' + (x.lock ? ' lock' : '') + '" data-i="' + i + '"' + (x.lock ? '' : ' draggable="true"') + '><span class="so-h" aria-hidden="true">' + (x.lock ? '🔒' : '⠿') + '</span><span class="so-n num">' + (i + 1) + '</span><span class="so-t">' + h(x.t) + '</span><span class="so-k">' + h(x.k) + '</span>' +
-        (x.lock ? '' : '<button type="button" class="btn btn-ghost btn-xs" data-so="-1" ' + (i <= first() ? 'disabled' : '') + ' title="تقديم">↑</button><button type="button" class="btn btn-ghost btn-xs" data-so="1" ' + (i >= ord.length - 1 ? 'disabled' : '') + ' title="تأخير">↓</button>') + '</li>').join('');
+      ul.innerHTML = ord.map((x, i) => '<li class="so-row' + (x.lock ? ' lock' : '') + (x.hid ? ' off' : '') + (x.del ? ' del' : '') + '" data-i="' + i + '"' + (x.lock || x.del ? '' : ' draggable="true"') + '><span class="so-h" aria-hidden="true">' + (x.lock ? '🔒' : '⠿') + '</span><span class="so-n num">' + (i + 1) + '</span><span class="so-t">' + h(x.t) + '</span><span class="so-k">' + (x.del ? 'ستُحذف' : x.hid ? 'مخفية' : h(x.k)) + '</span>' +
+        (x.lock ? '' : '<button type="button" class="btn btn-ghost btn-xs" data-so="-1" ' + (x.del || i <= first() ? 'disabled' : '') + ' title="تقديم">↑</button><button type="button" class="btn btn-ghost btn-xs" data-so="1" ' + (x.del || i >= ord.length - 1 ? 'disabled' : '') + ' title="تأخير">↓</button>' +
+          '<button type="button" class="btn btn-ghost btn-xs" data-so-hide ' + (x.del ? 'disabled' : '') + ' title="' + (x.hid ? 'إظهار للمتدربين' : 'إخفاء عن المتدربين') + '">' + (x.hid ? 'إظهار' : 'إخفاء') + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-xs so-x" data-so-del title="' + (x.del ? 'تراجع عن الحذف' : 'حذف الشريحة') + '">' + (x.del ? 'تراجع' : 'حذف') + '</button>') + '</li>').join('');
     };
     const mv = (i, j) => { if (j < first() || j >= ord.length || i === j) return; const [x] = ord.splice(i, 1); ord.splice(j, 0, x); draw(); };
-    ul.addEventListener('click', e => { const b = e.target.closest('[data-so]'); if (!b) return; const i = +b.closest('.so-row').getAttribute('data-i'); mv(i, i + +b.getAttribute('data-so')); });
+    ul.addEventListener('click', e => { const r = e.target.closest('.so-row'); if (!r) return; const i = +r.getAttribute('data-i'); const b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-so')) mv(i, i + +b.getAttribute('data-so')); else if (b.hasAttribute('data-so-hide')) { ord[i].hid = !ord[i].hid; draw(); } else if (b.hasAttribute('data-so-del')) { ord[i].del = !ord[i].del; draw(); } });
     ul.addEventListener('dragstart', e => { const r = e.target.closest('.so-row'); if (!r) return; dragI = +r.getAttribute('data-i'); r.classList.add('drag'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragI)); } catch (x) {} });
     ul.addEventListener('dragover', e => { if (dragI != null) e.preventDefault(); });
     ul.addEventListener('drop', e => { e.preventDefault(); const r = e.target.closest('.so-row'); if (r && dragI != null) mv(dragI, +r.getAttribute('data-i')); dragI = null; });
     ul.addEventListener('dragend', () => { dragI = null; $$('.so-row.drag', ul).forEach(r => r.classList.remove('drag')); });
     $('[data-so-cancel]', m.el).onclick = () => m.close();
-    $('[data-so-save]', m.el).onclick = async () => { await Content.setSlideOrder(axisId, ord.map(x => x.id)); m.close(); UI.toast('تم حفظ ترتيب الشرائح'); };
+    $('[data-so-save]', m.el).onclick = async () => {
+      const del = ord.filter(x => x.del).map(x => x.id);
+      if (del.length && !(await UI.confirm('سيُحذف ' + del.length + ' من الشرائح من هذه الوحدة. هل تريد المتابعة؟', { ok: 'حذف وحفظ', danger: true }))) return;
+      const hidden = {}; ord.forEach(x => { if (!x.lock) hidden[x.id] = x.hid; });
+      await Content.setSlideOrder(axisId, ord.map(x => x.id), { hidden, removed: del }); m.close(); UI.toast('تم حفظ التعديلات');
+    };
     draw();
   }
 };

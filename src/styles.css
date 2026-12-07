@@ -1782,3 +1782,8 @@ html .pr-qr .pr-empty{color:#1C2340}
 .sk-sec-node p{margin:0;font-size:.84rem;line-height:1.65;color:var(--muted)}
 @media (max-width:760px){.sk-sec{grid-template-columns:1fr 1fr}.sk-sec-lines{display:none}.sk-sec-core{grid-column:1/-1!important;grid-row:1!important;width:150px}.sk-sec-node{grid-column:auto!important;grid-row:auto!important}}
 @media (prefers-reduced-motion:reduce){.sk-sec-lines line,.sk-sec-pulse{animation:none}}
+.so-row.off{opacity:.6}
+.so-row.del .so-t{text-decoration:line-through;color:var(--muted)}
+.so-row .so-x{color:#b42318}
+.slide-hid{position:relative}
+.slide-hid::after{content:"مخفية عن المتدربين";position:absolute;top:10px;inset-inline-start:10px;z-index:5;background:#b42318;color:#fff;font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 12px}

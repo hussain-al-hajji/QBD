@@ -103,6 +103,7 @@ const Content = {
     }
     a.highlights = arr(a.highlights);
     a.slides = arr(a.slides).map((s, i) => { const o = Object.assign({}, s); o.points = arr(o.points); o.items = arr(o.items); if (!o.id) o.id = id + 'x' + i; if (DEF_SLIDE_CHART[o.id]) o.chart = DEF_SLIDE_CHART[o.id]; return o; });
+    if (!Admin.ok()) a.slides = a.slides.filter(s => !s.hidden); // الشرائح المخفية لا يراها إلا الأدمن
     a._hidden = Content.isHidden(id); a._disabled = !Content.isEnabled(id);
     return a;
   },
@@ -144,11 +145,13 @@ const Content = {
     UIState.deck[axisId] = j; SafeLS.set('ec_deck_' + axisId, String(j));
   },
   // ترتيب جديد لكل شرائح الوحدة دفعة واحدة (order: مصفوفة معرّفات). الغلاف يبقى أولًا دائمًا
-  async setSlideOrder(axisId, order) {
+  async setSlideOrder(axisId, order, opts = {}) {
     const a = Content.axis(axisId); if (!a) return false; const by = {}; a.slides.forEach(s => { by[s.id] = s; });
+    const hid = opts.hidden || {}, del = opts.removed || [];
     const ids = order.filter(id => by[id]); a.slides.forEach(s => { if (ids.indexOf(s.id) < 0) ids.push(s.id); });
-    const cv = ids.filter(id => by[id].type === 'cover'); const rest = ids.filter(id => by[id].type !== 'cover');
-    const slides = cv.concat(rest).map(id => { const o = JSON.parse(JSON.stringify(by[id])); delete o.chart; return o; });
+    const keep = ids.filter(id => del.indexOf(id) < 0 || by[id].type === 'cover');
+    const cv = keep.filter(id => by[id].type === 'cover'); const rest = keep.filter(id => by[id].type !== 'cover');
+    const slides = cv.concat(rest).map(id => { const o = JSON.parse(JSON.stringify(by[id])); delete o.chart; if (by[id].type !== 'cover' && id in hid) { if (hid[id]) o.hidden = true; else delete o.hidden; } return o; });
     if (DEF_AXIS[axisId]) await DB.set('content/axes/' + axisId + '/slides', slides); else await DB.set('added/axes/' + axisId + '/slides', slides);
     UIState.deck[axisId] = 0; SafeLS.set('ec_deck_' + axisId, '0'); return true;
   },

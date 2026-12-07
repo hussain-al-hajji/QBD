@@ -62,6 +62,23 @@ const count = async p => { const el = await p.$('.ex-head ~ .live-bar .live-coun
   await T.p.click('[data-so-save]'); await T.p.waitForTimeout(700);
   R.after2 = await ids(T.p); ok('الترتيب المحفوظ من النافذة', R.after2[0] === R.before[0] && R.after2[1] === R.before[2] && R.after2[2] === R.before[1]);
   ok('الغلاف ما زال أولًا بعد الحفظ', await T.p.evaluate(() => Content.axis('u1').slides[0].type === 'cover'));
+  // إخفاء وحذف من نافذة التعديل
+  await T.p.evaluate(() => { Router.go('axis', { id: 'u1' }); UIState.deck.u1 = 0; App.render(); }); await T.p.waitForTimeout(400);
+  const allIds = await T.p.evaluate(() => Content.axis('u1').slides.map(s => s.id)); const hid = allIds[3], del = allIds[4];
+  await T.p.click('[data-act="slides-edit"]'); await T.p.waitForTimeout(300);
+  ok('الغلاف بلا أزرار إخفاء أو حذف', await T.p.$eval('.so-row.lock', r => !r.querySelector('[data-so-hide],[data-so-del]')));
+  await T.p.click('.so-row[data-i="3"] [data-so-hide]'); await T.p.click('.so-row[data-i="4"] [data-so-del]');
+  ok('الصف المحذوف يظهر مشطوبًا قبل الحفظ', await T.p.$eval('.so-row[data-i="4"]', r => r.classList.contains('del')));
+  await T.p.click('[data-so-save]'); await T.p.waitForTimeout(300); await T.p.click('[data-ok]'); await T.p.waitForTimeout(800);
+  R.adm2 = await T.p.evaluate(() => Content.axis('u1').slides.map(s => [s.id, !!s.hidden]));
+  ok('الأدمن يرى الشريحة المخفية بعلامة', R.adm2.some(x => x[0] === hid && x[1]));
+  ok('الشريحة المحذوفة اختفت', !R.adm2.some(x => x[0] === del));
+  ok('علامة «مخفية» على الشريحة للأدمن', (await T.p.$$('.slide-hid')).length === 1);
+  R.trn = await ids(B.p).then(() => B.p.evaluate(() => Content.axis('u1').slides.map(s => s.id)));
+  ok('المتدرب لا يرى المخفية ولا المحذوفة', R.trn.indexOf(hid) < 0 && R.trn.indexOf(del) < 0);
+  await T.p.click('[data-act="slides-edit"]'); await T.p.waitForTimeout(300);
+  await T.p.click('.so-row[data-i="3"] [data-so-hide]'); await T.p.click('[data-so-save]'); await T.p.waitForTimeout(800);
+  R.trn2 = await B.p.evaluate(() => Content.axis('u1').slides.map(s => s.id)); ok('إعادة الإظهار تعيدها للمتدرب', R.trn2.indexOf(hid) > -1);
   await B.p.evaluate(() => { Router.go('axis', { id: 'u1' }); }); await B.p.waitForTimeout(400);
   ok('المتدرب لا يرى زر «تعديل»', !(await B.p.$('[data-act="slides-edit"]')));
   ok('بلا أخطاء صفحة', ![].concat(T.errs, B.errs).length); ok('بلا اتصال حقيقي', !(T.net.real + B.net.real));

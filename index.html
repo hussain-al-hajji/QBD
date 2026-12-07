@@ -1804,6 +1804,11 @@ html .pr-qr .pr-empty{color:#1C2340}
 .sk-sec-node p{margin:0;font-size:.84rem;line-height:1.65;color:var(--muted)}
 @media (max-width:760px){.sk-sec{grid-template-columns:1fr 1fr}.sk-sec-lines{display:none}.sk-sec-core{grid-column:1/-1!important;grid-row:1!important;width:150px}.sk-sec-node{grid-column:auto!important;grid-row:auto!important}}
 @media (prefers-reduced-motion:reduce){.sk-sec-lines line,.sk-sec-pulse{animation:none}}
+.so-row.off{opacity:.6}
+.so-row.del .so-t{text-decoration:line-through;color:var(--muted)}
+.so-row .so-x{color:#b42318}
+.slide-hid{position:relative}
+.slide-hid::after{content:"مخفية عن المتدربين";position:absolute;top:10px;inset-inline-start:10px;z-index:5;background:#b42318;color:#fff;font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 12px}
 
 </style>
 </head>
@@ -2925,6 +2930,7 @@ const Content = {
     }
     a.highlights = arr(a.highlights);
     a.slides = arr(a.slides).map((s, i) => { const o = Object.assign({}, s); o.points = arr(o.points); o.items = arr(o.items); if (!o.id) o.id = id + 'x' + i; if (DEF_SLIDE_CHART[o.id]) o.chart = DEF_SLIDE_CHART[o.id]; return o; });
+    if (!Admin.ok()) a.slides = a.slides.filter(s => !s.hidden); // الشرائح المخفية لا يراها إلا الأدمن
     a._hidden = Content.isHidden(id); a._disabled = !Content.isEnabled(id);
     return a;
   },
@@ -2966,11 +2972,13 @@ const Content = {
     UIState.deck[axisId] = j; SafeLS.set('ec_deck_' + axisId, String(j));
   },
   // ترتيب جديد لكل شرائح الوحدة دفعة واحدة (order: مصفوفة معرّفات). الغلاف يبقى أولًا دائمًا
-  async setSlideOrder(axisId, order) {
+  async setSlideOrder(axisId, order, opts = {}) {
     const a = Content.axis(axisId); if (!a) return false; const by = {}; a.slides.forEach(s => { by[s.id] = s; });
+    const hid = opts.hidden || {}, del = opts.removed || [];
     const ids = order.filter(id => by[id]); a.slides.forEach(s => { if (ids.indexOf(s.id) < 0) ids.push(s.id); });
-    const cv = ids.filter(id => by[id].type === 'cover'); const rest = ids.filter(id => by[id].type !== 'cover');
-    const slides = cv.concat(rest).map(id => { const o = JSON.parse(JSON.stringify(by[id])); delete o.chart; return o; });
+    const keep = ids.filter(id => del.indexOf(id) < 0 || by[id].type === 'cover');
+    const cv = keep.filter(id => by[id].type === 'cover'); const rest = keep.filter(id => by[id].type !== 'cover');
+    const slides = cv.concat(rest).map(id => { const o = JSON.parse(JSON.stringify(by[id])); delete o.chart; if (by[id].type !== 'cover' && id in hid) { if (hid[id]) o.hidden = true; else delete o.hidden; } return o; });
     if (DEF_AXIS[axisId]) await DB.set('content/axes/' + axisId + '/slides', slides); else await DB.set('added/axes/' + axisId + '/slides', slides);
     UIState.deck[axisId] = 0; SafeLS.set('ec_deck_' + axisId, '0'); return true;
   },
@@ -3976,7 +3984,7 @@ function deckHtml(a, idx, mode) {
   return '<div class="deck' + (mode === 'show' ? ' deck-show' : '') + '" style="--ac:' + col + '" data-deck="' + h(a.id) + '"><div class="deck-bar"><div class="deck-dots">' + a.slides.map((_, i) => '<span class="deck-dot ' + (i <= idx ? 'on' : '') + '" data-slide="' + i + '"></span>').join('') + '</div><span class="deck-count num">' + (idx + 1) + ' / ' + n + '</span>' +
     (mode === 'show' ? '' : '<button class="deck-tool" data-act="deck-proj" title="عرض الشريحة على شاشة خارجية أو بروجكتر">📽️<span class="lbl">شاشة العرض</span></button>') +
     (mode !== 'show' && Admin.ok() ? '<button class="deck-tool" data-act="slides-edit" data-id="' + h(a.id) + '" title="تعديل ترتيب الشرائح في هذه الوحدة">✏️<span class="lbl">تعديل</span></button>' : '') + '<button class="deck-tool deck-fs-btn" data-act="deck-fs" title="ملء الشاشة (F)"><span class="fs-on">⛶<span class="lbl">ملء الشاشة</span></span><span class="fs-off">✕<span class="lbl">خروج من ملء الشاشة</span></span></button></div>' +
-    '<div class="deck-viewport"><div class="deck-track" style="transform:translateX(' + (idx * 100) + '%)">' + a.slides.map((s, i) => renderSlide(s, a, i, n, i === idx)).join('') + '</div></div>' +
+    '<div class="deck-viewport"><div class="deck-track" style="transform:translateX(' + (idx * 100) + '%)">' + a.slides.map((s, i) => { const x = renderSlide(s, a, i, n, i === idx); return s.hidden ? x.replace('class="slide ', 'class="slide slide-hid ') : x; }).join('') + '</div></div>' +
     '<div class="deck-nav"><button class="deck-arrow" data-deck-go="-1" ' + (idx === 0 ? 'disabled' : '') + ' title="السابقة">→</button><span class="swipe-hint">اسحب يمينًا أو يسارًا، أو استخدم الأسهم ومفتاح المسافة للتنقل</span><button class="deck-arrow" data-deck-go="1" ' + (idx >= n - 1 ? 'disabled' : '') + ' title="التالية">←</button></div></div>';
 }
 function slideMoveBar(a, i) {
@@ -6496,22 +6504,30 @@ const Trash = {
 // ---------- تعديل ترتيب شرائح الوحدة (للأدمن): نافذة بقائمة تُسحب أو تُحرَّك بالأسهم، والغلاف ثابت في المقدمة ----------
 const SlideOrder = {
   open(axisId) {
-    const a = Content.axis(axisId); if (!a) return; let ord = a.slides.map(s => ({ id: s.id, t: s.title || '', k: SLIDE_TYPES[s.type] || '', lock: s.type === 'cover' }));
-    const m = UI.modal('<h3>ترتيب شرائح الوحدة</h3><div class="muted" style="font-size:.9rem">حرّك الشرائح بالأسهم أو اسحبها، ثم اضغط «حفظ الترتيب». غلاف الوحدة يبقى أول شريحة.</div><ul class="so-list"></ul><div class="actions"><button class="btn btn-primary" data-so-save>حفظ الترتيب</button><button class="btn btn-ghost" data-so-cancel>إلغاء</button></div>');
+    const a = Content.axis(axisId); if (!a) return; let ord = a.slides.map(s => ({ id: s.id, t: s.title || '', k: SLIDE_TYPES[s.type] || '', lock: s.type === 'cover', hid: !!s.hidden, del: false }));
+    const m = UI.modal('<h3>تعديل شرائح الوحدة</h3><div class="muted" style="font-size:.9rem">حرّك الشرائح بالأسهم أو اسحبها. الإخفاء يحجب الشريحة عن المتدربين وتبقى لك. الحذف يُنفَّذ عند الحفظ. غلاف الوحدة ثابت في المقدمة.</div><ul class="so-list"></ul><div class="actions"><button class="btn btn-primary" data-so-save>حفظ التعديلات</button><button class="btn btn-ghost" data-so-cancel>إلغاء</button></div>');
     const ul = $('.so-list', m.el); let dragI = null;
     const first = () => ord.findIndex(x => !x.lock);
     const draw = () => {
-      ul.innerHTML = ord.map((x, i) => '<li class="so-row' + (x.lock ? ' lock' : '') + '" data-i="' + i + '"' + (x.lock ? '' : ' draggable="true"') + '><span class="so-h" aria-hidden="true">' + (x.lock ? '🔒' : '⠿') + '</span><span class="so-n num">' + (i + 1) + '</span><span class="so-t">' + h(x.t) + '</span><span class="so-k">' + h(x.k) + '</span>' +
-        (x.lock ? '' : '<button type="button" class="btn btn-ghost btn-xs" data-so="-1" ' + (i <= first() ? 'disabled' : '') + ' title="تقديم">↑</button><button type="button" class="btn btn-ghost btn-xs" data-so="1" ' + (i >= ord.length - 1 ? 'disabled' : '') + ' title="تأخير">↓</button>') + '</li>').join('');
+      ul.innerHTML = ord.map((x, i) => '<li class="so-row' + (x.lock ? ' lock' : '') + (x.hid ? ' off' : '') + (x.del ? ' del' : '') + '" data-i="' + i + '"' + (x.lock || x.del ? '' : ' draggable="true"') + '><span class="so-h" aria-hidden="true">' + (x.lock ? '🔒' : '⠿') + '</span><span class="so-n num">' + (i + 1) + '</span><span class="so-t">' + h(x.t) + '</span><span class="so-k">' + (x.del ? 'ستُحذف' : x.hid ? 'مخفية' : h(x.k)) + '</span>' +
+        (x.lock ? '' : '<button type="button" class="btn btn-ghost btn-xs" data-so="-1" ' + (x.del || i <= first() ? 'disabled' : '') + ' title="تقديم">↑</button><button type="button" class="btn btn-ghost btn-xs" data-so="1" ' + (x.del || i >= ord.length - 1 ? 'disabled' : '') + ' title="تأخير">↓</button>' +
+          '<button type="button" class="btn btn-ghost btn-xs" data-so-hide ' + (x.del ? 'disabled' : '') + ' title="' + (x.hid ? 'إظهار للمتدربين' : 'إخفاء عن المتدربين') + '">' + (x.hid ? 'إظهار' : 'إخفاء') + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-xs so-x" data-so-del title="' + (x.del ? 'تراجع عن الحذف' : 'حذف الشريحة') + '">' + (x.del ? 'تراجع' : 'حذف') + '</button>') + '</li>').join('');
     };
     const mv = (i, j) => { if (j < first() || j >= ord.length || i === j) return; const [x] = ord.splice(i, 1); ord.splice(j, 0, x); draw(); };
-    ul.addEventListener('click', e => { const b = e.target.closest('[data-so]'); if (!b) return; const i = +b.closest('.so-row').getAttribute('data-i'); mv(i, i + +b.getAttribute('data-so')); });
+    ul.addEventListener('click', e => { const r = e.target.closest('.so-row'); if (!r) return; const i = +r.getAttribute('data-i'); const b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-so')) mv(i, i + +b.getAttribute('data-so')); else if (b.hasAttribute('data-so-hide')) { ord[i].hid = !ord[i].hid; draw(); } else if (b.hasAttribute('data-so-del')) { ord[i].del = !ord[i].del; draw(); } });
     ul.addEventListener('dragstart', e => { const r = e.target.closest('.so-row'); if (!r) return; dragI = +r.getAttribute('data-i'); r.classList.add('drag'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragI)); } catch (x) {} });
     ul.addEventListener('dragover', e => { if (dragI != null) e.preventDefault(); });
     ul.addEventListener('drop', e => { e.preventDefault(); const r = e.target.closest('.so-row'); if (r && dragI != null) mv(dragI, +r.getAttribute('data-i')); dragI = null; });
     ul.addEventListener('dragend', () => { dragI = null; $$('.so-row.drag', ul).forEach(r => r.classList.remove('drag')); });
     $('[data-so-cancel]', m.el).onclick = () => m.close();
-    $('[data-so-save]', m.el).onclick = async () => { await Content.setSlideOrder(axisId, ord.map(x => x.id)); m.close(); UI.toast('تم حفظ ترتيب الشرائح'); };
+    $('[data-so-save]', m.el).onclick = async () => {
+      const del = ord.filter(x => x.del).map(x => x.id);
+      if (del.length && !(await UI.confirm('سيُحذف ' + del.length + ' من الشرائح من هذه الوحدة. هل تريد المتابعة؟', { ok: 'حذف وحفظ', danger: true }))) return;
+      const hidden = {}; ord.forEach(x => { if (!x.lock) hidden[x.id] = x.hid; });
+      await Content.setSlideOrder(axisId, ord.map(x => x.id), { hidden, removed: del }); m.close(); UI.toast('تم حفظ التعديلات');
+    };
     draw();
   }
 };
