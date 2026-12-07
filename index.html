@@ -1762,8 +1762,12 @@ html .pr-qr .pr-empty{color:#1C2340}
 .slide-cover .cv-orb.o1{width:520px;height:520px;inset-inline-start:-160px;top:-200px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.16),rgba(255,255,255,0) 68%)}
 .slide-cover .cv-orb.o2{width:360px;height:360px;inset-inline-end:-90px;bottom:-130px;border:34px solid rgba(255,255,255,.07)}
 .slide-cover .cv-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.11) 1.2px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:linear-gradient(200deg,#000,transparent 55%);mask-image:linear-gradient(200deg,#000,transparent 55%);pointer-events:none}
-.slide-cover .cv-big{position:absolute;inset-inline-start:18px;bottom:-60px;font-family:var(--f-display);font-weight:900;font-size:clamp(220px,34vw,420px);line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.14);pointer-events:none;direction:ltr}
-.slide-cover .cv-in{display:flex;flex-direction:column;gap:18px;min-height:100%;justify-content:space-between}
+.slide-cover .cv-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr);gap:24px;align-items:center}
+.slide-cover .cv-big{font-family:var(--f-display);font-weight:900;font-size:clamp(150px,19vw,360px);line-height:.9;text-align:center;color:transparent;-webkit-text-stroke:3px rgba(255,255,255,.34);direction:ltr;user-select:none;pointer-events:none;filter:drop-shadow(0 0 28px rgba(255,255,255,.12))}
+@media (max-width:760px){.slide-cover .cv-hero{grid-template-columns:1fr}.slide-cover .cv-big{display:none}}
+.slide-cover{display:flex;flex-direction:column;justify-content:center}
+.slide-cover .cv-in{display:flex;flex-direction:column;gap:clamp(20px,4.5vh,48px);width:100%}
+.slide-cover .cv-main{margin-block:clamp(0px,2vh,18px)}
 .slide-cover .cv-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .slide-cover .cv-unit{background:#fff;color:var(--cv1);font-weight:900;border-radius:999px;padding:6px 18px;font-size:1rem}
 .slide-cover .cv-chip{border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:5px 14px;font-size:.88rem;font-weight:700}
@@ -3777,11 +3781,11 @@ document.addEventListener('change', ev => {
 // ---- غلاف الوحدة: شريحة كاملة بخلفية داكنة من لون الوحدة، رقم ضخم، وبطاقات لأبرز المحتوى ----
 function coverSlide(s, a, i, n, cur, col) {
   const parts = String(s.title || '').split(/\s*:\s*/); const its = arr(s.items); const dn = DAY_NAMES[s.day] || '';
-  const num = a.unit === 0 ? '٠' : String(a.unit);
+  const num = String(a.unit || 0).padStart(2, '0');
   return '<div class="slide slide-cover' + (cur ? ' cur' : '') + '" style="--ac:' + col + ';--acg:' + tint(col, .1) + ';--acd:' + shade(col, -0.35) + ';--cv1:' + shade(col, -0.62) + ';--cv2:' + shade(col, -0.34) + '">' +
-    '<span class="cv-orb o1" aria-hidden="true"></span><span class="cv-orb o2" aria-hidden="true"></span><span class="cv-dots" aria-hidden="true"></span><span class="cv-big num" aria-hidden="true">' + h(num) + '</span>' +
+    '<span class="cv-orb o1" aria-hidden="true"></span><span class="cv-orb o2" aria-hidden="true"></span><span class="cv-dots" aria-hidden="true"></span>' +
     '<div class="slide-in cv-in"><div class="cv-top"><span class="cv-unit">' + h(s.kicker || '') + '</span>' + (dn ? '<span class="cv-chip">' + h(dn) + '</span>' : '') + (s.time ? '<span class="cv-chip">' + h(s.time) + '</span>' : '') + '</div>' +
-    '<div class="cv-main"><h2>' + h(parts[0]) + '</h2>' + (parts[1] ? '<p class="cv-sub">' + h(parts.slice(1).join(': ')) + '</p>' : '') + (s.intro ? '<p class="cv-brief">' + h(s.intro) + '</p>' : '') + '</div>' +
+    '<div class="cv-hero"><div class="cv-main"><h2>' + h(parts[0]) + '</h2>' + (parts[1] ? '<p class="cv-sub">' + h(parts.slice(1).join(': ')) + '</p>' : '') + (s.intro ? '<p class="cv-brief">' + h(s.intro) + '</p>' : '') + '</div><div class="cv-big num" aria-hidden="true">' + h(num) + '</div></div>' +
     (its.length ? '<div class="cv-list"><em>في هذه الوحدة</em><ol>' + its.map((x, k) => '<li style="--i:' + k + '"><b class="num">' + (k + 1) + '</b><span>' + h(x) + '</span></li>').join('') + '</ol></div>' : '') +
     '</div></div>';
 }

@@ -160,11 +160,11 @@ document.addEventListener('change', ev => {
 // ---- غلاف الوحدة: شريحة كاملة بخلفية داكنة من لون الوحدة، رقم ضخم، وبطاقات لأبرز المحتوى ----
 function coverSlide(s, a, i, n, cur, col) {
   const parts = String(s.title || '').split(/\s*:\s*/); const its = arr(s.items); const dn = DAY_NAMES[s.day] || '';
-  const num = a.unit === 0 ? '٠' : String(a.unit);
+  const num = String(a.unit || 0).padStart(2, '0');
   return '<div class="slide slide-cover' + (cur ? ' cur' : '') + '" style="--ac:' + col + ';--acg:' + tint(col, .1) + ';--acd:' + shade(col, -0.35) + ';--cv1:' + shade(col, -0.62) + ';--cv2:' + shade(col, -0.34) + '">' +
-    '<span class="cv-orb o1" aria-hidden="true"></span><span class="cv-orb o2" aria-hidden="true"></span><span class="cv-dots" aria-hidden="true"></span><span class="cv-big num" aria-hidden="true">' + h(num) + '</span>' +
+    '<span class="cv-orb o1" aria-hidden="true"></span><span class="cv-orb o2" aria-hidden="true"></span><span class="cv-dots" aria-hidden="true"></span>' +
     '<div class="slide-in cv-in"><div class="cv-top"><span class="cv-unit">' + h(s.kicker || '') + '</span>' + (dn ? '<span class="cv-chip">' + h(dn) + '</span>' : '') + (s.time ? '<span class="cv-chip">' + h(s.time) + '</span>' : '') + '</div>' +
-    '<div class="cv-main"><h2>' + h(parts[0]) + '</h2>' + (parts[1] ? '<p class="cv-sub">' + h(parts.slice(1).join(': ')) + '</p>' : '') + (s.intro ? '<p class="cv-brief">' + h(s.intro) + '</p>' : '') + '</div>' +
+    '<div class="cv-hero"><div class="cv-main"><h2>' + h(parts[0]) + '</h2>' + (parts[1] ? '<p class="cv-sub">' + h(parts.slice(1).join(': ')) + '</p>' : '') + (s.intro ? '<p class="cv-brief">' + h(s.intro) + '</p>' : '') + '</div><div class="cv-big num" aria-hidden="true">' + h(num) + '</div></div>' +
     (its.length ? '<div class="cv-list"><em>في هذه الوحدة</em><ol>' + its.map((x, k) => '<li style="--i:' + k + '"><b class="num">' + (k + 1) + '</b><span>' + h(x) + '</span></li>').join('') + '</ol></div>' : '') +
     '</div></div>';
 }
