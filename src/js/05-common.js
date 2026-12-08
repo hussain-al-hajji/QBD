@@ -30,6 +30,7 @@ const Router = {
     switch (st.view) {
       case 'ex': { const ax = Content.axisOfEx(st.id); return ax ? { view: 'axis', id: ax } : { view: 'home' }; }
       case 'axis': case 'lab': case 'account': case 'admin': case 'assess': case 'story': case 'tools': case 'followup': return { view: 'home' };
+      case 'prompt': return st.axis ? { view: 'axis', id: st.axis } : { view: 'home' };
       case 'storyEdit': return { view: 'admin' };
       case 'secEdit': case 'labEdit': case 'assessEdit': return { view: 'admin' };
       case 'exEdit': return st.from === 'axisEdit' && st.axis ? { view: 'axisEdit', id: st.axis } : { view: 'admin' };

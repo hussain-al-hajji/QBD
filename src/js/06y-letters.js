@@ -97,3 +97,15 @@ SIM_PHILOSOPHY.letters = {
   trap: 'الاندفاع إلى الحرف الصعب بحثًا عن النقاط الكبيرة دون أن تتذكر الجواب. الخسارة في الصعب ضعف الخسارة في السهل.',
   take: 'ما أخطأتم فيه هو ما يستحق المراجعة: ارجعوا إلى شريحته في الوحدة واقرؤوها مرة أخرى.'
 };
+
+// ---- صفحة الأمر الجاهز: يفتحها المتدرب من رمز QR في شريحة المختبر وينسخ الأمر بزر واحد ----
+Views.prompt = {
+  html() {
+    const st = Router.cur; const a = Content.axis(st.axis); const s = a && a.slides.find(x => x.id === st.id); const p = s ? slidePrompt(s) : null;
+    if (!p) return Layout.crumbs() + '<div class="empty" style="margin-top:20px">هذا الأمر غير متاح.</div>';
+    const shown = h(p.text).replace(/\[([^\]]+)\]/g, '<mark>[$1]</mark>');
+    return Layout.crumbs('<span class="crumb-tag">أمر جاهز</span>') + '<div class="card pad" style="margin-top:12px"><h2 style="margin:0 0 6px">' + h(s.title) + '</h2>' + (p.tool ? '<span class="sk-lb-tool notranslate" translate="no">' + h(p.tool) + '</span>' : '') +
+      '<div class="sk-lb-pr" data-copy-box style="margin-top:12px"><button type="button" class="sk-lb-copy" data-act="lab-copy">نسخ الأمر</button><pre dir="rtl">' + shown + '</pre><textarea class="sk-lb-raw" hidden>' + h(p.text) + '</textarea></div>' +
+      '<p class="muted" style="margin-top:10px">اضغط «نسخ الأمر» ثم الصقه في الأداة، وعدّل ما بين الأقواس بمعلومات مشروعك قبل الإرسال.</p></div>';
+  }
+};

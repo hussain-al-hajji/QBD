@@ -63,6 +63,12 @@ const count = async p => { const el = await p.$('.ex-head ~ .live-bar .live-coun
   // حفظ النتيجة
   await T.p.evaluate(() => Sims.save('l1')); await T.p.waitForTimeout(700);
   R.saved = await S(T.p, 'posts/l1'); ok('حُفظت النتيجة في القاعدة التجريبية', !!R.saved && Object.keys(R.saved).length > 0);
+  // أوامر الذكاء الاصطناعي: زر نسخ ورمز QR في كل شريحة أمر، وصفحة تفتح من الرمز
+  R.prompts = await T.p.evaluate(() => { const a = Content.axis('a13'); const o = []; a.slides.forEach((s, i) => { const p = slidePrompt(s); if (!p) return; const html = renderSlide(s, a, i, a.slides.length, false); o.push({ id: s.id, copy: /data-act="lab-copy"/.test(html), qr: /data-qr="[^"]*v=prompt/.test(html), raw: /sk-lb-raw/.test(html) }); }); return o; });
+  ok('خمس عشرة شريحة أمر على الأقل', R.prompts.length >= 15); ok('كل شريحة أمر فيها زر نسخ ورمز QR', R.prompts.every(x => x.copy && x.qr && x.raw));
+  const pid = R.prompts[0].id; await T.p.evaluate(id => Router.go('prompt', { id, axis: 'a13' }), pid); await T.p.waitForTimeout(500);
+  R.page = await T.p.evaluate(() => ({ pre: (document.querySelector('.sk-lb-pr pre') || {}).textContent || '', btn: !!document.querySelector('[data-act="lab-copy"]') }));
+  ok('صفحة الأمر تعرض النص وزر النسخ', R.page.pre.length > 40 && R.page.btn);
   ok('بلا أخطاء صفحة', !T.errs.length); ok('بلا اتصال حقيقي', !T.net.real);
   R.fails = fails; console.log(JSON.stringify(R, null, 1)); await browser.close(); process.exit(fails.length ? 1 : 0);
 })();

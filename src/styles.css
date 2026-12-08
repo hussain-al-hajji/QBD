@@ -1900,7 +1900,7 @@ html .pr-qr .pr-empty{color:#1C2340}
 .sk-lb-pr{position:relative;background:#1b2340;color:#eaf0ff;border-radius:18px;padding:14px 16px 12px;border-inline-start:6px solid #7be0b0}
 .sk-lb-pr pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--f-ui);font-size:.9rem;line-height:1.85;color:#eaf0ff}
 .sk-lb-pr mark{background:rgba(255,213,102,.2);color:#ffd566;border-radius:6px;padding:0 4px}
-.sk-lb-copy{position:absolute;inset-inline-end:10px;top:8px;background:#7be0b0;color:#10281d;border:0;border-radius:10px;padding:4px 12px;font-weight:800;font-size:.78rem;cursor:pointer}
+.sk-lb-copy{position:absolute;inset-inline-end:10px;top:8px;background:#7be0b0;color:#10281d;border:0;border-radius:12px;padding:7px 18px;font-weight:900;font-size:.92rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}.sk-lb-copy::before{content:"📋 "}.sk-lb-copy:hover{filter:brightness(1.07)}
 .sk-lb-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .sk-lb-t{display:flex;gap:10px;align-items:center;background:var(--acg);border-radius:14px;padding:8px 12px}
 .sk-lb-t>span{font-size:1.4rem}
@@ -1965,3 +1965,12 @@ a.sk-l2-chip:hover{background:var(--acg)}
 .lt-prog{display:flex;justify-content:space-between;margin-top:10px;font-weight:700;color:var(--muted)}
 @media (max-width:640px){.lt-board{grid-template-columns:repeat(4,1fr)}.lt-opts{grid-template-columns:1fr}}
 .slide-solo{display:flex;justify-content:center;align-items:center;margin-top:8px}.slide-solo svg{width:100%;max-width:1180px;height:auto}.deck.fixed .slide-solo svg{max-height:var(--vh-max,62vh);width:auto;max-width:100%}
+.sk-lb-bottom{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+.sk-lb-bottom .sk-lb-tiles{flex:1;min-width:260px}
+.sk-pq{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 12px}
+.sk-pq .sk-qr{flex:none;width:92px;height:92px}
+.sk-pq span{font-size:.8rem;line-height:1.6;font-weight:700;color:var(--acd);max-width:150px}
+.sk-l2-ex.prompt{position:relative}
+.sk-l2-ex.prompt .sk-pq{margin-top:12px;width:fit-content}
+.sk-l2-ex.prompt .sk-lb-copy{inset-inline-end:14px;top:12px}
+@media (max-width:700px){.sk-pq{display:none}}

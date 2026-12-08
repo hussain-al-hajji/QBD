@@ -1922,7 +1922,7 @@ html .pr-qr .pr-empty{color:#1C2340}
 .sk-lb-pr{position:relative;background:#1b2340;color:#eaf0ff;border-radius:18px;padding:14px 16px 12px;border-inline-start:6px solid #7be0b0}
 .sk-lb-pr pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--f-ui);font-size:.9rem;line-height:1.85;color:#eaf0ff}
 .sk-lb-pr mark{background:rgba(255,213,102,.2);color:#ffd566;border-radius:6px;padding:0 4px}
-.sk-lb-copy{position:absolute;inset-inline-end:10px;top:8px;background:#7be0b0;color:#10281d;border:0;border-radius:10px;padding:4px 12px;font-weight:800;font-size:.78rem;cursor:pointer}
+.sk-lb-copy{position:absolute;inset-inline-end:10px;top:8px;background:#7be0b0;color:#10281d;border:0;border-radius:12px;padding:7px 18px;font-weight:900;font-size:.92rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}.sk-lb-copy::before{content:"📋 "}.sk-lb-copy:hover{filter:brightness(1.07)}
 .sk-lb-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .sk-lb-t{display:flex;gap:10px;align-items:center;background:var(--acg);border-radius:14px;padding:8px 12px}
 .sk-lb-t>span{font-size:1.4rem}
@@ -1987,6 +1987,15 @@ a.sk-l2-chip:hover{background:var(--acg)}
 .lt-prog{display:flex;justify-content:space-between;margin-top:10px;font-weight:700;color:var(--muted)}
 @media (max-width:640px){.lt-board{grid-template-columns:repeat(4,1fr)}.lt-opts{grid-template-columns:1fr}}
 .slide-solo{display:flex;justify-content:center;align-items:center;margin-top:8px}.slide-solo svg{width:100%;max-width:1180px;height:auto}.deck.fixed .slide-solo svg{max-height:var(--vh-max,62vh);width:auto;max-width:100%}
+.sk-lb-bottom{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+.sk-lb-bottom .sk-lb-tiles{flex:1;min-width:260px}
+.sk-pq{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 12px}
+.sk-pq .sk-qr{flex:none;width:92px;height:92px}
+.sk-pq span{font-size:.8rem;line-height:1.6;font-weight:700;color:var(--acd);max-width:150px}
+.sk-l2-ex.prompt{position:relative}
+.sk-l2-ex.prompt .sk-pq{margin-top:12px;width:fit-content}
+.sk-l2-ex.prompt .sk-lb-copy{inset-inline-end:14px;top:12px}
+@media (max-width:700px){.sk-pq{display:none}}
 
 </style>
 </head>
@@ -3486,6 +3495,7 @@ const Router = {
     switch (st.view) {
       case 'ex': { const ax = Content.axisOfEx(st.id); return ax ? { view: 'axis', id: ax } : { view: 'home' }; }
       case 'axis': case 'lab': case 'account': case 'admin': case 'assess': case 'story': case 'tools': case 'followup': return { view: 'home' };
+      case 'prompt': return st.axis ? { view: 'axis', id: st.axis } : { view: 'home' };
       case 'storyEdit': return { view: 'admin' };
       case 'secEdit': case 'labEdit': case 'assessEdit': return { view: 'admin' };
       case 'exEdit': return st.from === 'axisEdit' && st.axis ? { view: 'axisEdit', id: st.axis } : { view: 'admin' };
@@ -3892,13 +3902,13 @@ const SlideKit = {
         '<span class="sk-face front"><span class="sk-pb-no num">' + (k + 1) + '</span><span class="sk-pb-ico" aria-hidden="true">' + h(p[0]) + '</span><b>' + h(p[1] || '') + '</b><span class="sk-pb-sit">' + h(p[2] || '') + '</span><span class="sk-pb-q">' + h(p[3] || '') + '</span><small>اضغط لترى فكرة ممكنة</small></span>' +
         '<span class="sk-face back"><em>نموذج العمل</em><b>' + h(p[4] || '') + '</b><span class="sk-pb-idea">' + h(p[5] || '') + '</span></span></button>'; }).join('') + '</div>' + SlideKit.rule(s);
   },
-  lesson(s) {
+  lesson(s, a) {
     const its = arr(s.items).map(SlideKit.parts); const by = k => its.filter(p => p[0] === k);
     const ex = by('مثال')[0] || by('طلب')[0]; const isPrompt = !!by('طلب')[0] && !by('مثال')[0];
     const safe = u => /^https:\/\//i.test(u || '') ? u : '';
     const pls = by('منصة'); const bens = by('فائدة');
     return (s.intro ? '<div class="slide-text sk-ls-intro">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-l2">' +
-      (ex ? '<figure class="sk-l2-ex' + (isPrompt ? ' prompt' : '') + '"><span class="sk-l2-tag">' + (isPrompt ? 'طلب جاهز للتجربة' : 'مثال متخيل') + '</span><p>' + h(ex[1] || '') + '</p></figure>' : '') +
+      (ex ? '<figure class="sk-l2-ex' + (isPrompt ? ' prompt' : '') + '"' + (isPrompt ? ' data-copy-box' : '') + '><span class="sk-l2-tag">' + (isPrompt ? 'طلب جاهز للتجربة' : 'مثال متخيل') + '</span>' + (isPrompt ? '<button type="button" class="sk-lb-copy" data-act="lab-copy">نسخ الأمر</button><textarea class="sk-lb-raw" hidden>' + h(ex[1] || '') + '</textarea>' : '') + '<p>' + h(ex[1] || '') + '</p>' + (isPrompt && s.id ? '<div class="sk-pq"><div class="sk-qr" data-qr="' + h(promptUrl(s, a)) + '" aria-label="رمز QR لنسخ الأمر من الجوال"></div><span>امسح الرمز لتفتح الأمر على جوالك وتنسخه</span></div>' : '') + '</figure>' : '') +
       (bens.length ? '<div class="sk-l2-ben">' + bens.map((p, k) => '<div class="sk-l2-b" style="--i:' + k + '"><b class="num">' + (k + 1) + '</b><span>' + h(p[1] || '') + '</span></div>').join('') + '</div>' : '') +
       (pls.length ? '<div class="sk-l2-pl"><span class="sk-l2-pt">جرّب بنفسك</span>' + pls.map(p => { const u = safe(p[3]); const inner = '<b class="notranslate" translate="no">' + h(p[1] || '') + '</b><small>' + h(p[2] || '') + '</small>'; return u ? '<a class="sk-l2-chip" href="' + h(u) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>' : '<span class="sk-l2-chip">' + inner + '</span>'; }).join('') + '</div>' : '') + '</div>';
   },
@@ -3917,12 +3927,12 @@ const SlideKit = {
     return (s.text ? '<div class="slide-text">' + richHtml(s.text) + '</div>' : '') + '<div class="sk-chat"><div class="sk-chat-bar"><span class="sk-chat-dot"></span>' + h(s.chatTitle || 'محادثة') + '</div><div class="sk-chat-body">' +
       its.map((p, k) => '<div class="sk-msg ' + (p[0] === 'me' ? 'out' : 'in') + '" style="--i:' + k + '"><span>' + h(p[1] || '') + '</span></div>').join('') + '</div></div>' + SlideKit.rule(s);
   },
-  lab(s) {
+  lab(s, a) {
     const its = arr(s.items).map(SlideKit.parts); const raw = String(s.prompt || '').trim();
     const shown = h(raw).replace(/\[([^\]]+)\]/g, '<mark>[$1]</mark>');
     return '<div class="sk-lb"><div class="sk-lb-top">' + (s.tool ? '<span class="sk-lb-tool notranslate" translate="no">' + h(s.tool) + '</span>' : '') + (s.why ? '<span class="sk-lb-why">' + h(s.why) + '</span>' : '') + '</div>' +
-      '<div class="sk-lb-pr"><button type="button" class="sk-lb-copy" data-act="lab-copy">نسخ الأمر</button><pre dir="rtl">' + shown + '</pre><textarea class="sk-lb-raw" hidden>' + h(raw) + '</textarea></div>' +
-      '<div class="sk-lb-tiles">' + its.map((p, k) => '<div class="sk-lb-t" style="--i:' + k + '"><span aria-hidden="true">' + h(p[0]) + '</span><div><b>' + h(p[1] || '') + '</b><small>' + h(p[2] || '') + '</small></div></div>').join('') + '</div></div>';
+      '<div class="sk-lb-pr" data-copy-box><button type="button" class="sk-lb-copy" data-act="lab-copy">نسخ الأمر</button><pre dir="rtl">' + shown + '</pre><textarea class="sk-lb-raw" hidden>' + h(raw) + '</textarea></div>' +
+      '<div class="sk-lb-bottom"><div class="sk-lb-tiles">' + its.map((p, k) => '<div class="sk-lb-t" style="--i:' + k + '"><span aria-hidden="true">' + h(p[0]) + '</span><div><b>' + h(p[1] || '') + '</b><small>' + h(p[2] || '') + '</small></div></div>').join('') + '</div>' + (s.id ? '<div class="sk-pq"><div class="sk-qr" data-qr="' + h(promptUrl(s, a)) + '" aria-label="رمز QR لنسخ الأمر من الجوال"></div><span>امسح الرمز لتفتح الأمر على جوالك وتنسخه</span></div>' : '') + '</div></div>';
   },
   decide(s) {
     const its = arr(s.items).map(SlideKit.parts);
@@ -3983,6 +3993,13 @@ const LivePoll = {
       .catch(() => boxes.forEach(b => { b.innerHTML = '<small class="sk-qr-off">' + h(b.getAttribute('data-qr')) + '</small>'; }));
   }
 };
+// أمر جاهز للنسخ في شريحة: مختبر، أو درس فيه بند «طلب». يُفتح من الجوال عبر رمز QR
+function slidePrompt(s) {
+  if (s.type === 'lab') return s.prompt ? { text: String(s.prompt).trim(), tool: s.tool || '' } : null;
+  if (s.type === 'lesson') { const p = arr(s.items).map(SlideKit.parts).find(x => x[0] === 'طلب'); return p && p[1] ? { text: p[1], tool: '' } : null; }
+  return null;
+}
+function promptUrl(s, a) { return location.origin + location.pathname + buildHash({ v: 'prompt', id: s.id, axis: a.id }); }
 const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas', 'sector', 'problem', 'lesson', 'gtool', 'lab', 'chat'];
 
 // تفاعلات الشرائح دون إعادة رسم الصفحة (حتى لا تتحرك الشريحة الحالية)
@@ -6163,6 +6180,18 @@ SIM_PHILOSOPHY.letters = {
   take: 'ما أخطأتم فيه هو ما يستحق المراجعة: ارجعوا إلى شريحته في الوحدة واقرؤوها مرة أخرى.'
 };
 
+// ---- صفحة الأمر الجاهز: يفتحها المتدرب من رمز QR في شريحة المختبر وينسخ الأمر بزر واحد ----
+Views.prompt = {
+  html() {
+    const st = Router.cur; const a = Content.axis(st.axis); const s = a && a.slides.find(x => x.id === st.id); const p = s ? slidePrompt(s) : null;
+    if (!p) return Layout.crumbs() + '<div class="empty" style="margin-top:20px">هذا الأمر غير متاح.</div>';
+    const shown = h(p.text).replace(/\[([^\]]+)\]/g, '<mark>[$1]</mark>');
+    return Layout.crumbs('<span class="crumb-tag">أمر جاهز</span>') + '<div class="card pad" style="margin-top:12px"><h2 style="margin:0 0 6px">' + h(s.title) + '</h2>' + (p.tool ? '<span class="sk-lb-tool notranslate" translate="no">' + h(p.tool) + '</span>' : '') +
+      '<div class="sk-lb-pr" data-copy-box style="margin-top:12px"><button type="button" class="sk-lb-copy" data-act="lab-copy">نسخ الأمر</button><pre dir="rtl">' + shown + '</pre><textarea class="sk-lb-raw" hidden>' + h(p.text) + '</textarea></div>' +
+      '<p class="muted" style="margin-top:10px">اضغط «نسخ الأمر» ثم الصقه في الأداة، وعدّل ما بين الأقواس بمعلومات مشروعك قبل الإرسال.</p></div>';
+  }
+};
+
 
 /* ===== 07-admin.js ===== */
 // ---------------------------------------------------------------------
@@ -8052,7 +8081,7 @@ document.addEventListener('click', async ev => {
     case 'lp-save': { const k = t.getAttribute('data-k'); const o = {}; ['kicker', 'title', 'sub', 'cta', 'cta2', 'items'].forEach(f => { const el = document.getElementById('lp_' + k + '_' + f); if (el) o[f] = el.value.trim(); }); await DB.set('site/landing/' + k, o); UI.toast('✅ حُفظ قسم «' + LANDING_NAMES[k] + '»'); break; }
     case 'lp-reset': { const k = t.getAttribute('data-k'); if (await UI.confirm('استرجاع النصوص الافتراضية لقسم «' + LANDING_NAMES[k] + '»؟', { ok: 'استرجاع' })) { DB.remove('site/landing/' + k); $$('[data-keep^="lp-' + k + '-"]').forEach(el => el.removeAttribute('data-keep')); } break; }
     case 'home-layout': DB.set('site/homeLayout', t.getAttribute('data-v')); UI.toast(t.getAttribute('data-v') === 'classic' ? 'عادت الرئيسية إلى التخطيط الطويل' : 'فُعّل تخطيط القائمة الجانبية'); break;
-    case 'lab-copy': { const raw = t.closest('.sk-lb-pr'); const txt = raw && raw.querySelector('.sk-lb-raw') ? raw.querySelector('.sk-lb-raw').value : ''; try { await navigator.clipboard.writeText(txt); UI.toast('نُسخ الأمر: الصقه في الأداة وعدّل ما بين الأقواس'); } catch (e) { UI.alert('تعذر النسخ تلقائيًا. حدد النص يدويًا وانسخه.'); } break; }
+    case 'lab-copy': { const raw = t.closest('[data-copy-box]'); const txt = raw && raw.querySelector('.sk-lb-raw') ? raw.querySelector('.sk-lb-raw').value : ''; try { await navigator.clipboard.writeText(txt); UI.toast('نُسخ الأمر: الصقه في الأداة وعدّل ما بين الأقواس'); } catch (e) { UI.alert('تعذر النسخ تلقائيًا. حدد النص يدويًا وانسخه.'); } break; }
     case 'slides-edit': { if (Admin.ok()) SlideOrder.open(id); break; }
     case 'slide-move': { await Content.moveSlide(id, +t.getAttribute('data-d')); UI.toast('تم تغيير ترتيب الشريحة'); break; }
     case 'go-acts': { UIState.homeSec = 'activities'; SafeLS.set('ec_home_sec', 'activities'); Router.go('home'); const id = 'acts-' + t.getAttribute('data-id'); setTimeout(() => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); break; }
