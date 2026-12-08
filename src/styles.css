@@ -1964,3 +1964,4 @@ a.sk-l2-chip:hover{background:var(--acg)}
 .lt-team.on{filter:none;box-shadow:0 0 0 3px var(--ac)}.lt-team span{font-size:.8rem;font-weight:800}.lt-team b{font-size:1.9rem;line-height:1.1}
 .lt-prog{display:flex;justify-content:space-between;margin-top:10px;font-weight:700;color:var(--muted)}
 @media (max-width:640px){.lt-board{grid-template-columns:repeat(4,1fr)}.lt-opts{grid-template-columns:1fr}}
+.slide-solo{display:flex;justify-content:center;align-items:center;margin-top:8px}.slide-solo svg{width:100%;max-width:1180px;height:auto}.deck.fixed .slide-solo svg{max-height:var(--vh-max,62vh);width:auto;max-width:100%}

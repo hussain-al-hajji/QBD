@@ -250,6 +250,8 @@ function renderSlide(s, a, i, n, cur) {
     visual = chart || Scenes.render(slideScene(s, a, type) || a.scene || 'idea', col, type === 'summary' ? { style: 'max-width:300px;margin:0 auto' } : {});
   } else if (type === 'principle' && s.shape && !photo) {
     return wrap('<div class="slide-text">' + richHtml(s.intro) + '</div>' + pointsShape(s) + rule + mediaHtml(s), 'vis-shape');
+  } else if (type === 'principle' && chart && !s.intro && !(s.points && s.points.length) && !photo) {
+    return wrap('<div class="slide-solo">' + chart + '</div>' + mediaHtml(s), 'vis-solo');
   } else if (type === 'principle') {
     text = '<div class="slide-text">' + richHtml(s.intro) + '</div>' + (s.points && s.points.length ? '<ul class="points">' + s.points.map((p, k) => '<li style="--i:' + k + '"><span class="n num">' + (k + 1) + '</span><span>' + boldTerm(p) + '</span></li>').join('') + '</ul>' : '') + rule;
     visual = chart || Scenes.render(slideScene(s, a, type) || 'idea', col);
