@@ -1900,6 +1900,10 @@ html .pr-qr .pr-empty{color:#1C2340}
 .slide-ask .ak-text p{margin:0}
 .slide-ask .ak-rule{border:2px dashed var(--ac);border-radius:18px;padding:12px 18px;background:#fff;font-weight:800;color:var(--acd);font-size:1.02rem}
 .slide-ask .ak-rule p{margin:0}
+.sk-gt-qr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 10px;color:var(--ink)}
+.sk-gt-qr .sk-qr{flex:none;width:104px;height:104px}
+.sk-gt-qr span{font-size:.8rem;line-height:1.6;font-weight:700;color:var(--acd)}
+@media (max-width:520px){.sk-gt-qr .sk-qr{width:110px;height:110px}}
 
 </style>
 </head>
@@ -3821,7 +3825,7 @@ const SlideKit = {
     return (s.intro ? '<div class="slide-text sk-gt-intro">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-gt">' +
       '<div class="sk-gt-tiles">' + bens.map((p, k) => '<article class="sk-gt-tile" style="--i:' + k + '"><span class="sk-gt-ico" aria-hidden="true">' + h(p[1] || '') + '</span><h3>' + h(p[2] || '') + '</h3><p>' + h(p[3] || '') + '</p></article>').join('') + '</div>' +
       '<aside class="sk-gt-side"><em>ابدأ بثلاث خطوات</em><ol>' + steps.map(p => '<li><span>' + h(p[1] || '') + '</span></li>').join('') + '</ol>' +
-        (url ? '<a class="sk-gt-open notranslate" translate="no" href="' + h(url) + '" target="_blank" rel="noopener noreferrer">افتح ' + h(lk[1] || '') + '</a>' : '') + '</aside></div>' +
+        (url ? '<a class="sk-gt-open notranslate" translate="no" href="' + h(url) + '" target="_blank" rel="noopener noreferrer">افتح ' + h(lk[1] || '') + '</a><div class="sk-gt-qr"><div class="sk-qr" data-qr="' + h(url) + '" aria-label="رمز QR لفتح ' + h(lk[1] || '') + '"></div><span>امسح الرمز لفتح الأداة من جوالك</span></div>' : '') + '</aside></div>' +
       (act ? '<div class="sk-ls-do"><div class="sk-ls-act" style="grid-column:1/-1"><em>🛠 نشاط تطبيقي</em><p>' + h(act[1] || '') + '</p></div></div>' : '') + SlideKit.rule(s);
   },
   decide(s) {

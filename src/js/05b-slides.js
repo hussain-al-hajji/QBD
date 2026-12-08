@@ -99,7 +99,7 @@ const SlideKit = {
     return (s.intro ? '<div class="slide-text sk-gt-intro">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-gt">' +
       '<div class="sk-gt-tiles">' + bens.map((p, k) => '<article class="sk-gt-tile" style="--i:' + k + '"><span class="sk-gt-ico" aria-hidden="true">' + h(p[1] || '') + '</span><h3>' + h(p[2] || '') + '</h3><p>' + h(p[3] || '') + '</p></article>').join('') + '</div>' +
       '<aside class="sk-gt-side"><em>ابدأ بثلاث خطوات</em><ol>' + steps.map(p => '<li><span>' + h(p[1] || '') + '</span></li>').join('') + '</ol>' +
-        (url ? '<a class="sk-gt-open notranslate" translate="no" href="' + h(url) + '" target="_blank" rel="noopener noreferrer">افتح ' + h(lk[1] || '') + '</a>' : '') + '</aside></div>' +
+        (url ? '<a class="sk-gt-open notranslate" translate="no" href="' + h(url) + '" target="_blank" rel="noopener noreferrer">افتح ' + h(lk[1] || '') + '</a><div class="sk-gt-qr"><div class="sk-qr" data-qr="' + h(url) + '" aria-label="رمز QR لفتح ' + h(lk[1] || '') + '"></div><span>امسح الرمز لفتح الأداة من جوالك</span></div>' : '') + '</aside></div>' +
       (act ? '<div class="sk-ls-do"><div class="sk-ls-act" style="grid-column:1/-1"><em>🛠 نشاط تطبيقي</em><p>' + h(act[1] || '') + '</p></div></div>' : '') + SlideKit.rule(s);
   },
   decide(s) {

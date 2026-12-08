@@ -1878,3 +1878,7 @@ html .pr-qr .pr-empty{color:#1C2340}
 .slide-ask .ak-text p{margin:0}
 .slide-ask .ak-rule{border:2px dashed var(--ac);border-radius:18px;padding:12px 18px;background:#fff;font-weight:800;color:var(--acd);font-size:1.02rem}
 .slide-ask .ak-rule p{margin:0}
+.sk-gt-qr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 10px;color:var(--ink)}
+.sk-gt-qr .sk-qr{flex:none;width:104px;height:104px}
+.sk-gt-qr span{font-size:.8rem;line-height:1.6;font-weight:700;color:var(--acd)}
+@media (max-width:520px){.sk-gt-qr .sk-qr{width:110px;height:110px}}
