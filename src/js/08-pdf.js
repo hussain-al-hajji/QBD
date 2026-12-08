@@ -350,3 +350,36 @@ function exportUsersCsv() {
     rows.push([pad4(x.member || 0)].concat(fs.map(f => RegFields.val(x, f.key))).concat([x.ts ? fmtTime(x.ts) : '', x.consent && x.consent.privacy ? 'نعم' : '-', x.consent && x.consent.followup ? 'نعم' : 'لا'].concat(Attend.on() ? [Attend.pct(u) + '%'] : [], [pre && pre.done ? Assess.score(pre.answers) + '/' + n : '', post && post.done ? Assess.score(post.answers) + '/' + n : '', Math.round(Progress.forUser(u).pct * 100) + '%']))); });
   downloadBlob(csvBlob(rows), 'المسجلون.csv');
 }
+
+// ---------- نتائج الاختبارين القبلي والبعدي (A4 عمودي) ----------
+async function buildAssessPdf() {
+  const A = Content.assess(); const n = A.items.length;
+  const preL = Assess.list('pre'), postL = Assess.list('post');
+  if (!preL.length && !postL.length) { UI.toast('لا توجد نتائج بعد'); return; }
+  const pm = progressModal('📋 نتائج الاختبارين القبلي والبعدي');
+  try {
+    const T = Content.courseTitle(); const P = Content.pdf(); const trainer = P.trainerName || 'حسين الحاجي';
+    const G = 'linear-gradient(120deg,#8A1538,#138A5E 45%,#C8702A 75%,#D9A62E)';
+    const pq = Assess.perQuestion('pre'), qq = Assess.perQuestion('post'); const apre = Assess.avg('pre'), apost = Assess.avg('post');
+    const pre = {}; preL.forEach(x => { pre[x.uid] = x; }); const post = {}; postL.forEach(x => { post[x.uid] = x; });
+    const uids = Object.keys(Object.assign({}, pre, post));
+    const nm = u => ((pre[u] || post[u]).name || ((Store.users || {})[u] || {}).name || 'متدرب');
+    uids.sort((a, b) => nm(a).localeCompare(nm(b), 'ar'));
+    const both = uids.filter(u => pre[u] && post[u]); const gain = both.length ? both.reduce((s, u) => s + (post[u].score - pre[u].score), 0) / both.length / (n || 1) * 100 : null;
+    const pct = v => v == null ? 'غير متاح' : Math.round(v) + '%';
+    const pages = []; const total = 1 + Math.max(0, Math.ceil(uids.length / 20));
+    const head = '<div style="position:absolute;top:0;left:0;right:0;height:150px;background:' + G + '"></div><div style="position:absolute;top:26px;right:44px;left:44px;color:#fff;display:flex;align-items:center;gap:16px"><div style="width:62px;height:62px;border-radius:19px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none">' + iconSvg('store', 34, '#fff', 2) + '</div><div><div style="font-family:IBM Plex Sans Arabic;font-size:13px;opacity:.92">تقرير نتائج الاختبارين القبلي والبعدي</div><h1 style="font-size:26px;font-weight:800;color:#fff">' + h(T) + '</h1><div style="font-family:IBM Plex Sans Arabic;font-size:13px;margin-top:4px">المدرب: ' + h(trainer) + ' · <span class="num">' + fmtDate(Date.now()) + '</span></div></div></div>';
+    const foot = k => '<div class="foot"><span>' + h(T) + ' · ' + h(trainer) + '</span><span class="num">' + k + ' / ' + total + '</span></div>';
+    const kpi = (v, l, c) => '<div style="flex:1;background:#fff;border:1px solid #E1E9EC;border-top:5px solid ' + c + ';border-radius:16px;padding:12px 8px;text-align:center"><div class="num" style="font-family:Cairo;font-weight:800;font-size:28px;color:' + c + '">' + v + '</div><div style="font-size:12px;color:#4A5470">' + l + '</div></div>';
+    const bars = A.items.map((it, i) => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span class="num" style="flex:none;width:22px;height:22px;border-radius:7px;background:#1F3A5F;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">' + (i + 1) + '</span><span style="flex:1;font-size:11.5px;line-height:1.5">' + h(clip(it.q, 70)) + '</span><span style="flex:none;width:230px"><span style="display:block;height:9px;border-radius:5px;background:#EEF1F5;margin-bottom:3px"><i style="display:block;height:100%;width:' + (pq[i] || 0) + '%;background:#A9B4C6;border-radius:5px"></i></span><span style="display:block;height:9px;border-radius:5px;background:#EEF1F5"><i style="display:block;height:100%;width:' + (qq[i] || 0) + '%;background:#138A5E;border-radius:5px"></i></span></span><span style="flex:none;width:96px;font-size:11px;text-align:right;white-space:nowrap">' + (pq[i] == null ? 'لا يوجد' : '<span class="num">' + pq[i] + '%</span>') + ' إلى ' + (qq[i] == null ? 'لا يوجد' : '<span class="num">' + qq[i] + '%</span>') + '</span></div>').join('');
+    pages.push('<div style="position:absolute;inset:0;background:#FBFAF9"></div>' + head +
+      '<div style="position:absolute;top:172px;right:44px;left:44px;display:flex;gap:12px">' + kpi(pct(apre), 'متوسط القبلي (' + preL.length + ' متدربًا)', '#7D879C') + kpi(pct(apost), 'متوسط البعدي (' + postL.length + ' متدربًا)', '#138A5E') + kpi(gain == null ? 'غير متاح' : (gain >= 0 ? '+' : '') + Math.round(gain), 'متوسط التحسن بالنقاط المئوية', '#8A1538') + '</div>' +
+      '<div class="fit" style="top:290px;bottom:50px;right:44px;left:44px"><div style="font-family:Cairo;font-weight:800;font-size:16px;color:#8A1538;margin-bottom:4px">نسبة الإجابة الصحيحة لكل سؤال</div><div style="font-size:11px;color:#7D879C;margin-bottom:10px"><span style="color:#A9B4C6">■</span> القبلي · <span style="color:#138A5E">■</span> البعدي</div>' + bars + '</div>' + foot(1));
+    for (let s = 0; s < uids.length; s += 20) {
+      const rows = uids.slice(s, s + 20).map((u, k) => { const a = pre[u], b = post[u]; const d = a && b ? b.score - a.score : null; return '<tr style="background:' + (k % 2 ? '#fff' : '#F4F7F8') + '"><td class="num" style="padding:8px">' + (s + k + 1) + '</td><td style="padding:8px">' + h(nm(u)) + '</td><td class="num" style="padding:8px;text-align:center">' + (a ? a.score + ' / ' + n : 'لم يؤدِّ') + '</td><td class="num" style="padding:8px;text-align:center">' + (b ? b.score + ' / ' + n : 'لم يؤدِّ') + '</td><td class="num" style="padding:8px;text-align:center;font-weight:700;color:' + (d == null ? '#7D879C' : d >= 0 ? '#138A5E' : '#B3322A') + '">' + (d == null ? 'غير متاح' : (d >= 0 ? '+' : '') + d) + '</td></tr>'; }).join('');
+      pages.push('<div style="position:absolute;inset:0;background:#FBFAF9"></div>' + head + '<div class="fit" style="top:176px;bottom:50px;right:44px;left:44px"><div style="font-family:Cairo;font-weight:800;font-size:16px;color:#8A1538;margin-bottom:10px">النتائج الفردية</div><table style="width:100%;border-collapse:collapse;font-size:13px"><tr>' + ['#', 'المتدرب', 'القبلي', 'البعدي', 'التغير'].map(x => '<th style="background:#1F3A5F;color:#fff;padding:8px;text-align:right">' + x + '</th>').join('') + '</tr>' + rows + '</table></div>' + foot(2 + s / 20));
+    }
+    const doc = await PDFE.build(pages, A4P, (i, m) => pm.set(i, m));
+    doc.save('نتائج الاختبارين القبلي والبعدي.pdf'); pm.close(); UI.toast('✅ تم إنشاء ملف النتائج');
+  } catch (er) { pm.close(); UI.toast('تعذر إنشاء الملف: ' + er.message); }
+}

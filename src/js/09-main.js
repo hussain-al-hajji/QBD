@@ -533,6 +533,7 @@ document.addEventListener('click', async ev => {
     case 'coh-json': { const cid = t.getAttribute('data-cid'); const c = await DB.get('cohorts/' + cid); downloadBlob(new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' }), 'أرشيف ' + safeName(c && c.meta && c.meta.name) + '.json'); break; }
     case 'coh-del': { const cid = t.getAttribute('data-cid'); if (await UI.confirm('حذف أرشيف هذه الدفعة نهائيًا؟', { danger: true, ok: 'حذف' })) DB.update('', { ['cohorts/' + cid]: null, ['cohortIndex/' + cid]: null }); break; }
     case 'guide-pdf': buildGuidePdf(); break;
+    case 'as-pdf': buildAssessPdf(); break;
     case 'guide-save': { const L = id2 => ($(id2).value || '').split('\n').map(x => x.trim()).filter(Boolean); const day = id2 => L(id2).map(x => { const p = x.split('|').map(y => y.trim()); return { t: p[0] || '', min: +p[1] || 0, act: p[2] || '', note: p[3] || '' }; }); await DB.set('site/guide', { objectives: L('#gObj'), methodology: L('#gMeth'), days: [day('#gDay0'), day('#gDay1')] }); UI.toast('✅ حُفظ الدليل'); break; }
     case 'guide-reset': { if (await UI.confirm('استرجاع بيانات الدليل الافتراضية؟', { ok: 'استرجاع' })) DB.remove('site/guide'); break; }
     case 'report-csv': exportReportCsv(); break;
