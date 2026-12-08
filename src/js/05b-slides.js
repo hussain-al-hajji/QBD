@@ -213,8 +213,8 @@ function coverSlide(s, a, i, n, cur, col) {
 function partSlide(s, a, i, n, cur, col) {
   const its = arr(s.items).map(SlideKit.parts);
   return '<div class="slide slide-part' + (cur ? ' cur' : '') + '" style="--ac:' + col + ';--acg:' + tint(col, .1) + ';--acd:' + shade(col, -0.35) + ';--cv1:' + shade(col, -0.66) + ';--cv2:' + shade(col, -0.3) + '">' +
-    '<span class="pt-band b1" aria-hidden="true"></span><span class="pt-band b2" aria-hidden="true"></span><span class="pt-num num" aria-hidden="true">' + String(its.length).padStart(2, '0') + '</span>' +
-    '<div class="slide-in pt-in"><div class="pt-top"><span class="pt-kick">' + h(s.kicker || 'محور داخلي') + '</span><span class="pt-chip">' + its.length + ' أدوات</span></div>' +
+    '<span class="pt-band b1" aria-hidden="true"></span><span class="pt-band b2" aria-hidden="true"></span><span class="pt-num num" aria-hidden="true">' + String(s.num || its.length).padStart(2, '0') + '</span>' +
+    '<div class="slide-in pt-in"><div class="pt-top"><span class="pt-kick">' + h(s.kicker || 'محور داخلي') + '</span><span class="pt-chip">' + its.length + ' ' + h(s.unit || 'مواضيع') + '</span></div>' +
     '<div class="pt-main"><h2>' + h(s.title) + '</h2>' + (s.intro ? '<div class="pt-intro">' + richHtml(s.intro) + '</div>' : '') + '</div>' +
     '<ul class="pt-belt">' + its.map((p, k) => '<li style="--i:' + k + '"><span class="pt-bi" aria-hidden="true">' + h(p[0]) + '</span><b class="notranslate" translate="no">' + h(p[1] || '') + '</b></li>').join('') + '</ul></div></div>';
 }
