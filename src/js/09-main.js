@@ -319,6 +319,7 @@ document.addEventListener('click', async ev => {
     case 'search-clear': Search.clear(); break;
     case 'presence-show': Presence.show(t.getAttribute('data-ex')); break;
     case 'invite': Invite.send(t.getAttribute('data-ex')); break;
+    case 'slide-invite': Invite.sendSlide(t.getAttribute('data-id')); try { t.blur(); } catch (e) {} break;
     case 'invite-cancel': Invite.cancel(); break;
     case 'admin-panel': Router.go('admin'); window.scrollTo(0, 0); break;
     case 'icon-pick': IconPick.open(t); break;

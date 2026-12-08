@@ -60,10 +60,29 @@ const Invite = {
     catch (er) { rulesOutdatedAlert('invite'); }
     App.render();
   },
+  // دعوة إلى شريحة: ex = 'slide:المحور:الموضع'، ويُنقل المتدرب المسجل فورًا إن كانت الدعوة حديثة
+  async sendSlide(axisId) {
+    const ax = Content.axis(axisId); if (!ax) return; const i = Math.max(0, Math.min(ax.slides.length - 1, UIState.deck[axisId] || 0)); const sl = ax.slides[i] || {};
+    try { await DB.set('invite', { id: genId('i'), ex: 'slide:' + axisId + ':' + i, title: String(sl.title || ax.title || '').slice(0, 200), ts: DB.now() }, { quiet: true }); UI.toast('📣 نُقل المتدربون المسجلون إلى هذه الشريحة'); }
+    catch (er) { rulesOutdatedAlert('invite'); }
+  },
+  followSlide(v) {
+    const m = /^slide:([^:]+):(\d+)$/.exec(String(v.ex || '')); if (!m) return false;
+    if (!Me.isReg() || Admin.ok()) return true;
+    if (DB.now() - (+v.ts || 0) > 120000 || SafeLS.get('ec_inv_seen') === String(v.id)) return true;
+    SafeLS.set('ec_inv_seen', String(v.id));
+    const ax = Content.axis(m[1]); if (!ax || ax._hidden) return true; const i = Math.min(+m[2], ax.slides.length - 1);
+    UIState.deck[m[1]] = i; SafeLS.set('ec_deck_' + m[1], String(i));
+    if (Router.cur.view === 'axis' && Router.cur.id === m[1]) Deck.to(m[1], i); else Router.go('axis', { id: m[1] });
+    UI.toast('📣 نقلك المدرّب إلى: ' + (v.title || (ax.slides[i] || {}).title || ''), 4000);
+    return true;
+  },
   async cancel() { try { await DB.remove('invite', { quiet: true }); UI.toast('أُلغيت الدعوة'); } catch (er) { rulesOutdatedAlert('invite'); } App.render(); },
   // للمتدرب المسجل: نافذة واحدة لكل دعوة، لا تتكرر، ولا تظهر على صفحة التمرين نفسه أو لدعوة قديمة
   check() {
-    const v = Store.invite; if (!v || !v.id || !Me.isReg() || Admin.ok() || Invite.m) return;
+    const v = Store.invite; if (!v || !v.id || !Me.isReg() || Admin.ok()) return;
+    if (Invite.followSlide(v)) return;
+    if (Invite.m) return;
     if (DB.now() - (+v.ts || 0) >= INVITE_TTL) return;
     if (SafeLS.get('ec_inv_seen') === String(v.id)) return;
     const e = Content.ex(v.ex); if (!e || e._hidden) return;

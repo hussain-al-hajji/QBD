@@ -1996,6 +1996,10 @@ a.sk-l2-chip:hover{background:var(--acg)}
 .sk-l2-ex.prompt .sk-pq{margin-top:12px;width:fit-content}
 .sk-l2-ex.prompt .sk-lb-copy{inset-inline-end:14px;top:12px}
 @media (max-width:700px){.sk-pq{display:none}}
+/* زر دعوة المتدربين إلى الشريحة الحالية (للمدرب فقط) */
+.deck-viewport{position:relative}
+.deck-invite{position:absolute;top:10px;left:10px;z-index:30;background:#1b2340;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.82rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);font-family:var(--f-ui)}
+.deck-invite:hover{background:var(--ac,#2f6)}
 
 </style>
 </head>
@@ -4254,7 +4258,7 @@ function deckHtml(a, idx, mode) {
   return '<div class="deck' + (mode === 'show' ? ' deck-show' : '') + '" style="--ac:' + col + '" data-deck="' + h(a.id) + '"><div class="deck-bar"><div class="deck-dots">' + a.slides.map((_, i) => '<span class="deck-dot ' + (i <= idx ? 'on' : '') + '" data-slide="' + i + '"></span>').join('') + '</div><span class="deck-count num">' + (idx + 1) + ' / ' + n + '</span>' +
     (mode === 'show' ? '' : '<button class="deck-tool" data-act="deck-proj" title="عرض الشريحة على شاشة خارجية أو بروجكتر">📽️<span class="lbl">شاشة العرض</span></button>') +
     (mode !== 'show' && Admin.ok() ? '<button class="deck-tool" data-act="slides-edit" data-id="' + h(a.id) + '" title="تعديل ترتيب الشرائح في هذه الوحدة">✏️<span class="lbl">تعديل</span></button>' : '') + '<button class="deck-tool deck-fs-btn" data-act="deck-fs" title="ملء الشاشة (F)"><span class="fs-on">⛶<span class="lbl">ملء الشاشة</span></span><span class="fs-off">✕<span class="lbl">خروج من ملء الشاشة</span></span></button></div>' +
-    '<div class="deck-viewport"><div class="deck-track" style="transform:translateX(' + (idx * 100) + '%)">' + a.slides.map((s, i) => { const x = renderSlide(s, a, i, n, i === idx); return s.hidden ? x.replace('class="slide ', 'class="slide slide-hid ') : x; }).join('') + '</div></div>' +
+    '<div class="deck-viewport">' + (mode !== 'show' && Admin.ok() ? '<button type="button" class="deck-invite" data-act="slide-invite" data-id="' + h(a.id) + '" title="دعوة المتدربين المسجلين إلى هذه الشريحة الآن">📣 دعوة</button>' : '') + '<div class="deck-track" style="transform:translateX(' + (idx * 100) + '%)">' + a.slides.map((s, i) => { const x = renderSlide(s, a, i, n, i === idx); return s.hidden ? x.replace('class="slide ', 'class="slide slide-hid ') : x; }).join('') + '</div></div>' +
     '<div class="deck-nav"><button class="deck-arrow" data-deck-go="-1" ' + (idx === 0 ? 'disabled' : '') + ' title="السابقة">→</button><span class="swipe-hint">اسحب يمينًا أو يسارًا، أو استخدم الأسهم ومفتاح المسافة للتنقل</span><button class="deck-arrow" data-deck-go="1" ' + (idx >= n - 1 ? 'disabled' : '') + ' title="التالية">←</button></div></div>';
 }
 function slideMoveBar(a, i) {
@@ -5487,10 +5491,29 @@ const Invite = {
     catch (er) { rulesOutdatedAlert('invite'); }
     App.render();
   },
+  // دعوة إلى شريحة: ex = 'slide:المحور:الموضع'، ويُنقل المتدرب المسجل فورًا إن كانت الدعوة حديثة
+  async sendSlide(axisId) {
+    const ax = Content.axis(axisId); if (!ax) return; const i = Math.max(0, Math.min(ax.slides.length - 1, UIState.deck[axisId] || 0)); const sl = ax.slides[i] || {};
+    try { await DB.set('invite', { id: genId('i'), ex: 'slide:' + axisId + ':' + i, title: String(sl.title || ax.title || '').slice(0, 200), ts: DB.now() }, { quiet: true }); UI.toast('📣 نُقل المتدربون المسجلون إلى هذه الشريحة'); }
+    catch (er) { rulesOutdatedAlert('invite'); }
+  },
+  followSlide(v) {
+    const m = /^slide:([^:]+):(\d+)$/.exec(String(v.ex || '')); if (!m) return false;
+    if (!Me.isReg() || Admin.ok()) return true;
+    if (DB.now() - (+v.ts || 0) > 120000 || SafeLS.get('ec_inv_seen') === String(v.id)) return true;
+    SafeLS.set('ec_inv_seen', String(v.id));
+    const ax = Content.axis(m[1]); if (!ax || ax._hidden) return true; const i = Math.min(+m[2], ax.slides.length - 1);
+    UIState.deck[m[1]] = i; SafeLS.set('ec_deck_' + m[1], String(i));
+    if (Router.cur.view === 'axis' && Router.cur.id === m[1]) Deck.to(m[1], i); else Router.go('axis', { id: m[1] });
+    UI.toast('📣 نقلك المدرّب إلى: ' + (v.title || (ax.slides[i] || {}).title || ''), 4000);
+    return true;
+  },
   async cancel() { try { await DB.remove('invite', { quiet: true }); UI.toast('أُلغيت الدعوة'); } catch (er) { rulesOutdatedAlert('invite'); } App.render(); },
   // للمتدرب المسجل: نافذة واحدة لكل دعوة، لا تتكرر، ولا تظهر على صفحة التمرين نفسه أو لدعوة قديمة
   check() {
-    const v = Store.invite; if (!v || !v.id || !Me.isReg() || Admin.ok() || Invite.m) return;
+    const v = Store.invite; if (!v || !v.id || !Me.isReg() || Admin.ok()) return;
+    if (Invite.followSlide(v)) return;
+    if (Invite.m) return;
     if (DB.now() - (+v.ts || 0) >= INVITE_TTL) return;
     if (SafeLS.get('ec_inv_seen') === String(v.id)) return;
     const e = Content.ex(v.ex); if (!e || e._hidden) return;
@@ -7847,6 +7870,7 @@ document.addEventListener('click', async ev => {
     case 'search-clear': Search.clear(); break;
     case 'presence-show': Presence.show(t.getAttribute('data-ex')); break;
     case 'invite': Invite.send(t.getAttribute('data-ex')); break;
+    case 'slide-invite': Invite.sendSlide(t.getAttribute('data-id')); try { t.blur(); } catch (e) {} break;
     case 'invite-cancel': Invite.cancel(); break;
     case 'admin-panel': Router.go('admin'); window.scrollTo(0, 0); break;
     case 'icon-pick': IconPick.open(t); break;

@@ -1974,3 +1974,7 @@ a.sk-l2-chip:hover{background:var(--acg)}
 .sk-l2-ex.prompt .sk-pq{margin-top:12px;width:fit-content}
 .sk-l2-ex.prompt .sk-lb-copy{inset-inline-end:14px;top:12px}
 @media (max-width:700px){.sk-pq{display:none}}
+/* زر دعوة المتدربين إلى الشريحة الحالية (للمدرب فقط) */
+.deck-viewport{position:relative}
+.deck-invite{position:absolute;top:10px;left:10px;z-index:30;background:#1b2340;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:800;font-size:.82rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.28);font-family:var(--f-ui)}
+.deck-invite:hover{background:var(--ac,#2f6)}
