@@ -3,7 +3,7 @@
 // إطار عمل، قائمة تحقق، قبل وبعد، ومسار رحلة — مع تفاعلات تُحفظ حالتها في UIState
 // صيغة العناصر في ملفات المحتوى: سطر لكل عنصر وأجزاؤه مفصولة بـ ::
 // ---------------------------------------------------------------------
-const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', cover: '📘', challenge: '🧩', teaser: '•', decide: '🧭', careers: '💼', ideas: '💡', sector: '🕸️', problem: '🔎', lesson: '🎯' };
+const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', cover: '📘', challenge: '🧩', teaser: '•', decide: '🧭', careers: '💼', ideas: '💡', sector: '🕸️', problem: '🔎', lesson: '🎯', gtool: '🧰', part: '🧰' };
 const SlideKit = {
   ui(key) { return (UIState.slideUI = UIState.slideUI || {})[key]; },
   set(key, v) { (UIState.slideUI = UIState.slideUI || {})[key] = v; },
@@ -92,6 +92,16 @@ const SlideKit = {
       (pls.length ? '<aside class="sk-ls-pl"><em>منصات وأدوات للتطبيق</em>' + pls.map(p => { const u = safe(p[3]); const nm = '<b class="notranslate" translate="no">' + h(p[1] || '') + '</b>'; return '<div class="sk-ls-p">' + (u ? '<a href="' + h(u) + '" target="_blank" rel="noopener noreferrer">' + nm + '</a>' : nm) + '<span>' + h(p[2] || '') + '</span></div>'; }).join('') + '</aside>' : '') +
       '</div>' + (act || q ? '<div class="sk-ls-do">' + (act ? '<div class="sk-ls-act"><em>🛠 نشاط تطبيقي</em><p>' + h(act[1] || '') + '</p></div>' : '') + (q ? '<div class="sk-ls-q"><em>💬 للنقاش</em><p>' + h(q[1] || '') + '</p></div>' : '') + '</div>' : '') + SlideKit.rule(s);
   },
+  gtool(s) {
+    const its = arr(s.items).map(SlideKit.parts); const by = k => its.filter(p => p[0] === k);
+    const safe = u => /^https:\/\//i.test(u || '') ? u : '';
+    const bens = by('فائدة'); const steps = by('خطوة'); const lk = by('رابط')[0]; const act = by('نشاط')[0]; const url = lk ? safe(lk[2]) : '';
+    return (s.intro ? '<div class="slide-text sk-gt-intro">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-gt">' +
+      '<div class="sk-gt-tiles">' + bens.map((p, k) => '<article class="sk-gt-tile" style="--i:' + k + '"><span class="sk-gt-ico" aria-hidden="true">' + h(p[1] || '') + '</span><h3>' + h(p[2] || '') + '</h3><p>' + h(p[3] || '') + '</p></article>').join('') + '</div>' +
+      '<aside class="sk-gt-side"><em>ابدأ بثلاث خطوات</em><ol>' + steps.map(p => '<li><span>' + h(p[1] || '') + '</span></li>').join('') + '</ol>' +
+        (url ? '<a class="sk-gt-open notranslate" translate="no" href="' + h(url) + '" target="_blank" rel="noopener noreferrer">افتح ' + h(lk[1] || '') + '</a>' : '') + '</aside></div>' +
+      (act ? '<div class="sk-ls-do"><div class="sk-ls-act" style="grid-column:1/-1"><em>🛠 نشاط تطبيقي</em><p>' + h(act[1] || '') + '</p></div></div>' : '') + SlideKit.rule(s);
+  },
   decide(s) {
     const its = arr(s.items).map(SlideKit.parts);
     return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-dc">' + its.map((p, k) => { const m = String(p[0]).match(/^(\S+)\s+(.+)$/); const ico = m && !/[\u0600-\u06FF]/.test(m[1]) ? m[1] : ''; const who = ico ? m[2] : p[0];
@@ -151,7 +161,7 @@ const LivePoll = {
       .catch(() => boxes.forEach(b => { b.innerHTML = '<small class="sk-qr-off">' + h(b.getAttribute('data-qr')) + '</small>'; }));
   }
 };
-const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas', 'sector', 'problem', 'lesson'];
+const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas', 'sector', 'problem', 'lesson', 'gtool'];
 
 // تفاعلات الشرائح دون إعادة رسم الصفحة (حتى لا تتحرك الشريحة الحالية)
 document.addEventListener('click', ev => {
@@ -185,4 +195,15 @@ function coverSlide(s, a, i, n, cur, col) {
     '<div class="cv-hero"><div class="cv-main"><h2>' + h(parts[0]) + '</h2>' + (parts[1] ? '<p class="cv-sub">' + h(parts.slice(1).join(': ')) + '</p>' : '') + (s.intro ? '<p class="cv-brief">' + h(s.intro) + '</p>' : '') + '</div><div class="cv-big num" aria-hidden="true">' + h(num) + '</div></div>' +
     (its.length ? '<div class="cv-list"><em>في هذه الوحدة</em><ol>' + its.map((x, k) => '<li style="--i:' + k + '"><b class="num">' + (k + 1) + '</b><span>' + h(x) + '</span></li>').join('') + '</ol></div>' : '') +
     '</div></div>';
+}
+
+
+// ---- غلاف محور داخلي ضمن الوحدة: بطاقة بدء لمجموعة شرائح لها عنوان واحد ----
+function partSlide(s, a, i, n, cur, col) {
+  const its = arr(s.items).map(SlideKit.parts);
+  return '<div class="slide slide-part' + (cur ? ' cur' : '') + '" style="--ac:' + col + ';--acg:' + tint(col, .1) + ';--acd:' + shade(col, -0.35) + ';--cv1:' + shade(col, -0.66) + ';--cv2:' + shade(col, -0.3) + '">' +
+    '<span class="pt-band b1" aria-hidden="true"></span><span class="pt-band b2" aria-hidden="true"></span><span class="pt-num num" aria-hidden="true">' + String(its.length).padStart(2, '0') + '</span>' +
+    '<div class="slide-in pt-in"><div class="pt-top"><span class="pt-kick">' + h(s.kicker || 'محور داخلي') + '</span><span class="pt-chip">' + its.length + ' أدوات</span></div>' +
+    '<div class="pt-main"><h2>' + h(s.title) + '</h2>' + (s.intro ? '<div class="pt-intro">' + richHtml(s.intro) + '</div>' : '') + '</div>' +
+    '<ul class="pt-belt">' + its.map((p, k) => '<li style="--i:' + k + '"><span class="pt-bi" aria-hidden="true">' + h(p[0]) + '</span><b class="notranslate" translate="no">' + h(p[1] || '') + '</b></li>').join('') + '</ul></div></div>';
 }
