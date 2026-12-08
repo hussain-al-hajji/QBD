@@ -172,7 +172,7 @@ const FORBIDDEN = [[/—/, 'شرطة طويلة'], [/–/, 'شرطة متوسط�
   [/(^|[^ء-ي])(ليس|ليست|ليسوا|لا|لم|لن|ما)(?![ء-ي])[^.!؟?؛\n]{1,120}?(?<![ء-ي])(بل|وإنما|إنما|ولكن|لكن)(?![ء-ي])/, 'نمط التضاد'],
   [/(^|[^ء-ي])(?:وليس|وليست|وليسوا)(?![ء-ي])/, 'وليس كذا'],
   [/في عالم اليوم|لا شك أن|من الجدير بالذكر|يجدر بنا|ثورة|سحري|غير مسبوق|يغير قواعد اللعبة/, 'مقدمة فارغة أو مبالغة'],
-  [/\d\s*%|٪|دراسة|استطلاع|تقرير/, 'إحصاء أو دراسة']];
+  [/\d\s*%|٪|دراسة(?!\s+(?:ال)?جدوى)|استطلاع|تقرير/, 'إحصاء أو دراسة']];
 function flat(o, out) { out = out || []; if (typeof o === 'string') out.push(o); else if (o && typeof o === 'object') Object.keys(o).forEach(k => flat(o[k], out)); return out; }
 function injectOpeners(data, dir) {
   const fp = path.join(dir, 'openers.json');
@@ -217,7 +217,13 @@ function injectOpeners(data, dir) {
     ['who', 'big', 'label'].forEach(k => { if (t[k]) tz[k] = t[k]; });
     if (t.items) tz.items = t.items.slice(); if (t.chart) tz.chart = parseChart(t.chart);
     delete slide.points; delete slide.items; delete tz.points; if (!tz.items.length) delete tz.items;
-    a.slides.unshift(slide, tz); a.exercises.unshift(ex);
+    const lead = [];
+    if (o.ask) { // سؤال تفكير يسبق التحدي مباشرة بعد الغلاف
+      const k = o.ask; if (!k.title || !k.note) why('سؤال التفكير يحتاج title وnote');
+      const aid = a.id + 'aq'; if (seen.has(aid)) why('معرّف مكرر ' + aid); seen.add(aid);
+      lead.push({ id: aid, type: 'ask', title: k.title, kicker: k.kicker || 'سؤال للتفكير', text: toHtml(k.text || ''), note: k.note, points: [], items: [] });
+    }
+    a.slides.unshift(...lead, slide, tz); a.exercises.unshift(ex);
   });
   if (errs.length) throw new Error('openers: ' + errs.length + ' مشكلة\n - ' + errs.join('\n - '));
 }
@@ -258,6 +264,23 @@ function shapeSlides(data) {
   }));
 }
 
+// بنوك الأسئلة لألعاب مثل «حروف وألوف»: الحقل bank يشير إلى ملف JSON في src/content ويُرفق به التمرين
+function attachBanks(data, dir) {
+  const all = data.activities.concat(...data.axes.map(a => a.exercises));
+  all.forEach(e => {
+    if (!e.bank) return;
+    const fp = path.join(dir, String(e.bank).trim() + '.json');
+    if (!fs.existsSync(fp)) throw new Error('بنك الأسئلة غير موجود: ' + e.bank);
+    const b = JSON.parse(fs.readFileSync(fp, 'utf8'));
+    if (e.sim === 'letters') {
+      const L = (b.letters || []).map(x => x.l);
+      if (L.length !== 28 || new Set(L).size !== 28) throw new Error('بنك حروف وألوف يحتاج 28 حرفًا بلا تكرار: ' + e.bank);
+      (b.letters || []).forEach(x => { if (!x.opts || x.opts.length !== 4) throw new Error('كل سؤال في بنك حروف وألوف يحتاج أربعة خيارات: ' + x.l); });
+    }
+    e.letters = b;
+  });
+}
+
 function parseAll(dir) {
   const data = { axes: [], activities: [], survey: null, lab: null, assessment: null, stories: [] };
   for (const f of ['stories.txt', 'intro.txt', 'u1.txt', 'u2.txt', 'u3.txt', 'u4.txt', 'u5.txt', 'u6.txt', 'extra.txt']) parseFile(fs.readFileSync(path.join(dir, f), 'utf8'), data);
@@ -266,6 +289,7 @@ function parseAll(dir) {
   injectOpeners(data, dir);
   injectCovers(data);
   shapeSlides(data);
+  attachBanks(data, dir);
   return data;
 }
 
