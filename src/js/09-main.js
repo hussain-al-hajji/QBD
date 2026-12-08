@@ -62,7 +62,7 @@ function watchDefs() {
     'settings': v => { v = v || {}; Store.groupCount = v.groups && v.groups.count ? v.groups.count : DEFAULT_GROUPS; Store.groupsOff = !!(v.groups && v.groups.enabled === false); Store.groupNames = v.groupNames || {}; Store.assessCfg = v.assess || {}; Store.attCfg = v.attendance || {}; Store.cohortCfg = v.cohort || {}; Store.presentCfg = v.present || {}; },
     'assign': v => { Store.assign = v || {}; },
     'users': v => { Store.usersPub = v || {}; mergeUsers(); setTimeout(checkSelfDeleted, 0); },
-    'posts': v => { Store.posts = v || {}; setTimeout(() => LivePoll.refresh(), 0); },
+    'posts': v => { Store.posts = v || {}; setTimeout(() => { LivePoll.refresh(); if (typeof LettersSim !== 'undefined') LettersSim.sync(); }, 0); },
     'reveal': v => { Store.reveal = v || {}; },
     'lab': v => { v = v || {}; Store.labTimers = v.timers || {}; Store.labAnswers = v.answers || {}; },
     'broadcast': v => { Store.broadcast = v; },

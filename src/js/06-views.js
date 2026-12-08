@@ -512,13 +512,14 @@ function exNavHtml(e) {
 }
 
 Views.ex = {
-  after(root) { LivePoll.qr(root); },
+  after(root) { LivePoll.qr(root); if (typeof LettersSim !== 'undefined') LettersSim.after(); },
   html() {
     const e = Content.ex(Router.cur.id);
     if (!e || e._hidden) return Layout.crumbs() + '<div class="empty" style="margin-top:20px">هذا التمرين غير متاح.</div>';
     const axId = Content.axisOfEx(e.id); const a = axId ? Content.axis(axId) : null;
     if (a && (a._hidden || (a._disabled && !Admin.ctl()))) return Layout.crumbs() + '<div class="empty" style="margin-top:20px">🔒 هذا التمرين غير متاح بعد.</div>';
     const col = exColor(e); const isSurvey = e.kind === 'survey';
+    if (e.sim === 'letters') return LettersSim.page(e, a, col);
     let out = '<div style="--ac:' + col + ';--acg:' + tint(col, .1) + '">' + Layout.crumbs(a ? '<span class="crumb-tag">' + h(a.title) + '</span>' : '<span class="crumb-tag">' + (isSurvey ? 'ختام البرنامج' : 'أنشطة') + '</span>') +
       (e.image ? '<img class="ex-img" src=\"' + imgSrc(e.image) + '\" alt="">' : '') +
       '<div class="ex-head"><div class="ico">' + h(e.icon || '✍️') + '</div><div><h1>' + h(e.title) + '</h1><div class="row" style="margin-top:4px"><span class="pill">' + (e.mode === 'group' ? '👥 جماعي' : '👤 فردي') + '</span>' + (e.format !== 'text' ? '<span class="pill">' + h(FORMATS[e.format]) + '</span>' : '') + '</div></div></div>' +

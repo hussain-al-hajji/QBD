@@ -166,6 +166,7 @@ const Sims = {
     return st;
   },
   html(e) {
+    if (e.sim === 'letters') return LettersSim.stage(e.id);
     const S = Sims.of(e); const col = exColor(e); const reveal = isRevealed(e); const cls = S.kind === 'classify'; const locked = Sims.locked(e);
     const post = Sims.mine(e);
     // بعد الكشف يُعرض التصنيف المحفوظ نفسه مصحَّحًا (لا مسودة غير محفوظة)

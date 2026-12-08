@@ -3,15 +3,9 @@
  "pen": 5,
  "hardPts": 20,
  "hardPen": 10,
- "giftPts": 15,
  "secs": 20,
  "easySecs": 15,
  "hardSecs": 30,
- "gifts": [
-  "ج",
-  "ص",
-  "ل"
- ],
  "letters": [
   {
    "l": "أ",
