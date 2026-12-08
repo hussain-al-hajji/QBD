@@ -3,7 +3,7 @@
 // إطار عمل، قائمة تحقق، قبل وبعد، ومسار رحلة — مع تفاعلات تُحفظ حالتها في UIState
 // صيغة العناصر في ملفات المحتوى: سطر لكل عنصر وأجزاؤه مفصولة بـ ::
 // ---------------------------------------------------------------------
-const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', cover: '📘', challenge: '🧩', teaser: '•', decide: '🧭', careers: '💼', ideas: '💡', sector: '🕸️', problem: '🔎' };
+const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', cover: '📘', challenge: '🧩', teaser: '•', decide: '🧭', careers: '💼', ideas: '💡', sector: '🕸️', problem: '🔎', lesson: '🎯' };
 const SlideKit = {
   ui(key) { return (UIState.slideUI = UIState.slideUI || {})[key]; },
   set(key, v) { (UIState.slideUI = UIState.slideUI || {})[key] = v; },
@@ -71,7 +71,7 @@ const SlideKit = {
     const mid = [1, 1]; const cell = k => (n === 8 ? pos[k] : [k % 3, Math.floor(k / 3)]);
     const lines = its.map((_, k) => { const c = cell(k); return '<line x1="1.5" y1="1.5" x2="' + (c[0] + .5) + '" y2="' + (c[1] + .5) + '" style="--i:' + k + '"/>'; }).join('');
     return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-sec"><svg class="sk-sec-lines" viewBox="0 0 3 3" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>' +
-      '<div class="sk-sec-core" style="grid-column:2;grid-row:2"><span class="sk-sec-pulse" aria-hidden="true"></span><b>' + h(s.big || 'التجارة الإلكترونية') + '</b><small>قطاع متصل بالقطاعات</small></div>' +
+      '<div class="sk-sec-core" style="grid-column:2;grid-row:2"><span class="sk-sec-pulse" aria-hidden="true"></span><b>' + h(s.big || 'التجارة الإلكترونية') + '</b><small>' + h(s.label || 'قطاع متصل بالقطاعات') + '</small></div>' +
       its.map((p, k) => { const c = cell(k); return '<article class="sk-sec-node" style="--i:' + k + ';grid-column:' + (c[0] + 1) + ';grid-row:' + (c[1] + 1) + '"><span class="sk-sec-ico" aria-hidden="true">' + h(p[0]) + '</span><h3>' + h(p[1] || '') + '</h3><p>' + h(p[2] || '') + '</p></article>'; }).join('') + '</div>' + SlideKit.rule(s);
   },
   problem(s, a, i) {
@@ -80,6 +80,17 @@ const SlideKit = {
       return '<button class="sk-flip sk-pb-card ' + (on ? 'on' : '') + '" data-act="sk-flip" data-k="' + h(sid + ':p' + k) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="--i:' + k + '">' +
         '<span class="sk-face front"><span class="sk-pb-no num">' + (k + 1) + '</span><span class="sk-pb-ico" aria-hidden="true">' + h(p[0]) + '</span><b>' + h(p[1] || '') + '</b><span class="sk-pb-sit">' + h(p[2] || '') + '</span><span class="sk-pb-q">' + h(p[3] || '') + '</span><small>اضغط لترى فكرة ممكنة</small></span>' +
         '<span class="sk-face back"><em>نموذج العمل</em><b>' + h(p[4] || '') + '</b><span class="sk-pb-idea">' + h(p[5] || '') + '</span></span></button>'; }).join('') + '</div>' + SlideKit.rule(s);
+  },
+  lesson(s) {
+    const its = arr(s.items).map(SlideKit.parts); const by = k => its.filter(p => p[0] === k);
+    const ex = by('مثال')[0] || by('طلب')[0]; const isPrompt = !!by('طلب')[0] && !by('مثال')[0];
+    const safe = u => /^https:\/\//i.test(u || '') ? u : '';
+    const pls = by('منصة'); const bens = by('فائدة'); const act = by('نشاط')[0]; const q = by('نقاش')[0];
+    return (s.intro ? '<div class="slide-text sk-ls-intro">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-ls">' +
+      '<div class="sk-ls-main">' + (ex ? '<div class="sk-ls-ex' + (isPrompt ? ' prompt' : '') + '"><em>' + (isPrompt ? 'طلب جاهز للتجربة' : 'مثال متخيل') + '</em><p>' + h(ex[1] || '') + '</p></div>' : '') +
+        (bens.length ? '<ul class="sk-ls-ben">' + bens.map((p, k) => '<li style="--i:' + k + '"><span aria-hidden="true">✓</span>' + h(p[1] || '') + '</li>').join('') + '</ul>' : '') + '</div>' +
+      (pls.length ? '<aside class="sk-ls-pl"><em>منصات وأدوات للتطبيق</em>' + pls.map(p => { const u = safe(p[3]); const nm = '<b class="notranslate" translate="no">' + h(p[1] || '') + '</b>'; return '<div class="sk-ls-p">' + (u ? '<a href="' + h(u) + '" target="_blank" rel="noopener noreferrer">' + nm + '</a>' : nm) + '<span>' + h(p[2] || '') + '</span></div>'; }).join('') + '</aside>' : '') +
+      '</div>' + (act || q ? '<div class="sk-ls-do">' + (act ? '<div class="sk-ls-act"><em>🛠 نشاط تطبيقي</em><p>' + h(act[1] || '') + '</p></div>' : '') + (q ? '<div class="sk-ls-q"><em>💬 للنقاش</em><p>' + h(q[1] || '') + '</p></div>' : '') + '</div>' : '') + SlideKit.rule(s);
   },
   decide(s) {
     const its = arr(s.items).map(SlideKit.parts);
@@ -140,7 +151,7 @@ const LivePoll = {
       .catch(() => boxes.forEach(b => { b.innerHTML = '<small class="sk-qr-off">' + h(b.getAttribute('data-qr')) + '</small>'; }));
   }
 };
-const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas', 'sector', 'problem'];
+const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas', 'sector', 'problem', 'lesson'];
 
 // تفاعلات الشرائح دون إعادة رسم الصفحة (حتى لا تتحرك الشريحة الحالية)
 document.addEventListener('click', ev => {
