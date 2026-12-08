@@ -130,6 +130,9 @@ function pdfSkBody(s, t, col) {
   if (t === 'lesson') return intro + its.map(p => '<div class="j"><b>' + h(p[0]) + ':</b> ' + h(p[1] || '') + (p[2] ? ' ' + h(p[2]) : '') + '</div>').join('');
   if (t === 'gtool') return intro + its.map(p => '<div class="j"><b>' + h(p[0]) + ':</b> ' + h(p.slice(1).join(' ')) + '</div>').join('');
   if (t === 'part') return intro + its.map(p => '<div class="j">• ' + h(p[1] || '') + '</div>').join('');
+  if (t === 'lab') return '<div class="j" style="background:#F4F7FA;border-radius:12px;padding:8px 11px;white-space:pre-wrap">' + h(s.prompt || '') + '</div>' + its.map(p => '<div class="j">• ' + h(p[1] || '') + ': ' + h(p[2] || '') + '</div>').join('');
+  if (t === 'chat') return its.map(p => '<div class="j"><b>' + (p[0] === 'me' ? 'أنت' : 'الطرف الآخر') + ':</b> ' + h(p[1] || '') + '</div>').join('');
+  if (t === 'ask') return (s.text ? '<div class="j">' + stripHtml(richHtml(s.text)) + '</div>' : '');
   if (t === 'challenge') return '<div class="j" style="background:#F7FAFB;border-radius:12px;padding:8px 11px;margin-bottom:6px"><b>الموقف: </b>' + stripHtml(richHtml(s.text)) + '</div>' + (s.task ? '<div class="j">' + stripHtml(richHtml(s.task)) + '</div>' : '');
   if (t === 'teaser') return (s.text ? '<div class="j">' + stripHtml(richHtml(s.text)) + '</div>' : '') + (s.who ? '<div class="j"><i>' + h(s.who) + '</i></div>' : '');
   return intro;
@@ -139,10 +142,10 @@ function slidePage(a, s, i, n, pageNo) {
   let body = '<div style="display:inline-block;padding:3px 12px;border-radius:999px;background:' + tint(col, .14) + ';color:' + shade(col, -.3) + ';font-family:IBM Plex Sans Arabic;font-weight:700;font-size:11.5px">' + h(t === 'teaser' && s.tag ? s.tag : SLIDE_TYPES[t]) + '</div>' +
     (s.image ? '<img src=\"' + imgSrc(s.image) + '\" style="width:100%;max-height:190px;object-fit:cover;border-radius:14px;margin-top:10px;display:block">' : '') +
     '<h2 style="font-size:1.45em;font-weight:800;margin:10px 0 8px">' + h(s.title) + '</h2>';
-  const rule = s.rule ? '<div class="rule j" style="background:' + tint(col, .1) + ';border-right:4px solid ' + col + '">' + sanitize(richHtml(s.rule)) + '</div>' : '';
+  const rule = s.rule ? '<div class="rule j" style="background:' + tint(col, .1) + ';border-right:4px solid ' + col + '"><b style="display:block;font-size:.8em;color:' + shade(col, -.3) + '">' + (t === 'opening' || t === 'summary' ? '📌 قاعدة تذكّرها' : '💡 الفكرة الذهبية') + '</b>' + sanitize(richHtml(s.rule)) + '</div>' : '';
   if (t === 'opening' || t === 'summary') body += '<div class="j">' + withLede(richHtml(s.text)) + '</div>' + rule;
   else if (t === 'principle') body += '<div class="j">' + richHtml(s.intro) + '</div>' + (s.points && s.points.length ? PP.numbered(s.points.map(p => boldTerm(p)), col) : '') + rule;
-  else if (SK_TYPES.indexOf(t) > -1) body += pdfSkBody(s, t, col) + rule;
+  else if (SK_TYPES.indexOf(t) > -1 || ['cover', 'part', 'ask'].indexOf(t) > -1) body += pdfSkBody(s, t, col) + rule;
   else body += (s.items || []).map(it => { const k = String(it).indexOf('::'); const hd = k > -1 ? it.slice(0, k) : it, bd = k > -1 ? it.slice(k + 2) : ''; return '<div class="pair"><div class="h" style="background:' + (t === 'mistakes' ? '#FDECEC;color:#A12A2E' : tint(col, .12)) + '">' + h(hd.trim()) + '</div>' + (bd ? '<div class="b j" style="' + (t === 'mistakes' ? 'background:#EEFAF3;color:#146B40' : '') + '">' + (t === 'mistakes' ? '<b>✓ التصحيح: </b>' : '') + h(bd.trim()) + '</div>' : '') + '</div>'; }).join('') + rule;
   return pageHeader(a, 'الشريحة <span class="num">' + (i + 1) + ' / ' + n + '</span>') + '<div class="fit" style="top:110px;bottom:44px;right:30px;left:30px;line-height:1.85">' + body + '</div>' + PP.foot(Content.courseTitle(), pageNo);
 }

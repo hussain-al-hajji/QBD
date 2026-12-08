@@ -244,7 +244,7 @@ function renderSlide(s, a, i, n, cur) {
   }
   let text = '', visual = '';
   const chart = s.chart ? Charts.render(s.chart, col) : '';
-  const rule = s.rule ? '<div class="rule-box"><span class="lbl">' + (type === 'opening' || type === 'summary' ? '📌 قاعدة تذكّرها' : '💡 الفكرة الذهبية') + '</span>' + richHtml(s.rule) + '</div>' : '';
+  const rule = s.rule && (type === 'opening' || type === 'summary') ? '<div class="rule-box"><span class="lbl">' + (type === 'opening' || type === 'summary' ? '📌 قاعدة تذكّرها' : '💡 الفكرة الذهبية') + '</span>' + richHtml(s.rule) + '</div>' : '';
   if (type === 'opening' || type === 'summary') {
     text = '<div class="slide-text">' + withLede(richHtml(s.text)) + '</div>' + rule;
     visual = chart || Scenes.render(slideScene(s, a, type) || a.scene || 'idea', col, type === 'summary' ? { style: 'max-width:300px;margin:0 auto' } : {});

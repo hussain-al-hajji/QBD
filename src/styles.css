@@ -1882,3 +1882,49 @@ html .pr-qr .pr-empty{color:#1C2340}
 .sk-gt-qr .sk-qr{flex:none;width:104px;height:104px}
 .sk-gt-qr span{font-size:.8rem;line-height:1.6;font-weight:700;color:var(--acd)}
 @media (max-width:520px){.sk-gt-qr .sk-qr{width:110px;height:110px}}
+
+/* محادثة */
+.sk-chat{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 8px 22px rgba(20,30,60,.08);max-width:760px;margin:8px 0}
+.sk-chat-bar{display:flex;gap:8px;align-items:center;background:var(--acd);color:#fff;padding:9px 16px;font-weight:800;font-size:.92rem}
+.sk-chat-dot{width:10px;height:10px;border-radius:50%;background:#7be0b0}
+.sk-chat-body{display:flex;flex-direction:column;gap:9px;padding:14px 16px;background:linear-gradient(180deg,#f7f9fc,#fff)}
+.sk-msg{max-width:82%;display:flex}
+.sk-msg span{display:block;padding:9px 14px;border-radius:18px;line-height:1.75;font-size:.97rem}
+.sk-msg.in{align-self:flex-start}.sk-msg.in span{background:#eef1f6;color:var(--ink);border-end-start-radius:6px}
+.sk-msg.out{align-self:flex-end}.sk-msg.out span{background:var(--ac);color:#fff;border-end-end-radius:6px}
+/* مختبر تطبيقي */
+.sk-lb{display:flex;flex-direction:column;gap:10px;margin:6px 0}
+.sk-lb-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sk-lb-tool{background:var(--acd);color:#fff;font-weight:900;border-radius:999px;padding:5px 16px;font-size:.92rem}
+.sk-lb-why{font-size:.9rem;line-height:1.7;color:var(--muted);flex:1;min-width:220px}
+.sk-lb-pr{position:relative;background:#1b2340;color:#eaf0ff;border-radius:18px;padding:14px 16px 12px;border-inline-start:6px solid #7be0b0}
+.sk-lb-pr pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--f-ui);font-size:.9rem;line-height:1.85;color:#eaf0ff}
+.sk-lb-pr mark{background:rgba(255,213,102,.2);color:#ffd566;border-radius:6px;padding:0 4px}
+.sk-lb-copy{position:absolute;inset-inline-end:10px;top:8px;background:#7be0b0;color:#10281d;border:0;border-radius:10px;padding:4px 12px;font-weight:800;font-size:.78rem;cursor:pointer}
+.sk-lb-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sk-lb-t{display:flex;gap:10px;align-items:center;background:var(--acg);border-radius:14px;padding:8px 12px}
+.sk-lb-t>span{font-size:1.4rem}
+.sk-lb-t b{display:block;font-size:.92rem;color:var(--acd)}.sk-lb-t small{display:block;font-size:.8rem;line-height:1.6;color:var(--muted)}
+
+/* قالب الدرس التطبيقي المبسّط */
+.sk-l2{display:flex;flex-direction:column;gap:clamp(12px,2.2vh,22px);margin:6px 0 4px}
+.sk-l2-ex{margin:0;position:relative;background:linear-gradient(135deg,var(--acg),#fff);border-radius:26px;padding:20px 26px 20px 22px;border:1px solid color-mix(in srgb,var(--ac) 22%,transparent)}
+.sk-l2-ex::before{content:"”";position:absolute;inset-inline-end:18px;top:-6px;font-family:var(--f-display);font-size:96px;line-height:1;color:var(--ac);opacity:.16;pointer-events:none}
+.sk-l2-tag{display:inline-block;background:var(--ac);color:#fff;font-weight:800;font-size:.78rem;border-radius:999px;padding:3px 14px;margin-bottom:8px}
+.sk-l2-ex p{margin:0;font-size:clamp(1rem,1.5vw,1.18rem);line-height:2;color:var(--ink);max-width:70ch}
+.sk-l2-ex.prompt{background:#1b2340;border-color:#1b2340}
+.sk-l2-ex.prompt::before{color:#7be0b0}
+.sk-l2-ex.prompt .sk-l2-tag{background:#7be0b0;color:#10281d}
+.sk-l2-ex.prompt p{color:#eaf0ff;font-family:var(--f-ui);font-size:clamp(.92rem,1.3vw,1.02rem)}
+.sk-l2-ben{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sk-l2-b{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 4px 12px rgba(20,30,60,.05)}
+.sk-l2-b b{flex:none;width:34px;height:34px;border-radius:12px;background:var(--acd);color:#fff;display:grid;place-items:center;font-size:1rem}
+.sk-l2-b span{font-size:.95rem;line-height:1.7;color:var(--ink)}
+.sk-l2-pl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sk-l2-pt{font-weight:800;font-size:.85rem;color:var(--acd);margin-inline-end:4px}
+.sk-l2-chip{display:flex;flex-direction:column;gap:1px;background:#fff;border:1.5px solid var(--ac);border-radius:16px;padding:7px 16px;text-decoration:none;color:inherit}
+.sk-l2-chip b{font-size:.95rem;color:var(--acd)}
+.sk-l2-chip small{font-size:.78rem;color:var(--muted);line-height:1.5}
+a.sk-l2-chip:hover{background:var(--acg)}
+@media (max-width:860px){.sk-l2-ben{grid-template-columns:1fr}}
+.sk-ls-intro{margin-bottom:10px}

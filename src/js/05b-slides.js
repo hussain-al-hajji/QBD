@@ -3,7 +3,7 @@
 // إطار عمل، قائمة تحقق، قبل وبعد، ومسار رحلة — مع تفاعلات تُحفظ حالتها في UIState
 // صيغة العناصر في ملفات المحتوى: سطر لكل عنصر وأجزاؤه مفصولة بـ ::
 // ---------------------------------------------------------------------
-const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', cover: '📘', challenge: '🧩', teaser: '•', decide: '🧭', careers: '💼', ideas: '💡', sector: '🕸️', problem: '🔎', lesson: '🎯', gtool: '🧰', part: '🧰', ask: '💭' };
+const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', cover: '📘', challenge: '🧩', teaser: '•', decide: '🧭', careers: '💼', ideas: '💡', sector: '🕸️', problem: '🔎', lesson: '🎯', gtool: '🧰', part: '🧰', ask: '💭', lab: '🧪', chat: '💬' };
 const SlideKit = {
   ui(key) { return (UIState.slideUI = UIState.slideUI || {})[key]; },
   set(key, v) { (UIState.slideUI = UIState.slideUI || {})[key] = v; },
@@ -85,12 +85,11 @@ const SlideKit = {
     const its = arr(s.items).map(SlideKit.parts); const by = k => its.filter(p => p[0] === k);
     const ex = by('مثال')[0] || by('طلب')[0]; const isPrompt = !!by('طلب')[0] && !by('مثال')[0];
     const safe = u => /^https:\/\//i.test(u || '') ? u : '';
-    const pls = by('منصة'); const bens = by('فائدة'); const act = by('نشاط')[0]; const q = by('نقاش')[0];
-    return (s.intro ? '<div class="slide-text sk-ls-intro">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-ls">' +
-      '<div class="sk-ls-main">' + (ex ? '<div class="sk-ls-ex' + (isPrompt ? ' prompt' : '') + '"><em>' + (isPrompt ? 'طلب جاهز للتجربة' : 'مثال متخيل') + '</em><p>' + h(ex[1] || '') + '</p></div>' : '') +
-        (bens.length ? '<ul class="sk-ls-ben">' + bens.map((p, k) => '<li style="--i:' + k + '"><span aria-hidden="true">✓</span>' + h(p[1] || '') + '</li>').join('') + '</ul>' : '') + '</div>' +
-      (pls.length ? '<aside class="sk-ls-pl"><em>منصات وأدوات للتطبيق</em>' + pls.map(p => { const u = safe(p[3]); const nm = '<b class="notranslate" translate="no">' + h(p[1] || '') + '</b>'; return '<div class="sk-ls-p">' + (u ? '<a href="' + h(u) + '" target="_blank" rel="noopener noreferrer">' + nm + '</a>' : nm) + '<span>' + h(p[2] || '') + '</span></div>'; }).join('') + '</aside>' : '') +
-      '</div>' + (act || q ? '<div class="sk-ls-do">' + (act ? '<div class="sk-ls-act"><em>🛠 نشاط تطبيقي</em><p>' + h(act[1] || '') + '</p></div>' : '') + (q ? '<div class="sk-ls-q"><em>💬 للنقاش</em><p>' + h(q[1] || '') + '</p></div>' : '') + '</div>' : '') + SlideKit.rule(s);
+    const pls = by('منصة'); const bens = by('فائدة');
+    return (s.intro ? '<div class="slide-text sk-ls-intro">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-l2">' +
+      (ex ? '<figure class="sk-l2-ex' + (isPrompt ? ' prompt' : '') + '"><span class="sk-l2-tag">' + (isPrompt ? 'طلب جاهز للتجربة' : 'مثال متخيل') + '</span><p>' + h(ex[1] || '') + '</p></figure>' : '') +
+      (bens.length ? '<div class="sk-l2-ben">' + bens.map((p, k) => '<div class="sk-l2-b" style="--i:' + k + '"><b class="num">' + (k + 1) + '</b><span>' + h(p[1] || '') + '</span></div>').join('') + '</div>' : '') +
+      (pls.length ? '<div class="sk-l2-pl"><span class="sk-l2-pt">جرّب بنفسك</span>' + pls.map(p => { const u = safe(p[3]); const inner = '<b class="notranslate" translate="no">' + h(p[1] || '') + '</b><small>' + h(p[2] || '') + '</small>'; return u ? '<a class="sk-l2-chip" href="' + h(u) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>' : '<span class="sk-l2-chip">' + inner + '</span>'; }).join('') + '</div>' : '') + '</div>';
   },
   gtool(s) {
     const its = arr(s.items).map(SlideKit.parts); const by = k => its.filter(p => p[0] === k);
@@ -100,7 +99,19 @@ const SlideKit = {
       '<div class="sk-gt-tiles">' + bens.map((p, k) => '<article class="sk-gt-tile" style="--i:' + k + '"><span class="sk-gt-ico" aria-hidden="true">' + h(p[1] || '') + '</span><h3>' + h(p[2] || '') + '</h3><p>' + h(p[3] || '') + '</p></article>').join('') + '</div>' +
       '<aside class="sk-gt-side"><em>ابدأ بثلاث خطوات</em><ol>' + steps.map(p => '<li><span>' + h(p[1] || '') + '</span></li>').join('') + '</ol>' +
         (url ? '<a class="sk-gt-open notranslate" translate="no" href="' + h(url) + '" target="_blank" rel="noopener noreferrer">افتح ' + h(lk[1] || '') + '</a><div class="sk-gt-qr"><div class="sk-qr" data-qr="' + h(url) + '" aria-label="رمز QR لفتح ' + h(lk[1] || '') + '"></div><span>امسح الرمز لفتح الأداة من جوالك</span></div>' : '') + '</aside></div>' +
-      (act ? '<div class="sk-ls-do"><div class="sk-ls-act" style="grid-column:1/-1"><em>🛠 نشاط تطبيقي</em><p>' + h(act[1] || '') + '</p></div></div>' : '') + SlideKit.rule(s);
+      '';
+  },
+  chat(s) {
+    const its = arr(s.items).map(SlideKit.parts);
+    return (s.text ? '<div class="slide-text">' + richHtml(s.text) + '</div>' : '') + '<div class="sk-chat"><div class="sk-chat-bar"><span class="sk-chat-dot"></span>' + h(s.chatTitle || 'محادثة') + '</div><div class="sk-chat-body">' +
+      its.map((p, k) => '<div class="sk-msg ' + (p[0] === 'me' ? 'out' : 'in') + '" style="--i:' + k + '"><span>' + h(p[1] || '') + '</span></div>').join('') + '</div></div>' + SlideKit.rule(s);
+  },
+  lab(s) {
+    const its = arr(s.items).map(SlideKit.parts); const raw = String(s.prompt || '').trim();
+    const shown = h(raw).replace(/\[([^\]]+)\]/g, '<mark>[$1]</mark>');
+    return '<div class="sk-lb"><div class="sk-lb-top">' + (s.tool ? '<span class="sk-lb-tool notranslate" translate="no">' + h(s.tool) + '</span>' : '') + (s.why ? '<span class="sk-lb-why">' + h(s.why) + '</span>' : '') + '</div>' +
+      '<div class="sk-lb-pr"><button type="button" class="sk-lb-copy" data-act="lab-copy">نسخ الأمر</button><pre dir="rtl">' + shown + '</pre><textarea class="sk-lb-raw" hidden>' + h(raw) + '</textarea></div>' +
+      '<div class="sk-lb-tiles">' + its.map((p, k) => '<div class="sk-lb-t" style="--i:' + k + '"><span aria-hidden="true">' + h(p[0]) + '</span><div><b>' + h(p[1] || '') + '</b><small>' + h(p[2] || '') + '</small></div></div>').join('') + '</div></div>';
   },
   decide(s) {
     const its = arr(s.items).map(SlideKit.parts);
@@ -131,7 +142,7 @@ const SlideKit = {
     if (s.chart) return txt + '<div class="sk-tz-chart">' + Charts.render(s.chart, col) + '</div>' + q;
     return txt + q;
   },
-  rule(s, lbl) { return s.rule ? '<div class="rule-box"><span class="lbl">' + (lbl || '💡 الفكرة الذهبية') + '</span>' + richHtml(s.rule) + '</div>' : ''; }
+  rule(s, lbl) { return s.rule && lbl ? '<div class="rule-box"><span class="lbl">' + (lbl || '💡 الفكرة الذهبية') + '</span>' + richHtml(s.rule) + '</div>' : ''; }
 };
 // قائمة في نص الموقف تكرر خيارات التصويت نفسها تُحذف (مع جملة التمهيد القصيرة لها)؛ وقائمة تحمل معلومات أخرى تبقى
 function stripDupList(html, opts) {
@@ -161,7 +172,7 @@ const LivePoll = {
       .catch(() => boxes.forEach(b => { b.innerHTML = '<small class="sk-qr-off">' + h(b.getAttribute('data-qr')) + '</small>'; }));
   }
 };
-const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas', 'sector', 'problem', 'lesson', 'gtool'];
+const SK_TYPES = ['hook', 'myth', 'scenario', 'numbers', 'framework', 'checklist', 'versus', 'journey', 'challenge', 'teaser', 'decide', 'careers', 'ideas', 'sector', 'problem', 'lesson', 'gtool', 'lab', 'chat'];
 
 // تفاعلات الشرائح دون إعادة رسم الصفحة (حتى لا تتحرك الشريحة الحالية)
 document.addEventListener('click', ev => {
