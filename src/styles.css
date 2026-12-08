@@ -1867,3 +1867,14 @@ html .pr-qr .pr-empty{color:#1C2340}
 .slide-part .pt-bi{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.2);font-size:1.1rem}
 .slide-part .pt-belt b{font-weight:800;line-height:1.4}
 @media (max-width:760px){.slide-part .pt-num{display:none}}
+
+/* شريحة سؤال للنقاش */
+.slide-ask{background:linear-gradient(135deg,var(--acg),#fff 70%);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.slide-ask .ak-mark{position:absolute;inset-inline-end:3%;top:-6%;font-family:var(--f-display);font-weight:900;font-size:clamp(260px,38vw,520px);line-height:1;color:var(--ac);opacity:.1;pointer-events:none}
+.slide-ask .ak-in{display:flex;flex-direction:column;gap:16px;max-width:860px}
+.slide-ask .ak-kick{align-self:flex-start;background:var(--acd);color:#fff;border-radius:999px;padding:6px 18px;font-weight:800;font-size:.95rem}
+.slide-ask h2{font-size:clamp(28px,4.6vw,56px);line-height:1.3;margin:0;color:var(--ink)}
+.slide-ask .ak-text{font-size:clamp(1.05rem,1.7vw,1.35rem);line-height:1.95;color:var(--ink)}
+.slide-ask .ak-text p{margin:0}
+.slide-ask .ak-rule{border:2px dashed var(--ac);border-radius:18px;padding:12px 18px;background:#fff;font-weight:800;color:var(--acd);font-size:1.02rem}
+.slide-ask .ak-rule p{margin:0}

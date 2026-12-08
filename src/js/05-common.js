@@ -231,7 +231,8 @@ function renderSlide(s, a, i, n, cur) {
   const col = Content.color(a); const type = SLIDE_TYPES[s.type] ? s.type : 'principle';
   if (type === 'cover') return coverSlide(s, a, i, n, cur, col);
   if (type === 'part') return partSlide(s, a, i, n, cur, col);
-  const head = '<div class="slide-top"><span class="slide-type"><span class="st-ico">' + (SLIDE_ICONS[type] || '•') + '</span>' + h(type === 'teaser' && s.tag ? s.tag : SLIDE_TYPES[type]) + '</span>' + (SLIDE_LEVELS[s.level] ? '<span class="slide-lvl lvl' + h(s.level) + '">' + h(SLIDE_LEVELS[s.level]) + '</span>' : '') + '<span class="slide-prog"><i style="width:' + ((i + 1) / n * 100).toFixed(1) + '%"></i></span><span class="slide-no num">' + String(i + 1).padStart(2, '0') + '<small>/' + String(n).padStart(2, '0') + '</small></span></div>';
+  if (type === 'ask') return askSlide(s, a, i, n, cur, col);
+  const head = '<div class="slide-top"><span class="slide-type"><span class="st-ico">' + (SLIDE_ICONS[type] || '•') + '</span>' + h((type === 'teaser' || type === 'sector') && s.tag ? s.tag : SLIDE_TYPES[type]) + '</span>' + (SLIDE_LEVELS[s.level] ? '<span class="slide-lvl lvl' + h(s.level) + '">' + h(SLIDE_LEVELS[s.level]) + '</span>' : '') + '<span class="slide-prog"><i style="width:' + ((i + 1) / n * 100).toFixed(1) + '%"></i></span><span class="slide-no num">' + String(i + 1).padStart(2, '0') + '<small>/' + String(n).padStart(2, '0') + '</small></span></div>';
   const wrap = (inner, cls) => '<div class="slide slide-' + type + (cur ? ' cur' : '') + (cls ? ' ' + cls : '') + '" style="--ac:' + col + ';--acg:' + tint(col, .1) + ';--acd:' + shade(col, -0.35) + '"><span class="slide-wm num" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span><div class="slide-in">' + head +
     '<h2>' + h(type === 'cover' ? String(s.title).split(/\s*:\s*/)[0] : s.title) + '</h2>' + inner + '</div></div>';
   // صورة يرفعها المدرب: تأخذ مكان المرئيات بجانب النص (قبل الرسم البياني والرسم التعبيري)

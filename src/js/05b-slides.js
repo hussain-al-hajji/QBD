@@ -3,7 +3,7 @@
 // إطار عمل، قائمة تحقق، قبل وبعد، ومسار رحلة — مع تفاعلات تُحفظ حالتها في UIState
 // صيغة العناصر في ملفات المحتوى: سطر لكل عنصر وأجزاؤه مفصولة بـ ::
 // ---------------------------------------------------------------------
-const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', cover: '📘', challenge: '🧩', teaser: '•', decide: '🧭', careers: '💼', ideas: '💡', sector: '🕸️', problem: '🔎', lesson: '🎯', gtool: '🧰', part: '🧰' };
+const SLIDE_ICONS = { opening: '🎬', principle: '🧠', examples: '🔎', mistakes: '⚠️', tools: '🧰', summary: '🎯', hook: '⚡', myth: '🃏', scenario: '🧭', numbers: '📊', framework: '🧩', checklist: '✅', versus: '🔁', journey: '🛤️', cover: '📘', challenge: '🧩', teaser: '•', decide: '🧭', careers: '💼', ideas: '💡', sector: '🕸️', problem: '🔎', lesson: '🎯', gtool: '🧰', part: '🧰', ask: '💭' };
 const SlideKit = {
   ui(key) { return (UIState.slideUI = UIState.slideUI || {})[key]; },
   set(key, v) { (UIState.slideUI = UIState.slideUI || {})[key] = v; },
@@ -68,7 +68,7 @@ const SlideKit = {
   },
   sector(s) {
     const its = arr(s.items).map(SlideKit.parts); const n = its.length; const pos = [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]];
-    const mid = [1, 1]; const cell = k => (n === 8 ? pos[k] : [k % 3, Math.floor(k / 3)]);
+    const pos6 = [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]]; const cell = k => (n === 8 ? pos[k] : n === 6 ? pos6[k] : [k % 3, Math.floor(k / 3)]);
     const lines = its.map((_, k) => { const c = cell(k); return '<line x1="1.5" y1="1.5" x2="' + (c[0] + .5) + '" y2="' + (c[1] + .5) + '" style="--i:' + k + '"/>'; }).join('');
     return (s.intro ? '<div class="slide-text">' + richHtml(s.intro) + '</div>' : '') + '<div class="sk-sec"><svg class="sk-sec-lines" viewBox="0 0 3 3" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>' +
       '<div class="sk-sec-core" style="grid-column:2;grid-row:2"><span class="sk-sec-pulse" aria-hidden="true"></span><b>' + h(s.big || 'التجارة الإلكترونية') + '</b><small>' + h(s.label || 'قطاع متصل بالقطاعات') + '</small></div>' +
@@ -206,4 +206,13 @@ function partSlide(s, a, i, n, cur, col) {
     '<div class="slide-in pt-in"><div class="pt-top"><span class="pt-kick">' + h(s.kicker || 'محور داخلي') + '</span><span class="pt-chip">' + its.length + ' أدوات</span></div>' +
     '<div class="pt-main"><h2>' + h(s.title) + '</h2>' + (s.intro ? '<div class="pt-intro">' + richHtml(s.intro) + '</div>' : '') + '</div>' +
     '<ul class="pt-belt">' + its.map((p, k) => '<li style="--i:' + k + '"><span class="pt-bi" aria-hidden="true">' + h(p[0]) + '</span><b class="notranslate" translate="no">' + h(p[1] || '') + '</b></li>').join('') + '</ul></div></div>';
+}
+
+
+// ---- شريحة سؤال للنقاش: السؤال وحده على الشاشة بلا مساحة كتابة ----
+function askSlide(s, a, i, n, cur, col) {
+  return '<div class="slide slide-ask' + (cur ? ' cur' : '') + '" style="--ac:' + col + ';--acg:' + tint(col, .1) + ';--acd:' + shade(col, -0.35) + '">' +
+    '<span class="ak-mark" aria-hidden="true">؟</span>' +
+    '<div class="slide-in ak-in"><span class="ak-kick">💭 ' + h(s.kicker || 'سؤال للنقاش') + '</span><h2>' + h(s.title) + '</h2>' +
+    (s.text ? '<div class="ak-text">' + richHtml(s.text) + '</div>' : '') + (s.rule ? '<div class="ak-rule">' + richHtml(s.rule) + '</div>' : '') + '</div></div>';
 }
